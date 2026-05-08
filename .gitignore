@@ -1,0 +1,27 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Go
+/vendor/
+
+# Node (for Phase 9 frontend)
+node_modules/
+.next/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Docker volumes are managed by Docker Engine — nothing to ignore here
+
+# Do NOT ignore gen/ — generated proto stubs are committed per D-09
+# Generated Go stubs in gen/ are committed to the repository so downstream
+# services can import them without running buf generate.
