@@ -191,25 +191,94 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 – INFRA-10 | Phase 1 | Pending |
-| AUTH-01 – AUTH-05 | Phase 1 | Pending |
-| COMM-01 – COMM-05 | Phase 2 | Pending |
-| POST-01 – POST-07 | Phase 2 | Pending |
-| VOTE-01 – VOTE-06 | Phase 2 | Pending |
-| COMM-C-01 – COMM-C-06 | Phase 3 | Pending |
-| SRCH-01 – SRCH-05 | Phase 4 | Pending |
-| MSG-01 – MSG-05 | Phase 5 | Pending |
-| NOTF-01 – NOTF-05 | Phase 5 | Pending |
-| PROF-01 – PROF-03 | Phase 3 | Pending |
-| MOD-01 – MOD-06 | Phase 6 | Pending |
-| MEDIA-01 – MEDIA-03 | Phase 2 | Pending |
-| DESIGN-01 – DESIGN-05 | Phase 2 | Pending |
+| INFRA-01 | Phase 1 | Pending |
+| INFRA-02 | Phase 1 | Pending |
+| INFRA-03 | Phase 1 | Pending |
+| INFRA-04 | Phase 1 | Pending |
+| INFRA-05 | Phase 1 | Pending |
+| INFRA-06 | Phase 8 | Pending |
+| INFRA-07 | Phase 1 | Pending |
+| INFRA-08 | Phase 8 | Pending |
+| INFRA-09 | Phase 8 | Pending |
+| INFRA-10 | Phase 1 | Pending |
+| AUTH-01 | Phase 2 | Pending |
+| AUTH-02 | Phase 2 | Pending |
+| AUTH-03 | Phase 2 | Pending |
+| AUTH-04 | Phase 2 | Pending |
+| AUTH-05 | Phase 8 | Pending |
+| COMM-01 | Phase 3 | Pending |
+| COMM-02 | Phase 3 | Pending |
+| COMM-03 | Phase 3 | Pending |
+| COMM-04 | Phase 3 | Pending |
+| COMM-05 | Phase 3 | Pending |
+| POST-01 | Phase 3 | Pending |
+| POST-02 | Phase 3 | Pending |
+| POST-03 | Phase 3 | Pending |
+| POST-04 | Phase 3 | Pending |
+| POST-05 | Phase 3 | Pending |
+| POST-06 | Phase 3 | Pending |
+| POST-07 | Phase 3 | Pending |
+| VOTE-01 | Phase 3 | Pending |
+| VOTE-02 | Phase 4 | Pending |
+| VOTE-03 | Phase 3 | Pending |
+| VOTE-04 | Phase 3 | Pending |
+| VOTE-05 | Phase 3 | Pending |
+| VOTE-06 | Phase 3 | Pending |
+| COMM-C-01 | Phase 4 | Pending |
+| COMM-C-02 | Phase 4 | Pending |
+| COMM-C-03 | Phase 4 | Pending |
+| COMM-C-04 | Phase 4 | Pending |
+| COMM-C-05 | Phase 4 | Pending |
+| COMM-C-06 | Phase 4 | Pending |
+| SRCH-01 | Phase 5 | Pending |
+| SRCH-02 | Phase 5 | Pending |
+| SRCH-03 | Phase 5 | Pending |
+| SRCH-04 | Phase 5 | Pending |
+| SRCH-05 | Phase 5 | Pending |
+| MSG-01 | Phase 6 | Pending |
+| MSG-02 | Phase 6 | Pending |
+| MSG-03 | Phase 6 | Pending |
+| MSG-04 | Phase 6 | Pending |
+| MSG-05 | Phase 6 | Pending |
+| NOTF-01 | Phase 6 | Pending |
+| NOTF-02 | Phase 6 | Pending |
+| NOTF-03 | Phase 6 | Pending |
+| NOTF-04 | Phase 6 | Pending |
+| NOTF-05 | Phase 6 | Pending |
+| PROF-01 | Phase 4 | Pending |
+| PROF-02 | Phase 4 | Pending |
+| PROF-03 | Phase 4 | Pending |
+| MOD-01 | Phase 7 | Pending |
+| MOD-02 | Phase 7 | Pending |
+| MOD-03 | Phase 7 | Pending |
+| MOD-04 | Phase 7 | Pending |
+| MOD-05 | Phase 7 | Pending |
+| MOD-06 | Phase 7 | Pending |
+| MEDIA-01 | Phase 7 | Pending |
+| MEDIA-02 | Phase 7 | Pending |
+| MEDIA-03 | Phase 7 | Pending |
+| DESIGN-01 | Phase 9 | Pending |
+| DESIGN-02 | Phase 9 | Pending |
+| DESIGN-03 | Phase 9 | Pending |
+| DESIGN-04 | Phase 9 | Pending |
+| DESIGN-05 | Phase 9 | Pending |
 
 **Coverage:**
-- v1 requirements: 57 total
-- Mapped to phases: 57
+- v1 requirements: 71 total
+- Mapped to phases: 71
 - Unmapped: 0 ✓
+
+**Phase distribution:**
+- Phase 1 (Infrastructure Foundation): INFRA-01, INFRA-02, INFRA-03, INFRA-04, INFRA-05, INFRA-07, INFRA-10 — 7 requirements
+- Phase 2 (Auth Service): AUTH-01, AUTH-02, AUTH-03, AUTH-04 — 4 requirements
+- Phase 3 (Posts Service + Communities): COMM-01–05, POST-01–07, VOTE-01, VOTE-03–06 — 17 requirements
+- Phase 4 (Comments Service + User Profiles): COMM-C-01–06, VOTE-02, PROF-01–03 — 10 requirements
+- Phase 5 (Search Service): SRCH-01–05 — 5 requirements
+- Phase 6 (Messaging Service + Notifications): MSG-01–05, NOTF-01–05 — 10 requirements
+- Phase 7 (Moderation + Media): MOD-01–06, MEDIA-01–03 — 9 requirements
+- Phase 8 (API Gateway + Kubernetes): INFRA-06, INFRA-08, INFRA-09, AUTH-05 — 4 requirements
+- Phase 9 (Next.js Frontend + Design System): DESIGN-01–05 — 5 requirements
 
 ---
 *Requirements defined: 2026-05-08*
-*Last updated: 2026-05-08 after initial definition*
+*Last updated: 2026-05-08 after roadmap creation — traceability corrected to match 9-phase architecture build order*

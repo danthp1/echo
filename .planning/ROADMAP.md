@@ -1,0 +1,162 @@
+# Roadmap: Reddit Clone — Midcentury Editorial
+
+## Overview
+
+A 9-phase build that delivers a production-grade Reddit clone on a Go microservices stack, deployed locally via Docker Compose and to Kubernetes. The build order is strictly dependency-driven: infrastructure first, then Auth (the universal blocker), then the core content loop (Posts, Comments), then discovery and communication services (Search, Messaging), then hardening (Moderation, Media), then the API gateway and Kubernetes manifests, and finally the Next.js frontend with the Midcentury Editorial design system. Each phase delivers a coherent, independently verifiable capability.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1–9): Planned milestone work
+- Decimal phases (e.g., 2.1): Urgent insertions via `/gsd-insert-phase`
+
+- [ ] **Phase 1: Infrastructure Foundation** - Docker Compose scaffold, proto workspace, K8s namespace skeleton, all infra containers running
+- [ ] **Phase 2: Auth Service** - Register, login, logout, JWT lifecycle, refresh tokens — the universal dependency
+- [ ] **Phase 3: Posts Service + Communities** - Core loop part 1: community CRUD, post CRUD, voting, feed sorting
+- [ ] **Phase 4: Comments Service + User Profiles** - Core loop part 2: threaded comments, comment voting, karma, user profiles
+- [ ] **Phase 5: Search Service** - Elasticsearch full-text search + community autocomplete via Kafka event consumers
+- [ ] **Phase 6: Messaging Service + Notifications** - Direct messages, inbox/unread, async in-app notifications via Kafka
+- [ ] **Phase 7: Moderation + Media** - Mod actions, image upload to MinIO, OGP link preview scraping
+- [ ] **Phase 8: API Gateway + Kubernetes** - Traefik IngressRoute with JWT middleware, full K8s manifests, HPA, network policies
+- [ ] **Phase 9: Next.js Frontend + Design System** - Full UI with Midcentury Editorial design system, BFF proxy, SSR pages
+
+## Phase Details
+
+### Phase 1: Infrastructure Foundation
+**Goal**: All infrastructure containers run locally via a single `docker compose up` and the proto workspace compiles; Kubernetes namespace skeleton exists
+**Mode:** mvp
+**Depends on**: Nothing (first phase)
+**Requirements**: INFRA-01, INFRA-02, INFRA-03, INFRA-04, INFRA-05, INFRA-07, INFRA-10
+**Success Criteria** (what must be TRUE):
+  1. `docker compose up` starts all infrastructure containers (PostgreSQL x4, Redis, Kafka KRaft, Elasticsearch, MinIO) and they all pass health checks
+  2. `buf generate` compiles the proto workspace without errors and produces Go stubs
+  3. No service ports for backend microservices are exposed directly to the host (only Traefik's 80/443/8080 are host-exposed), preventing X-User-ID spoofing
+  4. Kubernetes namespace manifests (`reddit-clone`, `reddit-infra`) exist in `k8s/` and can be applied with `kubectl apply` against a local cluster
+  5. A `Makefile` target `make dev-up` wraps `docker compose up` and a `make proto` target wraps `buf generate`
+**Plans**: TBD
+
+### Phase 2: Auth Service
+**Goal**: Users can register, log in, log out, and maintain sessions via JWT — all other services are unblocked for integration
+**Mode:** mvp
+**Depends on**: Phase 1
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04
+**Success Criteria** (what must be TRUE):
+  1. A new user can register with email and password and receive a 201 response with a JWT access token
+  2. A registered user can log in and receive a JWT access token (15 min TTL) and a refresh token stored in Redis (7-day TTL)
+  3. A logged-in user can log out and their refresh token is invalidated in Redis (subsequent refresh attempts are rejected with 401)
+  4. After a browser refresh, the user remains logged in — the Next.js Route Handler reads the HttpOnly cookie and returns a valid session
+  5. The `ValidateToken` gRPC endpoint exists and returns `UserClaims` — Posts, Comments, and Messaging services can call it during integration tests
+**Plans**: TBD
+
+### Phase 3: Posts Service + Communities
+**Goal**: Logged-in users can create communities, post text/link content, vote, and see ranked feeds — the core Reddit loop is functional
+**Mode:** mvp
+**Depends on**: Phase 2
+**Requirements**: COMM-01, COMM-02, COMM-03, COMM-04, COMM-05, POST-01, POST-02, POST-03, POST-04, POST-05, POST-06, POST-07, VOTE-01, VOTE-03, VOTE-04, VOTE-05, VOTE-06
+**Success Criteria** (what must be TRUE):
+  1. A logged-in user can create a community and is automatically assigned as its first moderator; a guest can view the community page with description and member count
+  2. A logged-in user can create a text post or link post in a community; the post appears in the community feed immediately
+  3. A logged-in user can upvote or downvote a post exactly once (changing direction is allowed); vote scores are visible on post cards; double-clicks do not inflate scores
+  4. The community feed can be sorted by Hot, New, and Top (with time filters); Hot uses the pre-computed `hot_score` column — no full table scan
+  5. Cursor-based pagination works on the feed: requesting the next page after voting does not cause posts to disappear or repeat
+  6. Kafka produces `post.created`, `post.updated`, `post.deleted`, and `vote.cast` events that are consumable by downstream services
+**Plans**: TBD
+
+### Phase 4: Comments Service + User Profiles
+**Goal**: Users can participate in threaded discussions on posts and view community karma on user profiles — the full core loop is complete
+**Mode:** mvp
+**Depends on**: Phase 3
+**Requirements**: COMM-C-01, COMM-C-02, COMM-C-03, COMM-C-04, COMM-C-05, COMM-C-06, VOTE-02, PROF-01, PROF-02, PROF-03
+**Success Criteria** (what must be TRUE):
+  1. A logged-in user can post a top-level comment on a post and reply to any existing comment, up to depth 8; the full comment tree is fetched in a single recursive CTE database call
+  2. A logged-in user can upvote or downvote a comment exactly once (changing direction is allowed); double-clicks do not inflate scores
+  3. The comment thread can be sorted by Best (Wilson score), New, Top, and Controversial
+  4. A user profile page shows username, account creation date, post karma, and comment karma, with a paginated Posts tab and a paginated Comments tab
+  5. Kafka produces `comment.created` and `comment.deleted` events — the Search service can consume them in Phase 5
+**Plans**: TBD
+
+### Phase 5: Search Service
+**Goal**: Users can search posts and communities with full-text relevance and get community name autocomplete — the Elasticsearch index is correct from day one
+**Mode:** mvp
+**Depends on**: Phase 4
+**Requirements**: SRCH-01, SRCH-02, SRCH-03, SRCH-04, SRCH-05
+**Success Criteria** (what must be TRUE):
+  1. Searching for a term returns relevant posts (title + body match) and communities (name + description match) — Elasticsearch returns results ranked by relevance
+  2. Search results can be scoped to a specific community by passing a community filter — results from other communities are excluded
+  3. After a post is created or edited, it appears in search results within seconds (eventual consistency via Kafka consumer with explicit `FetchMessage`/`CommitMessages` — no auto-commit)
+  4. After a post is deleted, it no longer appears in search results
+  5. The community name autocomplete endpoint returns prefix-matched community names as a user types in the post-creation form
+**Plans**: TBD
+
+### Phase 6: Messaging Service + Notifications
+**Goal**: Users can send and receive direct messages and see in-app notifications for replies and DMs
+**Mode:** mvp
+**Depends on**: Phase 4
+**Requirements**: MSG-01, MSG-02, MSG-03, MSG-04, MSG-05, NOTF-01, NOTF-02, NOTF-03, NOTF-04, NOTF-05
+**Success Criteria** (what must be TRUE):
+  1. A logged-in user can send a direct message to another user; the recipient sees it in their inbox grouped by conversation
+  2. A user can view their sent messages and mark received messages as read; the unread DM count badge in the navigation bar updates accordingly
+  3. A user receives an in-app notification when someone posts a top-level comment on their post, when someone replies to their comment, or when they receive a direct message
+  4. The unread notification count badge is visible in the navigation bar and reflects the actual unread count
+  5. Notifications are generated asynchronously — consuming `comment.created` Kafka events does not block the Comments service write path
+**Plans**: TBD
+
+### Phase 7: Moderation + Media
+**Goal**: Community moderators can manage their communities and posts support image uploads and link previews
+**Mode:** mvp
+**Depends on**: Phase 4
+**Requirements**: MOD-01, MOD-02, MOD-03, MOD-04, MOD-05, MOD-06, MEDIA-01, MEDIA-02, MEDIA-03
+**Success Criteria** (what must be TRUE):
+  1. A community moderator can remove any post or comment in their community — removed content shows `[removed]` to other users
+  2. A community moderator can ban a user from their community (user cannot post or comment) and unban them; bans are community-scoped only
+  3. A community moderator can edit the community description/sidebar and sticky one post to the top of the feed
+  4. A user can upload a static image when creating an image post — the image is stored in MinIO and displayed as a thumbnail in feed cards and full-size on the post detail page
+  5. After a link post is created, the OGP scraper asynchronously fetches `og:title` and `og:image` — within seconds the post card shows the link preview thumbnail
+**Plans**: TBD
+
+### Phase 8: API Gateway + Kubernetes
+**Goal**: All services are reachable through Traefik with JWT validation, and complete Kubernetes manifests exist for a full cluster deployment
+**Mode:** mvp
+**Depends on**: Phase 7
+**Requirements**: INFRA-06, INFRA-08, INFRA-09, AUTH-05
+**Success Criteria** (what must be TRUE):
+  1. All API routes are served through Traefik — direct service ports are inaccessible from outside the Docker network; JWT middleware validates tokens and forwards `X-User-ID` to services
+  2. Public routes (`/api/auth/login`, `/api/auth/register`, `/api/search/*`) are accessible without a JWT; all other routes return 401 without a valid token
+  3. Kubernetes Deployment, Service, and HPA manifests exist in `k8s/` for all five backend services and the frontend; `kubectl apply -f k8s/` deploys the full stack to a cluster
+  4. Kubernetes manifests exist for all infrastructure components (PostgreSQL, Redis, Kafka, Elasticsearch, MinIO) in the `reddit-infra` namespace
+  5. NetworkPolicy restricts direct access to backend service pods — only traffic from the Traefik namespace is permitted
+**Plans**: TBD
+**UI hint**: no
+
+### Phase 9: Next.js Frontend + Design System
+**Goal**: The full Reddit clone is navigable in a browser with the Midcentury Editorial design system applied consistently across every page
+**Mode:** mvp
+**Depends on**: Phase 8
+**Requirements**: DESIGN-01, DESIGN-02, DESIGN-03, DESIGN-04, DESIGN-05
+**Success Criteria** (what must be TRUE):
+  1. All pages use the Midcentury Editorial design system — serif fonts (Playfair Display or equivalent), column grid, and magazine whitespace are consistent across community, post, comment, profile, search, and inbox pages
+  2. The post feed renders cards in an editorial magazine layout (headline, deck, byline); the top post receives the "cover story" hero treatment with a larger card and prominent display
+  3. Comment threading uses typographic hierarchy — indentation, rule lines, and type scale — not colored borders; the visual treatment matches the print-editorial aesthetic
+  4. Markdown in post bodies is rendered with editorial paragraph spacing, and supports pull quote and drop cap styling
+  5. Session persists across browser refreshes via HttpOnly cookie managed by Next.js Route Handler BFF proxy; voting UI is optimistic (updates immediately, reverts on error)
+**Plans**: TBD
+**UI hint**: yes
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9
+
+Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other — they can be planned in parallel after Phase 4 completes.
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Infrastructure Foundation | 0/TBD | Not started | - |
+| 2. Auth Service | 0/TBD | Not started | - |
+| 3. Posts Service + Communities | 0/TBD | Not started | - |
+| 4. Comments Service + User Profiles | 0/TBD | Not started | - |
+| 5. Search Service | 0/TBD | Not started | - |
+| 6. Messaging Service + Notifications | 0/TBD | Not started | - |
+| 7. Moderation + Media | 0/TBD | Not started | - |
+| 8. API Gateway + Kubernetes | 0/TBD | Not started | - |
+| 9. Next.js Frontend + Design System | 0/TBD | Not started | - |
