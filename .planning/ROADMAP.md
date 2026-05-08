@@ -10,7 +10,7 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
 - Integer phases (1–9): Planned milestone work
 - Decimal phases (e.g., 2.1): Urgent insertions via `/gsd-insert-phase`
 
-- [ ] **Phase 1: Infrastructure Foundation** - Docker Compose scaffold, proto workspace, K8s namespace skeleton, all infra containers running
+- [x] **Phase 1: Infrastructure Foundation** - Docker Compose scaffold, proto workspace, K8s namespace skeleton, all infra containers running (completed 2026-05-09)
 - [ ] **Phase 2: Auth Service** - Register, login, logout, JWT lifecycle, refresh tokens — the universal dependency
 - [ ] **Phase 3: Posts Service + Communities** - Core loop part 1: community CRUD, post CRUD, voting, feed sorting
 - [ ] **Phase 4: Comments Service + User Profiles** - Core loop part 2: threaded comments, comment voting, karma, user profiles
@@ -35,11 +35,9 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
   5. A `Makefile` target `make dev-up` wraps `docker compose up` and a `make proto` target wraps `buf generate`
 **Plans**: 3 plans
 Plans:
-- [ ] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
-- [ ] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
-- [ ] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
-
-### Phase 2: Auth Service
+- [x] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
+- [x] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
+- [x] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
 **Goal**: Users can register, log in, log out, and maintain sessions via JWT — all other services are unblocked for integration
 **Mode:** mvp
 **Depends on**: Phase 1
@@ -187,7 +185,7 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Infrastructure Foundation | 0/TBD | Not started | - |
+| 1. Infrastructure Foundation | 3/3 | Complete | 2026-05-09 |
 | 2. Auth Service | 0/TBD | Not started | - |
 | 3. Posts Service + Communities | 0/TBD | Not started | - |
 | 4. Comments Service + User Profiles | 0/TBD | Not started | - |
