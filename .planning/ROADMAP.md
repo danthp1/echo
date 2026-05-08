@@ -52,9 +52,14 @@ Plans:
   5. The `ValidateToken` gRPC endpoint exists and returns `UserClaims` — Posts, Comments, and Messaging services can call it during integration tests
 **Plans**: 4 plans
 Plans:
+**Wave 1**
 - [ ] 02-01-PLAN.md — Proto + Go module + JWT package + migrations (contracts)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 02-02-PLAN.md — Register + Login (repository + service layer)
 - [ ] 02-03-PLAN.md — Logout + RefreshToken (session lifecycle)
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 02-04-PLAN.md — ValidateToken + Docker integration + E2E
 
 ### Phase 3: Posts Service + Communities
