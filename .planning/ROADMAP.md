@@ -33,7 +33,11 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
   3. No service ports for backend microservices are exposed directly to the host (only Traefik's 80/443/8080 are host-exposed), preventing X-User-ID spoofing
   4. Kubernetes namespace manifests (`reddit-clone`, `reddit-infra`) exist in `k8s/` and can be applied with `kubectl apply` against a local cluster
   5. A `Makefile` target `make dev-up` wraps `docker compose up` and a `make proto` target wraps `buf generate`
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
+- [ ] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
+- [ ] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
 
 ### Phase 2: Auth Service
 **Goal**: Users can register, log in, log out, and maintain sessions via JWT — all other services are unblocked for integration
@@ -46,7 +50,11 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
   3. A logged-in user can log out and their refresh token is invalidated in Redis (subsequent refresh attempts are rejected with 401)
   4. After a browser refresh, the user remains logged in — the Next.js Route Handler reads the HttpOnly cookie and returns a valid session
   5. The `ValidateToken` gRPC endpoint exists and returns `UserClaims` — Posts, Comments, and Messaging services can call it during integration tests
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
+- [ ] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
+- [ ] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
 
 ### Phase 3: Posts Service + Communities
 **Goal**: Logged-in users can create communities, post text/link content, vote, and see ranked feeds — the core Reddit loop is functional
@@ -60,7 +68,11 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
   4. The community feed can be sorted by Hot, New, and Top (with time filters); Hot uses the pre-computed `hot_score` column — no full table scan
   5. Cursor-based pagination works on the feed: requesting the next page after voting does not cause posts to disappear or repeat
   6. Kafka produces `post.created`, `post.updated`, `post.deleted`, and `vote.cast` events that are consumable by downstream services
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
+- [ ] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
+- [ ] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
 
 ### Phase 4: Comments Service + User Profiles
 **Goal**: Users can participate in threaded discussions on posts and view community karma on user profiles — the full core loop is complete
@@ -73,7 +85,11 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
   3. The comment thread can be sorted by Best (Wilson score), New, Top, and Controversial
   4. A user profile page shows username, account creation date, post karma, and comment karma, with a paginated Posts tab and a paginated Comments tab
   5. Kafka produces `comment.created` and `comment.deleted` events — the Search service can consume them in Phase 5
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
+- [ ] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
+- [ ] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
 
 ### Phase 5: Search Service
 **Goal**: Users can search posts and communities with full-text relevance and get community name autocomplete — the Elasticsearch index is correct from day one
@@ -86,7 +102,11 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
   3. After a post is created or edited, it appears in search results within seconds (eventual consistency via Kafka consumer with explicit `FetchMessage`/`CommitMessages` — no auto-commit)
   4. After a post is deleted, it no longer appears in search results
   5. The community name autocomplete endpoint returns prefix-matched community names as a user types in the post-creation form
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
+- [ ] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
+- [ ] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
 
 ### Phase 6: Messaging Service + Notifications
 **Goal**: Users can send and receive direct messages and see in-app notifications for replies and DMs
@@ -99,7 +119,11 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
   3. A user receives an in-app notification when someone posts a top-level comment on their post, when someone replies to their comment, or when they receive a direct message
   4. The unread notification count badge is visible in the navigation bar and reflects the actual unread count
   5. Notifications are generated asynchronously — consuming `comment.created` Kafka events does not block the Comments service write path
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
+- [ ] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
+- [ ] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
 
 ### Phase 7: Moderation + Media
 **Goal**: Community moderators can manage their communities and posts support image uploads and link previews
@@ -112,7 +136,11 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
   3. A community moderator can edit the community description/sidebar and sticky one post to the top of the feed
   4. A user can upload a static image when creating an image post — the image is stored in MinIO and displayed as a thumbnail in feed cards and full-size on the post detail page
   5. After a link post is created, the OGP scraper asynchronously fetches `og:title` and `og:image` — within seconds the post card shows the link preview thumbnail
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
+- [ ] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
+- [ ] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
 
 ### Phase 8: API Gateway + Kubernetes
 **Goal**: All services are reachable through Traefik with JWT validation, and complete Kubernetes manifests exist for a full cluster deployment
@@ -125,7 +153,11 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
   3. Kubernetes Deployment, Service, and HPA manifests exist in `k8s/` for all five backend services and the frontend; `kubectl apply -f k8s/` deploys the full stack to a cluster
   4. Kubernetes manifests exist for all infrastructure components (PostgreSQL, Redis, Kafka, Elasticsearch, MinIO) in the `reddit-infra` namespace
   5. NetworkPolicy restricts direct access to backend service pods — only traffic from the Traefik namespace is permitted
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
+- [ ] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
+- [ ] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
 **UI hint**: no
 
 ### Phase 9: Next.js Frontend + Design System
@@ -139,7 +171,11 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
   3. Comment threading uses typographic hierarchy — indentation, rule lines, and type scale — not colored borders; the visual treatment matches the print-editorial aesthetic
   4. Markdown in post bodies is rendered with editorial paragraph spacing, and supports pull quote and drop cap styling
   5. Session persists across browser refreshes via HttpOnly cookie managed by Next.js Route Handler BFF proxy; voting UI is optimistic (updates immediately, reverts on error)
-**Plans**: TBD
+**Plans**: 3 plans
+Plans:
+- [ ] 01-01-PLAN.md — Docker Compose infrastructure (all containers with healthchecks)
+- [ ] 01-02-PLAN.md — Proto workspace + buf generate (health.proto, Go stubs)
+- [ ] 01-03-PLAN.md — Makefile, K8s namespaces, end-to-end verification
 **UI hint**: yes
 
 ## Progress
