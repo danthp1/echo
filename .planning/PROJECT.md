@@ -12,7 +12,8 @@ Eine vollständig funktionsfähige Reddit-Alternative die lokal per Docker demon
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] Alle Services laufen lokal via Docker Compose — Validated in Phase 1: Infrastructure Foundation
+- [x] Kubernetes-Manifeste für späteres Cloud-Deployment vorhanden (namespace skeleton) — Validated in Phase 1: Infrastructure Foundation
 
 ### Active
 
@@ -87,4 +88,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-08 after initialization*
+*Last updated: 2026-05-09 — Phase 1 complete (Infrastructure Foundation)*
