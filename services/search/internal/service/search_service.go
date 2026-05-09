@@ -4,6 +4,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
 
 	"github.com/elastic/go-elasticsearch/v9"
 	"github.com/go-playground/validator/v10"
@@ -15,20 +19,58 @@ import (
 )
 
 // SearchServer implements the SearchService gRPC interface.
+// Uses plain net/http for Elasticsearch queries to avoid go-elasticsearch v9
+// TypedClient sending "compatible-with=9" headers that Elasticsearch 8.x rejects.
 type SearchServer struct {
 	searchv1.UnimplementedSearchServiceServer
-	es       *elasticsearch.TypedClient
+	es       *elasticsearch.TypedClient // retained for API compatibility
+	esAddr   string
+	http     *http.Client
 	logger   *zap.Logger
 	validate *validator.Validate
 }
 
 // NewSearchServer creates a new SearchServer.
 func NewSearchServer(es *elasticsearch.TypedClient, logger *zap.Logger) *SearchServer {
+	esAddr := os.Getenv("ES_ADDR")
+	if esAddr == "" {
+		esAddr = "http://elasticsearch:9200"
+	}
 	return &SearchServer{
 		es:       es,
+		esAddr:   esAddr,
+		http:     &http.Client{},
 		logger:   logger,
 		validate: validator.New(),
 	}
+}
+
+// esSearch executes an Elasticsearch search query and returns the raw response body.
+func (s *SearchServer) esSearch(ctx context.Context, index string, queryBytes []byte) (map[string]any, error) {
+	url := s.esAddr + "/" + index + "/_search"
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(queryBytes))
+	if err != nil {
+		return nil, fmt.Errorf("building ES search request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json")
+
+	resp, err := s.http.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("executing ES search: %w", err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("ES search returned HTTP %d: %s", resp.StatusCode, body)
+	}
+
+	var result map[string]any
+	if err := json.Unmarshal(body, &result); err != nil {
+		return nil, fmt.Errorf("parsing ES response: %w", err)
+	}
+	return result, nil
 }
 
 type searchInput struct {
@@ -93,78 +135,54 @@ func (s *SearchServer) Autocomplete(ctx context.Context, req *searchv1.Autocompl
 	}
 
 	queryBytes := buildAutocompleteQuery(prefix)
-	res, err := s.es.Search().Index("communities").Raw(bytes.NewReader(queryBytes)).Do(ctx)
+	result, err := s.esSearch(ctx, "communities", queryBytes)
 	if err != nil {
 		s.logger.Error("ES autocomplete failed", zap.String("prefix", prefix), zap.Error(err))
 		return nil, status.Error(codes.Internal, "autocomplete failed")
 	}
 
-	communities := make([]*searchv1.CommunityResult, 0, len(res.Hits.Hits))
-	for _, hit := range res.Hits.Hits {
-		var doc map[string]any
-		if err := json.Unmarshal(hit.Source_, &doc); err != nil {
-			continue
-		}
-		communities = append(communities, &searchv1.CommunityResult{
-			CommunityId: getString(doc, "community_id"),
-			Name:        getString(doc, "name"),
-			Slug:        getString(doc, "slug"),
-		})
-	}
-
+	communities := extractCommunities(result)
 	return &searchv1.AutocompleteResponse{Communities: communities}, nil
 }
 
 func (s *SearchServer) searchPosts(ctx context.Context, q, communityID string, from, size int) ([]*searchv1.PostResult, int64, error) {
 	queryBytes := buildPostsQuery(q, communityID, from, size)
-	res, err := s.es.Search().Index("posts").Raw(bytes.NewReader(queryBytes)).Do(ctx)
+	result, err := s.esSearch(ctx, "posts", queryBytes)
 	if err != nil {
 		s.logger.Error("ES search posts failed", zap.String("query", q), zap.Error(err))
 		return nil, 0, status.Error(codes.Internal, "search failed")
 	}
 
-	posts := make([]*searchv1.PostResult, 0, len(res.Hits.Hits))
-	for _, hit := range res.Hits.Hits {
-		var doc map[string]any
-		if err := json.Unmarshal(hit.Source_, &doc); err != nil {
+	hits := extractHits(result)
+	posts := make([]*searchv1.PostResult, 0, len(hits))
+	for _, hit := range hits {
+		source, ok := hit["_source"].(map[string]any)
+		if !ok {
 			continue
 		}
 		posts = append(posts, &searchv1.PostResult{
-			PostId:      getString(doc, "post_id"),
-			Title:       getString(doc, "title"),
-			Body:        getString(doc, "body"),
-			CommunityId: getString(doc, "community_id"),
-			AuthorId:    getString(doc, "author_id"),
+			PostId:      getString(source, "post_id"),
+			Title:       getString(source, "title"),
+			Body:        getString(source, "body"),
+			CommunityId: getString(source, "community_id"),
+			AuthorId:    getString(source, "author_id"),
 		})
 	}
 
-	total := res.Hits.Total.Value
+	total := extractTotal(result)
 	return posts, total, nil
 }
 
 func (s *SearchServer) searchCommunities(ctx context.Context, q string, from, size int) ([]*searchv1.CommunityResult, int64, error) {
 	queryBytes := buildCommunitiesQuery(q, from, size)
-	res, err := s.es.Search().Index("communities").Raw(bytes.NewReader(queryBytes)).Do(ctx)
+	result, err := s.esSearch(ctx, "communities", queryBytes)
 	if err != nil {
 		s.logger.Error("ES search communities failed", zap.String("query", q), zap.Error(err))
 		return nil, 0, status.Error(codes.Internal, "search failed")
 	}
 
-	communities := make([]*searchv1.CommunityResult, 0, len(res.Hits.Hits))
-	for _, hit := range res.Hits.Hits {
-		var doc map[string]any
-		if err := json.Unmarshal(hit.Source_, &doc); err != nil {
-			continue
-		}
-		communities = append(communities, &searchv1.CommunityResult{
-			CommunityId: getString(doc, "community_id"),
-			Name:        getString(doc, "name"),
-			Description: getString(doc, "description"),
-			Slug:        getString(doc, "slug"),
-		})
-	}
-
-	total := res.Hits.Total.Value
+	communities := extractCommunities(result)
+	total := extractTotal(result)
 	return communities, total, nil
 }
 
@@ -233,4 +251,58 @@ func getString(m map[string]any, key string) string {
 		}
 	}
 	return ""
+}
+
+// extractHits returns the hits array from an ES search response.
+func extractHits(result map[string]any) []map[string]any {
+	hitsOuter, ok := result["hits"].(map[string]any)
+	if !ok {
+		return nil
+	}
+	hitsInner, ok := hitsOuter["hits"].([]any)
+	if !ok {
+		return nil
+	}
+	hits := make([]map[string]any, 0, len(hitsInner))
+	for _, h := range hitsInner {
+		if hit, ok := h.(map[string]any); ok {
+			hits = append(hits, hit)
+		}
+	}
+	return hits
+}
+
+// extractTotal returns the total hit count from an ES search response.
+func extractTotal(result map[string]any) int64 {
+	hitsOuter, ok := result["hits"].(map[string]any)
+	if !ok {
+		return 0
+	}
+	totalObj, ok := hitsOuter["total"].(map[string]any)
+	if !ok {
+		return 0
+	}
+	if v, ok := totalObj["value"].(float64); ok {
+		return int64(v)
+	}
+	return 0
+}
+
+// extractCommunities extracts community results from an ES search response.
+func extractCommunities(result map[string]any) []*searchv1.CommunityResult {
+	hits := extractHits(result)
+	communities := make([]*searchv1.CommunityResult, 0, len(hits))
+	for _, hit := range hits {
+		source, ok := hit["_source"].(map[string]any)
+		if !ok {
+			continue
+		}
+		communities = append(communities, &searchv1.CommunityResult{
+			CommunityId: getString(source, "community_id"),
+			Name:        getString(source, "name"),
+			Description: getString(source, "description"),
+			Slug:        getString(source, "slug"),
+		})
+	}
+	return communities
 }
