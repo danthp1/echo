@@ -1,0 +1,187 @@
+// Package main is the two-listener entrypoint for the posts service.
+// It starts a gRPC server on :50052 and an HTTP/JSON grpc-gateway on :8080.
+// On startup, SQL migrations are applied automatically via golang-migrate.
+//
+// Three gRPC services are registered:
+//   - CommunitiesService: community CRUD + membership (COMM-01 to COMM-05)
+//   - PostsService: post CRUD with membership gate (POST-01 to POST-06)
+//   - VotesService: stub — full implementation in Plan 03
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/redis/go-redis/v9"
+	"go.uber.org/zap"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/reflection"
+
+	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+
+	communitiesv1 "github.com/dthoesen/reddit-clone/gen/go/communities/v1"
+	postsv1 "github.com/dthoesen/reddit-clone/gen/go/posts/v1"
+	"github.com/dthoesen/reddit-clone/services/posts/internal/config"
+	"github.com/dthoesen/reddit-clone/services/posts/internal/events"
+	"github.com/dthoesen/reddit-clone/services/posts/internal/migrate"
+	"github.com/dthoesen/reddit-clone/services/posts/internal/repository"
+	"github.com/dthoesen/reddit-clone/services/posts/internal/service"
+)
+
+// votesStub is a minimal VotesService implementation that satisfies the interface.
+// Full implementation (CastVote idempotency, hot_score recalculation) comes in Plan 03.
+type votesStub struct {
+	postsv1.UnimplementedVotesServiceServer
+}
+
+func main() {
+	// ── Config ──────────────────────────────────────────────────────────────────
+	cfg := config.Load()
+
+	// ── Logger ──────────────────────────────────────────────────────────────────
+	logger, err := zap.NewProduction()
+	if err != nil {
+		log.Fatalf("failed to create logger: %v", err)
+	}
+	defer logger.Sync() //nolint:errcheck
+
+	// ── Migrations ──────────────────────────────────────────────────────────────
+	logger.Info("running database migrations", zap.String("db_url", redactURL(cfg.DBUrl)))
+	if err := migrate.RunMigrations(cfg.DBUrl); err != nil {
+		logger.Fatal("migration failed", zap.Error(err))
+	}
+	logger.Info("migrations applied successfully")
+
+	// ── PostgreSQL connection pool ───────────────────────────────────────────────
+	// pgxpool.New expects postgres:// (not pgx5://). Convert at runtime.
+	poolDSN := strings.Replace(cfg.DBUrl, "pgx5://", "postgres://", 1)
+	ctx := context.Background()
+	pool, err := pgxpool.New(ctx, poolDSN)
+	if err != nil {
+		logger.Fatal("failed to create pgxpool", zap.Error(err))
+	}
+	defer pool.Close()
+
+	if err := pool.Ping(ctx); err != nil {
+		logger.Fatal("failed to ping database", zap.Error(err))
+	}
+	logger.Info("database connection established")
+
+	// ── Redis client ─────────────────────────────────────────────────────────────
+	rdb := redis.NewClient(&redis.Options{Addr: cfg.RedisAddr})
+	defer rdb.Close() //nolint:errcheck
+
+	if err := rdb.Ping(ctx).Err(); err != nil {
+		logger.Fatal("failed to connect to Redis", zap.String("addr", cfg.RedisAddr), zap.Error(err))
+	}
+	logger.Info("Redis connection established", zap.String("addr", cfg.RedisAddr))
+
+	// ── Kafka producer ────────────────────────────────────────────────────────────
+	producer := events.NewEventProducer(strings.Split(cfg.KafkaBrokers, ","), logger)
+	defer producer.Close() //nolint:errcheck
+
+	// ── Repositories ─────────────────────────────────────────────────────────────
+	communityRepo := repository.NewPostgresCommunityRepository(pool)
+	postRepo := repository.NewPostgresPostRepository(pool)
+
+	// ── Services ──────────────────────────────────────────────────────────────────
+	communitySvc := service.NewCommunitiesServer(communityRepo, producer, logger)
+	postsSvc := service.NewPostsServer(postRepo, communityRepo, producer, logger)
+	votesSvc := &votesStub{}
+
+	// ── gRPC server ──────────────────────────────────────────────────────────────
+	grpcAddr := ":" + cfg.GRPCPort
+	grpcLis, err := net.Listen("tcp", grpcAddr)
+	if err != nil {
+		logger.Fatal("failed to listen on gRPC port", zap.String("addr", grpcAddr), zap.Error(err))
+	}
+
+	grpcServer := grpc.NewServer()
+	communitiesv1.RegisterCommunitiesServiceServer(grpcServer, communitySvc)
+	postsv1.RegisterPostsServiceServer(grpcServer, postsSvc)
+	postsv1.RegisterVotesServiceServer(grpcServer, votesSvc)
+	reflection.Register(grpcServer) // enable grpcurl introspection
+
+	go func() {
+		logger.Info("gRPC server starting", zap.String("addr", grpcAddr))
+		if err := grpcServer.Serve(grpcLis); err != nil {
+			logger.Fatal("gRPC server failed", zap.Error(err))
+		}
+	}()
+
+	// Pitfall mitigation: give the gRPC server a moment to bind before
+	// the gateway dials it (avoids "connection refused" on first request).
+	time.Sleep(100 * time.Millisecond)
+
+	// ── grpc-gateway HTTP/JSON proxy ─────────────────────────────────────────────
+	gwAddr := "0.0.0.0:" + cfg.GRPCPort
+	conn, err := grpc.NewClient(gwAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		logger.Fatal("failed to dial gRPC for gateway", zap.String("addr", gwAddr), zap.Error(err))
+	}
+	defer conn.Close() //nolint:errcheck
+
+	// WithIncomingHeaderMatcher forwards X-User-ID from HTTP headers to gRPC metadata.
+	// The service layer reads this via extractUserID(ctx) — T-03-01 accepted risk,
+	// locked down in Phase 8 with Traefik JWT middleware.
+	gwmux := runtime.NewServeMux(
+		runtime.WithIncomingHeaderMatcher(func(key string) (string, bool) {
+			if strings.ToLower(key) == "x-user-id" {
+				return key, true
+			}
+			return runtime.DefaultHeaderMatcher(key)
+		}),
+	)
+
+	if err := communitiesv1.RegisterCommunitiesServiceHandler(ctx, gwmux, conn); err != nil {
+		logger.Fatal("failed to register communities gateway handler", zap.Error(err))
+	}
+	if err := postsv1.RegisterPostsServiceHandler(ctx, gwmux, conn); err != nil {
+		logger.Fatal("failed to register posts gateway handler", zap.Error(err))
+	}
+	if err := postsv1.RegisterVotesServiceHandler(ctx, gwmux, conn); err != nil {
+		logger.Fatal("failed to register votes gateway handler", zap.Error(err))
+	}
+
+	// ── /healthz endpoint ─────────────────────────────────────────────────────────
+	if err := gwmux.HandlePath("GET", "/healthz", func(w http.ResponseWriter, r *http.Request, _ map[string]string) {
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprint(w, "ok")
+	}); err != nil {
+		logger.Fatal("failed to register /healthz handler", zap.Error(err))
+	}
+
+	// ── HTTP server ───────────────────────────────────────────────────────────────
+	httpAddr := ":" + cfg.HTTPPort
+	httpServer := &http.Server{
+		Addr:    httpAddr,
+		Handler: gwmux,
+	}
+
+	logger.Info("posts service ready",
+		zap.String("grpc_addr", grpcAddr),
+		zap.String("http_addr", httpAddr),
+	)
+
+	if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		logger.Fatal("HTTP server failed", zap.Error(err))
+	}
+}
+
+// redactURL removes the password from a DSN for safe logging.
+func redactURL(dsn string) string {
+	if idx := strings.Index(dsn, "@"); idx != -1 {
+		scheme := strings.SplitN(dsn, "://", 2)
+		if len(scheme) == 2 {
+			return scheme[0] + "://*****@" + dsn[idx+1:]
+		}
+	}
+	return "[redacted]"
+}
