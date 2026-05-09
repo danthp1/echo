@@ -1,4 +1,4 @@
-.PHONY: dev-up down proto proto-update logs ps install-tools help
+.PHONY: dev-up down proto proto-update logs ps install-tools build-auth test-auth test-auth-integration help
 
 ## Primary targets (required by Phase 1 success criteria)
 
@@ -7,6 +7,17 @@ dev-up: ## Start all infra containers (blocks until healthchecks pass)
 
 proto: ## Generate Go stubs from proto files
 	buf generate
+
+## Auth service targets
+
+build-auth: ## Build auth service Docker image
+	docker compose build auth-service
+
+test-auth: ## Run auth service tests (unit only, no Docker required)
+	cd services/auth && go test ./internal/... -count=1
+
+test-auth-integration: ## Run auth service integration tests (requires Docker)
+	cd services/auth && go test ./internal/... -tags=integration -count=1
 
 ## Convenience targets
 
