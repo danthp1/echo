@@ -11,7 +11,7 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
 - Decimal phases (e.g., 2.1): Urgent insertions via `/gsd-insert-phase`
 
 - [x] **Phase 1: Infrastructure Foundation** - Docker Compose scaffold, proto workspace, K8s namespace skeleton, all infra containers running (completed 2026-05-09)
-- [ ] **Phase 2: Auth Service** - Register, login, logout, JWT lifecycle, refresh tokens — the universal dependency
+- [x] **Phase 2: Auth Service** - Register, login, logout, JWT lifecycle, refresh tokens — the universal dependency (completed 2026-05-09)
 - [ ] **Phase 3: Posts Service + Communities** - Core loop part 1: community CRUD, post CRUD, voting, feed sorting
 - [ ] **Phase 4: Comments Service + User Profiles** - Core loop part 2: threaded comments, comment voting, karma, user profiles
 - [ ] **Phase 5: Search Service** - Elasticsearch full-text search + community autocomplete via Kafka event consumers
@@ -53,14 +53,14 @@ Plans:
 **Plans**: 4 plans
 Plans:
 **Wave 1**
-- [ ] 02-01-PLAN.md — Proto + Go module + JWT package + migrations (contracts)
+- [x] 02-01-PLAN.md — Proto + Go module + JWT package + migrations (contracts)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 02-02-PLAN.md — Register + Login (repository + service layer)
-- [ ] 02-03-PLAN.md — Logout + RefreshToken (session lifecycle)
+- [x] 02-02-PLAN.md — Register + Login (repository + service layer)
+- [x] 02-03-PLAN.md — Logout + RefreshToken (session lifecycle)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 02-04-PLAN.md — ValidateToken + Docker integration + E2E
+- [x] 02-04-PLAN.md — ValidateToken + Docker integration + E2E
 
 ### Phase 3: Posts Service + Communities
 **Goal**: Logged-in users can create communities, post text/link content, vote, and see ranked feeds — the core Reddit loop is functional

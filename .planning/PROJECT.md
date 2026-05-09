@@ -14,10 +14,11 @@ Eine vollständig funktionsfähige Reddit-Alternative die lokal per Docker demon
 
 - [x] Alle Services laufen lokal via Docker Compose — Validated in Phase 1: Infrastructure Foundation
 - [x] Kubernetes-Manifeste für späteres Cloud-Deployment vorhanden (namespace skeleton) — Validated in Phase 1: Infrastructure Foundation
+- [x] User kann sich registrieren, einloggen und ausloggen (Email/Password) — Validated in Phase 2: Auth Service
 
 ### Active
 
-- [ ] User kann sich registrieren, einloggen und ausloggen (Email/Password)
+- [ ] User kann Communities (Subreddits) erstellen und beitreten
 - [ ] User kann Communities (Subreddits) erstellen und beitreten
 - [ ] User kann Posts in Communities erstellen (Text, Link, Bild)
 - [ ] User kann Posts upvoten und downvoten
@@ -88,4 +89,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-09 — Phase 1 complete (Infrastructure Foundation)*
+*Last updated: 2026-05-09 — Phase 2 complete (Auth Service)*
