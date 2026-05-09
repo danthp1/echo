@@ -3,10 +3,12 @@ package service_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	authv1 "github.com/dthoesen/reddit-clone/gen/go/auth/v1"
 	"github.com/dthoesen/reddit-clone/services/auth/internal/repository"
 	"github.com/dthoesen/reddit-clone/services/auth/internal/service"
+	"github.com/dthoesen/reddit-clone/services/auth/internal/token"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -316,4 +318,83 @@ func TestRefreshAfterLogout(t *testing.T) {
 	assert.Equal(t, codes.Unauthenticated, status.Code(err))
 	// Verify we never try to look up the user for an invalid token
 	repoMock.AssertNotCalled(t, "GetUserByID", mock.Anything, mock.Anything)
+}
+
+// --- ValidateToken Tests ---
+
+// TestValidateToken_Success: valid JWT -> returns UserClaims with correct fields (T-02-06)
+func TestValidateToken_Success(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	srv := newTestServer(repoMock, tsMock)
+
+	// Sign a real token using the same secret as the test server
+	accessToken, err := signTestToken(testJWTSecret, "user-uuid-456", "bob@example.com", "bob", 15*time.Minute)
+	require.NoError(t, err)
+
+	resp, err := srv.ValidateToken(context.Background(), &authv1.ValidateTokenRequest{
+		AccessToken: accessToken,
+	})
+
+	require.NoError(t, err)
+	require.NotNil(t, resp.GetClaims())
+	assert.Equal(t, "user-uuid-456", resp.GetClaims().GetUserId())
+	assert.Equal(t, "bob@example.com", resp.GetClaims().GetEmail())
+	assert.Equal(t, "bob", resp.GetClaims().GetUsername())
+}
+
+// TestValidateToken_ExpiredToken: expired JWT -> codes.Unauthenticated
+func TestValidateToken_ExpiredToken(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	srv := newTestServer(repoMock, tsMock)
+
+	// Sign a token with a past expiry (-1 hour)
+	expiredToken, err := signTestToken(testJWTSecret, "user-uuid-456", "bob@example.com", "bob", -1*time.Hour)
+	require.NoError(t, err)
+
+	_, err = srv.ValidateToken(context.Background(), &authv1.ValidateTokenRequest{
+		AccessToken: expiredToken,
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
+}
+
+// TestValidateToken_InvalidToken: garbage string -> codes.Unauthenticated
+func TestValidateToken_InvalidToken(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	srv := newTestServer(repoMock, tsMock)
+
+	_, err := srv.ValidateToken(context.Background(), &authv1.ValidateTokenRequest{
+		AccessToken: "not.a.jwt.token",
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
+}
+
+// TestValidateToken_EmptyToken: empty access_token -> codes.InvalidArgument
+func TestValidateToken_EmptyToken(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	srv := newTestServer(repoMock, tsMock)
+
+	_, err := srv.ValidateToken(context.Background(), &authv1.ValidateTokenRequest{
+		AccessToken: "",
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.InvalidArgument, status.Code(err))
+}
+
+// signTestToken creates a JWT with a custom TTL for testing purposes.
+// Uses SignAccessTokenWithExpiry to produce expired tokens (negative TTL).
+func signTestToken(secret []byte, userID, email, username string, ttl time.Duration) (string, error) {
+	return token.SignAccessTokenWithExpiry(secret, userID, email, username, ttl)
 }
