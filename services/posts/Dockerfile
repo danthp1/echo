@@ -8,8 +8,10 @@ COPY go.work go.work
 # Copy root module files
 COPY go.mod go.sum ./
 
-# Copy posts service module files
+# Copy all service module files referenced in go.work (workspace resolver requires them all)
 COPY services/posts/go.mod services/posts/go.sum ./services/posts/
+# go.work references ./services/auth — copy its module files so the workspace resolver can locate it
+COPY services/auth/go.mod services/auth/go.sum ./services/auth/
 
 # Copy generated proto stubs (required by services/posts imports)
 COPY gen/ ./gen/
