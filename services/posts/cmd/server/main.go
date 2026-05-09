@@ -2,10 +2,11 @@
 // It starts a gRPC server on :50052 and an HTTP/JSON grpc-gateway on :8080.
 // On startup, SQL migrations are applied automatically via golang-migrate.
 //
-// Three gRPC services are registered:
+// Four gRPC services are registered:
 //   - CommunitiesService: community CRUD + membership (COMM-01 to COMM-05)
 //   - PostsService: post CRUD with membership gate + feed listing (POST-01 to POST-07)
 //   - VotesService: atomic vote upsert with hot_score recalculation (VOTE-01 to VOTE-06)
+//   - CommentsService: threaded comment CRUD with depth enforcement (COMM-C-01 to COMM-C-04)
 package main
 
 import (
@@ -26,6 +27,7 @@ import (
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 
+	commentsv1 "github.com/dthoesen/reddit-clone/gen/go/comments/v1"
 	communitiesv1 "github.com/dthoesen/reddit-clone/gen/go/communities/v1"
 	postsv1 "github.com/dthoesen/reddit-clone/gen/go/posts/v1"
 	"github.com/dthoesen/reddit-clone/services/posts/internal/config"
@@ -85,11 +87,15 @@ func main() {
 	communityRepo := repository.NewPostgresCommunityRepository(pool)
 	postRepo := repository.NewPostgresPostRepository(pool)
 	voteRepo := repository.NewPostgresVoteRepository(pool)
+	commentRepo := repository.NewPostgresCommentRepository(pool)
+	commentVoteRepo := repository.NewPostgresCommentVoteRepository(pool)
+	_ = commentVoteRepo // used by Plan 04-03 CommentVotesService registration
 
 	// ── Services ──────────────────────────────────────────────────────────────────
 	communitySvc := service.NewCommunitiesServer(communityRepo, producer, logger)
 	postsSvc := service.NewPostsServer(postRepo, communityRepo, producer, logger)
 	votesSvc := service.NewVotesServer(voteRepo, postRepo, producer, logger)
+	commentsSvc := service.NewCommentsServer(commentRepo, producer, logger)
 
 	// ── gRPC server ──────────────────────────────────────────────────────────────
 	grpcAddr := ":" + cfg.GRPCPort
@@ -102,6 +108,7 @@ func main() {
 	communitiesv1.RegisterCommunitiesServiceServer(grpcServer, communitySvc)
 	postsv1.RegisterPostsServiceServer(grpcServer, postsSvc)
 	postsv1.RegisterVotesServiceServer(grpcServer, votesSvc)
+	commentsv1.RegisterCommentsServiceServer(grpcServer, commentsSvc)
 	reflection.Register(grpcServer) // enable grpcurl introspection
 
 	go func() {
@@ -143,6 +150,9 @@ func main() {
 	}
 	if err := postsv1.RegisterVotesServiceHandler(ctx, gwmux, conn); err != nil {
 		logger.Fatal("failed to register votes gateway handler", zap.Error(err))
+	}
+	if err := commentsv1.RegisterCommentsServiceHandler(ctx, gwmux, conn); err != nil {
+		logger.Fatal("failed to register comments gateway handler", zap.Error(err))
 	}
 
 	// ── /healthz endpoint ─────────────────────────────────────────────────────────

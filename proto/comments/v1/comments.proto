@@ -1,0 +1,203 @@
+syntax = "proto3";
+
+package comments.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "posts/v1/posts.proto";
+
+option go_package = "github.com/dthoesen/reddit-clone/gen/go/comments/v1;commentsv1";
+
+// CommentSortOrder controls how top-level comments are ranked.
+enum CommentSortOrder {
+  COMMENT_SORT_ORDER_UNSPECIFIED    = 0;
+  COMMENT_SORT_ORDER_BEST           = 1;
+  COMMENT_SORT_ORDER_NEW            = 2;
+  COMMENT_SORT_ORDER_TOP            = 3;
+  COMMENT_SORT_ORDER_CONTROVERSIAL  = 4;
+}
+
+// VoteDirection represents a user's vote on a comment.
+// Redefined locally per design decision D-06 (no cross-proto import from posts.proto).
+enum VoteDirection {
+  VOTE_DIRECTION_UNSPECIFIED = 0;
+  VOTE_DIRECTION_UP          = 1;
+  VOTE_DIRECTION_DOWN        = 2;
+}
+
+// Comment is the core comment entity returned to clients.
+message Comment {
+  string                    id                   = 1;
+  string                    post_id              = 2;
+  string                    parent_comment_id    = 3;
+  string                    author_id            = 4;
+  string                    body                 = 5;
+  int32                     upvotes              = 6;
+  int32                     downvotes            = 7;
+  int32                     score                = 8;
+  float                     best_score           = 9;
+  float                     controversial_score  = 10;
+  int32                     depth                = 11;
+  bool                      is_deleted           = 12;
+  google.protobuf.Timestamp edited_at            = 13;
+  google.protobuf.Timestamp created_at           = 14;
+}
+
+// ─── CommentsService messages ────────────────────────────────────────────────
+
+message CreateCommentRequest {
+  string post_id           = 1;
+  string parent_comment_id = 2;
+  string body              = 3;
+}
+
+message CreateCommentResponse {
+  Comment comment = 1;
+}
+
+message GetCommentTreeRequest {
+  string            post_id = 1;
+  CommentSortOrder  sort    = 2;
+}
+
+message GetCommentTreeResponse {
+  repeated Comment comments = 1;
+}
+
+message UpdateCommentRequest {
+  string comment_id = 1;
+  string body       = 2;
+}
+
+message UpdateCommentResponse {
+  Comment comment = 1;
+}
+
+message DeleteCommentRequest {
+  string comment_id = 1;
+}
+
+message DeleteCommentResponse {}
+
+// ─── CommentVotesService messages ───────────────────────────────────────────
+
+message CastCommentVoteRequest {
+  string        comment_id = 1;
+  VoteDirection direction  = 2;
+}
+
+message CastCommentVoteResponse {
+  Comment comment = 1;
+}
+
+message GetCommentVoteRequest {
+  string comment_id = 1;
+}
+
+message GetCommentVoteResponse {
+  VoteDirection direction = 1;
+}
+
+// ─── ProfilesService messages ────────────────────────────────────────────────
+
+message GetUserProfileRequest {
+  string user_id = 1;
+}
+
+message GetUserProfileResponse {
+  string                    user_id       = 1;
+  string                    username      = 2;
+  int32                     post_karma    = 3;
+  int32                     comment_karma = 4;
+  google.protobuf.Timestamp created_at    = 5;
+}
+
+message ListUserPostsRequest {
+  string user_id = 1;
+  string cursor  = 2;
+  int32  limit   = 3;
+}
+
+message ListUserPostsResponse {
+  repeated posts.v1.Post posts       = 1;
+  string                 next_cursor = 2;
+  bool                   has_more    = 3;
+}
+
+message ListUserCommentsRequest {
+  string user_id = 1;
+  string cursor  = 2;
+  int32  limit   = 3;
+}
+
+message ListUserCommentsResponse {
+  repeated Comment comments    = 1;
+  string           next_cursor = 2;
+  bool             has_more    = 3;
+}
+
+// CommentsService manages comment CRUD and tree retrieval.
+service CommentsService {
+  rpc CreateComment(CreateCommentRequest) returns (CreateCommentResponse) {
+    option (google.api.http) = {
+      post: "/api/posts/{post_id}/comments"
+      body: "*"
+    };
+  }
+
+  rpc GetCommentTree(GetCommentTreeRequest) returns (GetCommentTreeResponse) {
+    option (google.api.http) = {
+      get: "/api/posts/{post_id}/comments"
+    };
+  }
+
+  rpc UpdateComment(UpdateCommentRequest) returns (UpdateCommentResponse) {
+    option (google.api.http) = {
+      patch: "/api/comments/{comment_id}"
+      body:  "*"
+    };
+  }
+
+  rpc DeleteComment(DeleteCommentRequest) returns (DeleteCommentResponse) {
+    option (google.api.http) = {
+      delete: "/api/comments/{comment_id}"
+    };
+  }
+}
+
+// CommentVotesService manages comment vote casting and retrieval.
+service CommentVotesService {
+  rpc CastCommentVote(CastCommentVoteRequest) returns (CastCommentVoteResponse) {
+    option (google.api.http) = {
+      post: "/api/comments/{comment_id}/vote"
+      body: "*"
+    };
+  }
+
+  rpc GetCommentVote(GetCommentVoteRequest) returns (GetCommentVoteResponse) {
+    option (google.api.http) = {
+      get: "/api/comments/{comment_id}/vote"
+    };
+  }
+}
+
+// ProfilesService exposes user profile and activity lookups.
+service ProfilesService {
+  rpc GetUserProfile(GetUserProfileRequest) returns (GetUserProfileResponse) {
+    option (google.api.http) = {
+      get: "/api/users/{user_id}/profile"
+    };
+  }
+
+  rpc ListUserPosts(ListUserPostsRequest) returns (ListUserPostsResponse) {
+    option (google.api.http) = {
+      get: "/api/users/{user_id}/posts"
+    };
+  }
+
+  rpc ListUserComments(ListUserCommentsRequest) returns (ListUserCommentsResponse) {
+    option (google.api.http) = {
+      get: "/api/users/{user_id}/comments"
+    };
+  }
+}
