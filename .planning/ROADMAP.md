@@ -127,7 +127,7 @@ Plans:
 - [x] 05-02-PLAN.md — ES index setup + indexer + Dockerfile + Docker Compose
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 05-03-PLAN.md — Consumer + Search handler + Autocomplete + main.go wiring
+- [x] 05-03-PLAN.md — Consumer + Search handler + Autocomplete + main.go wiring
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 05-04-PLAN.md — Unit tests + Docker build + E2E verification
