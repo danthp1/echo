@@ -181,3 +181,18 @@ func generateRefreshToken() (string, error) {
 	}
 	return hex.EncodeToString(b), nil
 }
+
+// Logout invalidates a user's session by deleting the refresh token from Redis.
+// The refresh_token field must be non-empty; an empty value returns InvalidArgument.
+// After logout, any attempt to use the same refresh token returns Unauthenticated
+// (T-02-05: Redis DEL makes the token non-replayable).
+func (s *AuthServer) Logout(ctx context.Context, req *authv1.LogoutRequest) (*authv1.LogoutResponse, error) {
+	if req.GetRefreshToken() == "" {
+		return nil, status.Error(codes.InvalidArgument, "refresh_token is required")
+	}
+	if err := s.tokens.DeleteRefreshToken(ctx, req.GetRefreshToken()); err != nil {
+		s.logger.Error("failed to delete refresh token", zap.Error(err))
+		return nil, status.Error(codes.Internal, "logout failed")
+	}
+	return &authv1.LogoutResponse{}, nil
+}
