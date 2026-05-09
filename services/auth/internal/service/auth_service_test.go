@@ -195,3 +195,36 @@ func TestLogin_UserNotFound(t *testing.T) {
 	// T-02-09: same error as wrong password — no user enumeration
 	assert.Equal(t, codes.Unauthenticated, status.Code(err))
 }
+
+// --- Logout Tests ---
+
+func TestLogout_Success(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	const refreshHex = "aabbccdd1122334455667788aabbccdd1122334455667788aabbccdd11223344"
+	tsMock.On("DeleteRefreshToken", mock.Anything, refreshHex).Return(nil)
+
+	srv := newTestServer(repoMock, tsMock)
+	resp, err := srv.Logout(context.Background(), &authv1.LogoutRequest{
+		RefreshToken: refreshHex,
+	})
+
+	require.NoError(t, err)
+	assert.NotNil(t, resp)
+	tsMock.AssertCalled(t, "DeleteRefreshToken", mock.Anything, refreshHex)
+}
+
+func TestLogout_EmptyToken(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err := srv.Logout(context.Background(), &authv1.LogoutRequest{
+		RefreshToken: "",
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.InvalidArgument, status.Code(err))
+	tsMock.AssertNotCalled(t, "DeleteRefreshToken", mock.Anything, mock.Anything)
+}
