@@ -76,6 +76,15 @@ Plans:
   6. Kafka produces `post.created`, `post.updated`, `post.deleted`, and `vote.cast` events that are consumable by downstream services
 **Plans**: 4 plans
 Plans:
+**Wave 1**
+- [ ] 03-01-PLAN.md — Proto + Go module + Schema + Migrations (contracts + foundation)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 03-02-PLAN.md — Communities + Posts CRUD (repository + service + entrypoint)
+- [ ] 03-03-PLAN.md — Voting + Feed Ranking (vote upsert + hot_score + cursor pagination)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 03-04-PLAN.md — Tests + Docker Integration + E2E verification
 
 ### Phase 4: Comments Service + User Profiles
 **Goal**: Users can participate in threaded discussions on posts and view community karma on user profiles — the full core loop is complete
@@ -173,8 +182,8 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Infrastructure Foundation | 3/3 | Complete | 2026-05-09 |
-| 2. Auth Service | 0/4 | Planning complete | - |
-| 3. Posts Service + Communities | 0/TBD | Not started | - |
+| 2. Auth Service | 4/4 | Complete | 2026-05-09 |
+| 3. Posts Service + Communities | 0/4 | Planning complete | - |
 | 4. Comments Service + User Profiles | 0/TBD | Not started | - |
 | 5. Search Service | 0/TBD | Not started | - |
 | 6. Messaging Service + Notifications | 0/TBD | Not started | - |
