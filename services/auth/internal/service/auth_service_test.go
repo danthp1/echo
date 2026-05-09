@@ -35,6 +35,14 @@ func (m *mockUserRepository) GetUserByEmail(ctx context.Context, email string) (
 	return args.Get(0).(*repository.User), args.Error(1)
 }
 
+func (m *mockUserRepository) GetUserByID(ctx context.Context, id string) (*repository.User, error) {
+	args := m.Called(ctx, id)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*repository.User), args.Error(1)
+}
+
 // --- Mock TokenStore ---
 
 type mockTokenStore struct {
@@ -227,4 +235,85 @@ func TestLogout_EmptyToken(t *testing.T) {
 	require.Error(t, err)
 	assert.Equal(t, codes.InvalidArgument, status.Code(err))
 	tsMock.AssertNotCalled(t, "DeleteRefreshToken", mock.Anything, mock.Anything)
+}
+
+// --- RefreshToken Tests ---
+
+func TestRefreshToken_Success(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	const refreshHex = "aabbccdd1122334455667788aabbccdd1122334455667788aabbccdd11223344"
+	const userID = "user-uuid-123"
+
+	tsMock.On("GetRefreshToken", mock.Anything, refreshHex).Return(userID, nil)
+	repoMock.On("GetUserByID", mock.Anything, userID).Return(&repository.User{
+		ID:       userID,
+		Email:    "alice@example.com",
+		Username: "alice",
+	}, nil)
+
+	srv := newTestServer(repoMock, tsMock)
+	resp, err := srv.RefreshToken(context.Background(), &authv1.RefreshTokenRequest{
+		RefreshToken: refreshHex,
+	})
+
+	require.NoError(t, err)
+	assert.NotEmpty(t, resp.GetAccessToken())
+	tsMock.AssertCalled(t, "GetRefreshToken", mock.Anything, refreshHex)
+	repoMock.AssertCalled(t, "GetUserByID", mock.Anything, userID)
+}
+
+func TestRefreshToken_InvalidToken(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	const refreshHex = "deadbeef1122334455667788aabbccdd1122334455667788aabbccdd11223344"
+
+	tsMock.On("GetRefreshToken", mock.Anything, refreshHex).Return("", assert.AnError)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err := srv.RefreshToken(context.Background(), &authv1.RefreshTokenRequest{
+		RefreshToken: refreshHex,
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
+}
+
+func TestRefreshToken_EmptyToken(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err := srv.RefreshToken(context.Background(), &authv1.RefreshTokenRequest{
+		RefreshToken: "",
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.InvalidArgument, status.Code(err))
+	tsMock.AssertNotCalled(t, "GetRefreshToken", mock.Anything, mock.Anything)
+}
+
+// TestRefreshAfterLogout simulates the logout -> refresh rejection flow.
+// After Logout performs Redis DEL, GetRefreshToken returns an error (key not found),
+// which maps to Unauthenticated (T-02-03: non-replayable after logout).
+func TestRefreshAfterLogout(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	const refreshHex = "aabbccdd1122334455667788aabbccdd1122334455667788aabbccdd11223344"
+
+	// Simulate: token was deleted by Logout (GetRefreshToken returns not-found error)
+	tsMock.On("GetRefreshToken", mock.Anything, refreshHex).Return("", assert.AnError)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err := srv.RefreshToken(context.Background(), &authv1.RefreshTokenRequest{
+		RefreshToken: refreshHex,
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
+	// Verify we never try to look up the user for an invalid token
+	repoMock.AssertNotCalled(t, "GetUserByID", mock.Anything, mock.Anything)
 }
