@@ -36,8 +36,7 @@ type TokenStore interface {
 }
 
 // AuthServer implements the gRPC AuthServiceServer interface.
-// Register and Login are fully implemented. Logout, RefreshToken, and
-// ValidateToken are stubs returning Unimplemented (implemented in Plans 03/04).
+// All 5 RPCs are fully implemented: Register, Login, Logout, RefreshToken, ValidateToken.
 type AuthServer struct {
 	authv1.UnimplementedAuthServiceServer
 	repo      repository.UserRepository
