@@ -49,6 +49,14 @@ type PostRepository interface {
 	// GetPostCreatedAt returns the created_at timestamp for a post.
 	// Used by the vote service to compute hot_score.
 	GetPostCreatedAt(ctx context.Context, postID string) (time.Time, error)
+
+	// ListPosts returns posts for a community using keyset pagination.
+	// sort: "hot", "new", "top"
+	// timeFilter: "all", "day", "week", "month", "year" (only used for sort="top")
+	// cursorValue: sort-column value from last item in previous page (empty = first page)
+	// cursorID: UUID tiebreaker from last item in previous page (empty = first page)
+	// limit: maximum number of posts to return
+	ListPosts(ctx context.Context, communityID string, sort string, timeFilter string, cursorValue string, cursorID string, limit int) ([]*Post, error)
 }
 
 // postgresPostRepository is the PostgreSQL implementation of PostRepository.
@@ -166,4 +174,157 @@ func (r *postgresPostRepository) GetPostCreatedAt(ctx context.Context, postID st
 		return time.Time{}, err
 	}
 	return createdAt, nil
+}
+
+// ListPosts returns a page of posts for a community, sorted by hot_score, created_at, or score.
+// Uses keyset (cursor) pagination for stable, index-friendly paging without OFFSET.
+// T-03-08: limit is clamped to max 50 by the service layer before calling this method.
+func (r *postgresPostRepository) ListPosts(ctx context.Context, communityID string, sort string, timeFilter string, cursorValue string, cursorID string, limit int) ([]*Post, error) {
+	// Time filter for TOP sort — maps to a SQL interval string
+	timeFilterSQL := timeFilterToSQL(timeFilter)
+
+	var (
+		query string
+		args  []any
+	)
+
+	switch sort {
+	case "new":
+		if cursorValue == "" {
+			// First page: no cursor condition
+			query = `
+				SELECT ` + postColumns + `
+				FROM posts
+				WHERE community_id = $1 AND NOT is_deleted
+				ORDER BY created_at DESC, id DESC
+				LIMIT $2`
+			args = []any{communityID, limit}
+		} else {
+			query = `
+				SELECT ` + postColumns + `
+				FROM posts
+				WHERE community_id = $1 AND NOT is_deleted
+				  AND (created_at < $2::timestamptz OR (created_at = $2::timestamptz AND id::text < $3))
+				ORDER BY created_at DESC, id DESC
+				LIMIT $4`
+			args = []any{communityID, cursorValue, cursorID, limit}
+		}
+
+	case "top":
+		if cursorValue == "" {
+			// First page: no cursor condition
+			if timeFilterSQL == "" {
+				query = `
+					SELECT ` + postColumns + `
+					FROM posts
+					WHERE community_id = $1 AND NOT is_deleted
+					ORDER BY score DESC, id DESC
+					LIMIT $2`
+				args = []any{communityID, limit}
+			} else {
+				query = `
+					SELECT ` + postColumns + `
+					FROM posts
+					WHERE community_id = $1 AND NOT is_deleted
+					  AND created_at > NOW() - INTERVAL '` + timeFilterSQL + `'
+					ORDER BY score DESC, id DESC
+					LIMIT $2`
+				args = []any{communityID, limit}
+			}
+		} else {
+			if timeFilterSQL == "" {
+				query = `
+					SELECT ` + postColumns + `
+					FROM posts
+					WHERE community_id = $1 AND NOT is_deleted
+					  AND (score < $2::int OR (score = $2::int AND id::text < $3))
+					ORDER BY score DESC, id DESC
+					LIMIT $4`
+				args = []any{communityID, cursorValue, cursorID, limit}
+			} else {
+				query = `
+					SELECT ` + postColumns + `
+					FROM posts
+					WHERE community_id = $1 AND NOT is_deleted
+					  AND created_at > NOW() - INTERVAL '` + timeFilterSQL + `'
+					  AND (score < $2::int OR (score = $2::int AND id::text < $3))
+					ORDER BY score DESC, id DESC
+					LIMIT $4`
+				args = []any{communityID, cursorValue, cursorID, limit}
+			}
+		}
+
+	default: // "hot"
+		if cursorValue == "" {
+			// First page: no cursor condition
+			query = `
+				SELECT ` + postColumns + `
+				FROM posts
+				WHERE community_id = $1 AND NOT is_deleted
+				ORDER BY hot_score DESC, id DESC
+				LIMIT $2`
+			args = []any{communityID, limit}
+		} else {
+			query = `
+				SELECT ` + postColumns + `
+				FROM posts
+				WHERE community_id = $1 AND NOT is_deleted
+				  AND (hot_score < $2::real OR (hot_score = $2::real AND id::text < $3))
+				ORDER BY hot_score DESC, id DESC
+				LIMIT $4`
+			args = []any{communityID, cursorValue, cursorID, limit}
+		}
+	}
+
+	rows, err := r.pool.Query(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var posts []*Post
+	for rows.Next() {
+		p := &Post{}
+		if err := rows.Scan(
+			&p.ID,
+			&p.CommunityID,
+			&p.AuthorID,
+			&p.Title,
+			&p.Body,
+			&p.URL,
+			&p.PostType,
+			&p.Upvotes,
+			&p.Downvotes,
+			&p.Score,
+			&p.HotScore,
+			&p.IsDeleted,
+			&p.EditedAt,
+			&p.CreatedAt,
+			&p.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		posts = append(posts, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return posts, nil
+}
+
+// timeFilterToSQL converts a time filter string to a SQL INTERVAL value string.
+// Returns "" for "all" (no time constraint).
+func timeFilterToSQL(filter string) string {
+	switch filter {
+	case "day":
+		return "1 day"
+	case "week":
+		return "7 days"
+	case "month":
+		return "30 days"
+	case "year":
+		return "365 days"
+	default:
+		return "" // "all" — no time constraint
+	}
 }
