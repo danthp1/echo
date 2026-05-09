@@ -927,7 +927,7 @@ return nil, status.Error(codes.Unimplemented, "image post upload is not availabl
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Single binary vs. separate binaries for Communities + Posts**
    - What we know: The research shows one service binary is simpler and the data is tightly coupled
