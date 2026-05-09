@@ -105,7 +105,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 04-03-PLAN.md — Comment voting + Wilson score + controversial score
-- [ ] 04-04-PLAN.md — User profiles (karma aggregation + auth gRPC + paginated tabs)
+- [x] 04-04-PLAN.md — User profiles (karma aggregation + auth gRPC + paginated tabs)
 
 ### Phase 5: Search Service
 **Goal**: Users can search posts and communities with full-text relevance and get community name autocomplete — the Elasticsearch index is correct from day one
