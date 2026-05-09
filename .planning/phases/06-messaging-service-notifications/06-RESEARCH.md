@@ -799,17 +799,17 @@ service NotificationsService {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Should MarkMessageRead mark the entire conversation as read or individual messages?**
    - What we know: MSG-04 says "mark messages as read"; MSG-05 says "unread DM count badge updates accordingly". Reddit marks all messages in a conversation as read when you open the conversation.
    - What's unclear: Whether to expose a per-message endpoint or a per-conversation mark-read endpoint.
-   - Recommendation: Per-conversation mark-read (`MarkConversationRead`) that sets `read_at = now()` on all unread messages in the conversation and recalculates the Redis counter. Simpler UX. The proto can expose `MarkMessageRead(conversation_id)` rather than `MarkMessageRead(message_id)`.
+   - RESOLVED: Per-conversation mark-read (`MarkConversationRead`) that sets `read_at = now()` on all unread messages in the conversation and recalculates the Redis counter. Simpler UX. The proto can expose `MarkMessageRead(conversation_id)` rather than `MarkMessageRead(message_id)`.
 
 2. **Does `GetConversation` (thread view) need to be a separate endpoint from `ListInbox`?**
    - What we know: MSG-02 requires inbox grouped by conversation; Reddit shows individual messages when you click a conversation.
    - What's unclear: Whether Phase 9 frontend needs a dedicated `GetConversation(other_user_id, cursor, limit)` endpoint.
-   - Recommendation: Yes — add `GetConversation` as a separate RPC that returns paginated messages within a conversation. The proto skeleton above includes it.
+   - RESOLVED: Yes — add `GetConversation` as a separate RPC that returns paginated messages within a conversation. The proto skeleton above includes it.
 
 ---
 
