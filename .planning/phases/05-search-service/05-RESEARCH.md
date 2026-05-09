@@ -863,14 +863,14 @@ func Load() *Config {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Should `comment.created` events be indexed for search in this phase?**
+1. **Should `comment.created` events be indexed for search in this phase? (RESOLVED)**
    - What we know: SRCH-01 specifies "search posts by title and body" — comments are not in scope. Phase 4 does produce `comment.created` events. v2 requirements include `CONT-V2-05: Comment search`.
    - What's unclear: Whether the consumer should silently ignore `comment.created` events or index them.
    - Recommendation: The search consumer should subscribe only to `posts.events` for Phase 5. The `comment.created` topic is noted for future expansion. Only one Kafka reader is needed.
 
-2. **Should the search service expose a separate endpoint for searching posts vs. communities, or a single unified endpoint?**
+2. **Should the search service expose a separate endpoint for searching posts vs. communities, or a single unified endpoint? (RESOLVED)**
    - What we know: SRCH-01 (posts) and SRCH-02 (communities) are separate requirements. SRCH-03 scoping only applies to posts.
    - What's unclear: Whether the frontend wants one search bar that returns mixed results (Reddit-style) or separate search pages.
    - Recommendation: A single `Search` RPC with a `type` field (`"posts"` | `"communities"` | `"all"`) is the most flexible. The proto skeleton above uses this approach.
