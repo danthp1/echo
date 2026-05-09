@@ -100,7 +100,7 @@ Plans:
 **Plans**: 4 plans
 Plans:
 **Wave 1**
-- [ ] 04-01-PLAN.md — Comment CRUD vertical slice (proto + migrations + repository + service + wiring)
+- [x] 04-01-PLAN.md — Comment CRUD vertical slice (proto + migrations + repository + service + wiring)
 - [ ] 04-02-PLAN.md — Comment tree CTE + vote idempotency integration tests
 
 **Wave 2** *(blocked on Wave 1 completion)*
