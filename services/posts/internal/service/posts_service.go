@@ -103,12 +103,22 @@ func (s *PostsServer) CreatePost(ctx context.Context, req *postsv1.CreatePostReq
 	}
 
 	// Publish event for downstream consumers (e.g., search indexer)
+	bodyStr := ""
+	if post.Body != nil {
+		bodyStr = *post.Body
+	}
+	urlStr := ""
+	if post.URL != nil {
+		urlStr = *post.URL
+	}
 	s.producer.Produce(ctx, "posts.events", post.ID, map[string]any{
 		"type":         "post.created",
 		"post_id":      post.ID,
 		"community_id": post.CommunityID,
 		"author_id":    post.AuthorID,
 		"title":        post.Title,
+		"body":         bodyStr,
+		"url":          urlStr,
 	})
 
 	s.logger.Info("post created",
@@ -287,10 +297,15 @@ func (s *PostsServer) UpdatePost(ctx context.Context, req *postsv1.UpdatePostReq
 		return nil, status.Error(codes.Internal, "failed to update post")
 	}
 
+	updatedBody := ""
+	if updated.Body != nil {
+		updatedBody = *updated.Body
+	}
 	s.producer.Produce(ctx, "posts.events", updated.ID, map[string]any{
 		"type":    "post.updated",
 		"post_id": updated.ID,
 		"title":   updated.Title,
+		"body":    updatedBody,
 	})
 
 	return &postsv1.UpdatePostResponse{
