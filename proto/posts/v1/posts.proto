@@ -1,0 +1,177 @@
+syntax = "proto3";
+
+package posts.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/dthoesen/reddit-clone/gen/go/posts/v1;postsv1";
+
+// PostType distinguishes text posts, link posts, and image posts.
+enum PostType {
+  POST_TYPE_UNSPECIFIED = 0;
+  POST_TYPE_TEXT        = 1;
+  POST_TYPE_LINK        = 2;
+  POST_TYPE_IMAGE       = 3;
+}
+
+// SortOrder controls feed ranking.
+enum SortOrder {
+  SORT_ORDER_UNSPECIFIED = 0;
+  SORT_ORDER_HOT         = 1;
+  SORT_ORDER_NEW         = 2;
+  SORT_ORDER_TOP         = 3;
+}
+
+// TimeFilter restricts the Top feed to a time window.
+enum TimeFilter {
+  TIME_FILTER_UNSPECIFIED = 0;
+  TIME_FILTER_DAY         = 1;
+  TIME_FILTER_WEEK        = 2;
+  TIME_FILTER_MONTH       = 3;
+  TIME_FILTER_YEAR        = 4;
+}
+
+// VoteDirection represents a user's vote on a post.
+enum VoteDirection {
+  VOTE_DIRECTION_UNSPECIFIED = 0;
+  VOTE_DIRECTION_UP          = 1;
+  VOTE_DIRECTION_DOWN        = 2;
+}
+
+// Post is the core post entity returned to clients.
+message Post {
+  string    id           = 1;
+  string    community_id = 2;
+  string    author_id    = 3;
+  string    title        = 4;
+  string    body         = 5;
+  string    url          = 6;
+  PostType  post_type    = 7;
+  int32     upvotes      = 8;
+  int32     downvotes    = 9;
+  int32     score        = 10;
+  float     hot_score    = 11;
+  bool      is_deleted   = 12;
+  google.protobuf.Timestamp edited_at  = 13;
+  google.protobuf.Timestamp created_at = 14;
+}
+
+message CreatePostRequest {
+  string   community_id = 1;
+  string   title        = 2;
+  string   body         = 3;
+  string   url          = 4;
+  PostType post_type    = 5;
+}
+
+message CreatePostResponse {
+  Post post = 1;
+}
+
+message GetPostRequest {
+  string post_id = 1;
+}
+
+message GetPostResponse {
+  Post          post      = 1;
+  VoteDirection user_vote = 2; // viewer's current vote (NONE if unauthenticated)
+}
+
+message ListPostsRequest {
+  string     community_id = 1;
+  SortOrder  sort         = 2;
+  TimeFilter time_filter  = 3;
+  string     cursor       = 4;
+  int32      limit        = 5;
+}
+
+message ListPostsResponse {
+  repeated Post posts       = 1;
+  string        next_cursor = 2;
+  bool          has_more    = 3;
+}
+
+message UpdatePostRequest {
+  string post_id = 1;
+  string title   = 2;
+  string body    = 3;
+}
+
+message UpdatePostResponse {
+  Post post = 1;
+}
+
+message DeletePostRequest {
+  string post_id = 1;
+}
+
+message DeletePostResponse {}
+
+message CastVoteRequest {
+  string        post_id   = 1;
+  VoteDirection direction = 2;
+}
+
+message CastVoteResponse {
+  Post post = 1; // returns updated vote counts
+}
+
+message GetVoteRequest {
+  string post_id = 1;
+}
+
+message GetVoteResponse {
+  VoteDirection direction = 1;
+}
+
+// PostsService manages post CRUD and feed listing.
+service PostsService {
+  rpc CreatePost(CreatePostRequest) returns (CreatePostResponse) {
+    option (google.api.http) = {
+      post: "/api/posts"
+      body: "*"
+    };
+  }
+
+  rpc GetPost(GetPostRequest) returns (GetPostResponse) {
+    option (google.api.http) = {
+      get: "/api/posts/{post_id}"
+    };
+  }
+
+  rpc ListPosts(ListPostsRequest) returns (ListPostsResponse) {
+    option (google.api.http) = {
+      get: "/api/communities/{community_id}/posts"
+    };
+  }
+
+  rpc UpdatePost(UpdatePostRequest) returns (UpdatePostResponse) {
+    option (google.api.http) = {
+      patch: "/api/posts/{post_id}"
+      body:  "*"
+    };
+  }
+
+  rpc DeletePost(DeletePostRequest) returns (DeletePostResponse) {
+    option (google.api.http) = {
+      delete: "/api/posts/{post_id}"
+    };
+  }
+}
+
+// VotesService manages post vote casting and retrieval.
+service VotesService {
+  rpc CastVote(CastVoteRequest) returns (CastVoteResponse) {
+    option (google.api.http) = {
+      post: "/api/posts/{post_id}/vote"
+      body: "*"
+    };
+  }
+
+  rpc GetVote(GetVoteRequest) returns (GetVoteResponse) {
+    option (google.api.http) = {
+      get: "/api/posts/{post_id}/vote"
+    };
+  }
+}

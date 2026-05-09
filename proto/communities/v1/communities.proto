@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package communities.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/dthoesen/reddit-clone/gen/go/communities/v1;communitiesv1";
+
+// Community represents a subreddit-like community.
+message Community {
+  string id           = 1;
+  string name         = 2;
+  string slug         = 3;
+  string description  = 4;
+  string creator_id   = 5;
+  int32  member_count = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+message CreateCommunityRequest {
+  string name        = 1;
+  string description = 2;
+}
+
+message CreateCommunityResponse {
+  Community community = 1;
+}
+
+message GetCommunityRequest {
+  string slug = 1;
+}
+
+message GetCommunityResponse {
+  Community community = 1;
+}
+
+message JoinCommunityRequest {
+  string community_id = 1;
+}
+
+message JoinCommunityResponse {}
+
+message LeaveCommunityRequest {
+  string community_id = 1;
+}
+
+message LeaveCommunityResponse {}
+
+// CommunitiesService manages community creation, membership, and retrieval.
+service CommunitiesService {
+  rpc CreateCommunity(CreateCommunityRequest) returns (CreateCommunityResponse) {
+    option (google.api.http) = {
+      post: "/api/communities"
+      body: "*"
+    };
+  }
+
+  rpc GetCommunity(GetCommunityRequest) returns (GetCommunityResponse) {
+    option (google.api.http) = {
+      get: "/api/communities/{slug}"
+    };
+  }
+
+  rpc JoinCommunity(JoinCommunityRequest) returns (JoinCommunityResponse) {
+    option (google.api.http) = {
+      post: "/api/communities/{community_id}/join"
+      body: "*"
+    };
+  }
+
+  rpc LeaveCommunity(LeaveCommunityRequest) returns (LeaveCommunityResponse) {
+    option (google.api.http) = {
+      delete: "/api/communities/{community_id}/leave"
+    };
+  }
+}
