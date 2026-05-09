@@ -231,6 +231,40 @@ services:
       - "traefik.http.routers.auth.entrypoints=web"
       - "traefik.http.services.auth.loadbalancer.server.port=8080"
 
+  # ─── Posts Service ─────────────────────────────────────────────────────────
+  posts-service:
+    build:
+      context: .
+      dockerfile: services/posts/Dockerfile
+    container_name: posts-service
+    environment:
+      DB_URL: "pgx5://postgres:postgres@postgres-posts:5432/posts_db?sslmode=disable"
+      REDIS_ADDR: "redis:6379"
+      KAFKA_BROKERS: "kafka:19092"
+      GRPC_PORT: "50052"
+      HTTP_PORT: "8080"
+    ports:
+      - "50052:50052"
+      - "8082:8080"
+    depends_on:
+      postgres-posts:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.posts.rule=PathPrefix(`/api/posts`) || PathPrefix(`/api/communities`) || PathPrefix(`/api/votes`)"
+      - "traefik.http.routers.posts.entrypoints=web"
+      - "traefik.http.services.posts.loadbalancer.server.port=8080"
+
 # ─── Named Volumes ─────────────────────────────────────────────────────────────
 # Persistent data survives docker compose down and restarts.
 # Kafka uses ephemeral /tmp/kraft-combined-logs — no named volume for dev.

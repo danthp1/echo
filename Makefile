@@ -1,4 +1,4 @@
-.PHONY: dev-up down proto proto-update logs ps install-tools build-auth test-auth test-auth-integration help
+.PHONY: dev-up down proto proto-update logs ps install-tools build-auth test-auth test-auth-integration build-posts test-posts test-posts-integration help
 
 ## Primary targets (required by Phase 1 success criteria)
 
@@ -18,6 +18,17 @@ test-auth: ## Run auth service tests (unit only, no Docker required)
 
 test-auth-integration: ## Run auth service integration tests (requires Docker)
 	cd services/auth && go test ./internal/... -tags=integration -count=1
+
+## Posts service targets
+
+build-posts: ## Build posts service Docker image
+	docker compose build posts-service
+
+test-posts: ## Run posts service tests (unit only, no Docker required)
+	cd services/posts && go test ./internal/... -count=1
+
+test-posts-integration: ## Run posts service integration tests (requires Docker)
+	cd services/posts && go test ./internal/... -tags=integration -count=1
 
 ## Convenience targets
 
