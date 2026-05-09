@@ -120,6 +120,17 @@ Plans:
   5. The community name autocomplete endpoint returns prefix-matched community names as a user types in the post-creation form
 **Plans**: 4 plans
 Plans:
+**Wave 1**
+- [ ] 05-01-PLAN.md — Proto + Go module + Kafka payload enrichment (contracts + workspace)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 05-02-PLAN.md — ES index setup + indexer + Dockerfile + Docker Compose
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 05-03-PLAN.md — Consumer + Search handler + Autocomplete + main.go wiring
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 05-04-PLAN.md — Unit tests + Docker build + E2E verification
 
 ### Phase 6: Messaging Service + Notifications
 **Goal**: Users can send and receive direct messages and see in-app notifications for replies and DMs
@@ -192,7 +203,7 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | 2. Auth Service | 4/4 | Complete | 2026-05-09 |
 | 3. Posts Service + Communities | 0/4 | Planning complete | - |
 | 4. Comments Service + User Profiles | 0/TBD | Not started | - |
-| 5. Search Service | 0/TBD | Not started | - |
+| 5. Search Service | 0/4 | Planning complete | - |
 | 6. Messaging Service + Notifications | 0/TBD | Not started | - |
 | 7. Moderation + Media | 0/TBD | Not started | - |
 | 8. API Gateway + Kubernetes | 0/TBD | Not started | - |
