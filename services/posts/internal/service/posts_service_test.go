@@ -64,6 +64,19 @@ func (m *mockPostRepository) ListPosts(ctx context.Context, communityID string, 
 	return args.Get(0).([]*repository.Post), args.Error(1)
 }
 
+func (m *mockPostRepository) ListUserPosts(ctx context.Context, userID, cursorValue, cursorID string, limit int) ([]*repository.Post, error) {
+	args := m.Called(ctx, userID, cursorValue, cursorID, limit)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]*repository.Post), args.Error(1)
+}
+
+func (m *mockPostRepository) GetPostKarma(ctx context.Context, userID string) (int, error) {
+	args := m.Called(ctx, userID)
+	return args.Int(0), args.Error(1)
+}
+
 // ─── Mock CommunityRepository for posts tests ────────────────────────────────
 
 // Note: mockCommunityRepository is declared in communities_service_test.go.

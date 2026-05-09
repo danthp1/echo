@@ -3,6 +3,7 @@ syntax = "proto3";
 package auth.v1;
 
 import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/dthoesen/reddit-clone/gen/go/auth/v1;authv1";
 
@@ -58,6 +59,16 @@ message UserClaims {
   string username = 3;
 }
 
+message GetUserRequest {
+  string user_id = 1;
+}
+
+message GetUserResponse {
+  string user_id                    = 1;
+  string username                   = 2;
+  google.protobuf.Timestamp created_at = 3;
+}
+
 // --- Service ---
 
 service AuthService {
@@ -91,4 +102,12 @@ service AuthService {
 
   // ValidateToken is gRPC-only (no HTTP annotation) — called by other services
   rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+
+  // GetUser retrieves public user metadata (username, created_at) by user ID.
+  // Used by other services (e.g., posts/profiles) to enrich profile responses.
+  rpc GetUser(GetUserRequest) returns (GetUserResponse) {
+    option (google.api.http) = {
+      get: "/api/users/{user_id}"
+    };
+  }
 }
