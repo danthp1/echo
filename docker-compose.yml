@@ -266,6 +266,37 @@ services:
       - "traefik.http.routers.posts.entrypoints=web"
       - "traefik.http.services.posts.loadbalancer.server.port=8080"
 
+  # ─── Search Service ───────────────────────────────────────────────────────────
+  search-service:
+    build:
+      context: .
+      dockerfile: services/search/Dockerfile
+    container_name: search-service
+    environment:
+      ES_ADDR: "http://elasticsearch:9200"
+      KAFKA_BROKERS: "kafka:19092"
+      GRPC_PORT: "50053"
+      HTTP_PORT: "8080"
+    ports:
+      - "50053:50053"
+      - "8083:8080"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.search.rule=PathPrefix(`/api/search`)"
+      - "traefik.http.routers.search.entrypoints=web"
+      - "traefik.http.services.search.loadbalancer.server.port=8080"
+
 # ─── Named Volumes ─────────────────────────────────────────────────────────────
 # Persistent data survives docker compose down and restarts.
 # Kafka uses ephemeral /tmp/kraft-combined-logs — no named volume for dev.

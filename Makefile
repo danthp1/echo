@@ -1,4 +1,4 @@
-.PHONY: dev-up down proto proto-update logs ps install-tools build-auth test-auth test-auth-integration build-posts test-posts test-posts-integration help
+.PHONY: dev-up down proto proto-update logs ps install-tools build-auth test-auth test-auth-integration build-posts test-posts test-posts-integration build-search test-search test-search-integration help
 
 ## Primary targets (required by Phase 1 success criteria)
 
@@ -29,6 +29,17 @@ test-posts: ## Run posts service tests (unit only, no Docker required)
 
 test-posts-integration: ## Run posts service integration tests (requires Docker)
 	cd services/posts && go test ./internal/... -tags=integration -count=1
+
+## Search service targets
+
+build-search: ## Build search service Docker image
+	docker compose build search-service
+
+test-search: ## Run search service tests (unit only, no Docker required)
+	cd services/search && go test ./internal/... -count=1
+
+test-search-integration: ## Run search service integration tests (requires Docker)
+	cd services/search && go test ./internal/... -tags=integration -count=1
 
 ## Convenience targets
 
