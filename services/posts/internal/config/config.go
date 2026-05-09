@@ -11,6 +11,7 @@ type Config struct {
 	KafkaBrokers string
 	GRPCPort     string
 	HTTPPort     string
+	AuthGRPCAddr string
 }
 
 // Load reads configuration from environment variables with sensible defaults.
@@ -21,6 +22,7 @@ func Load() *Config {
 		KafkaBrokers: getEnv("KAFKA_BROKERS", "localhost:9092"),
 		GRPCPort:     getEnv("GRPC_PORT", "50052"),
 		HTTPPort:     getEnv("HTTP_PORT", "8080"),
+		AuthGRPCAddr: getEnv("AUTH_GRPC_ADDR", "auth-service:50051"),
 	}
 }
 

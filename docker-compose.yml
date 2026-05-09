@@ -243,6 +243,7 @@ services:
       KAFKA_BROKERS: "kafka:19092"
       GRPC_PORT: "50052"
       HTTP_PORT: "8080"
+      AUTH_GRPC_ADDR: "auth-service:50051"
     ports:
       - "50052:50052"
       - "8082:8080"
@@ -261,7 +262,7 @@ services:
       start_period: 15s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.posts.rule=PathPrefix(`/api/posts`) || PathPrefix(`/api/communities`) || PathPrefix(`/api/votes`)"
+      - "traefik.http.routers.posts.rule=PathPrefix(`/api/posts`) || PathPrefix(`/api/communities`) || PathPrefix(`/api/votes`) || PathPrefix(`/api/users`)"
       - "traefik.http.routers.posts.entrypoints=web"
       - "traefik.http.services.posts.loadbalancer.server.port=8080"
 

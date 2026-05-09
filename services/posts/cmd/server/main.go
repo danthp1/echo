@@ -2,12 +2,13 @@
 // It starts a gRPC server on :50052 and an HTTP/JSON grpc-gateway on :8080.
 // On startup, SQL migrations are applied automatically via golang-migrate.
 //
-// Five gRPC services are registered:
+// Six gRPC services are registered:
 //   - CommunitiesService: community CRUD + membership (COMM-01 to COMM-05)
 //   - PostsService: post CRUD with membership gate + feed listing (POST-01 to POST-07)
 //   - VotesService: atomic vote upsert with hot_score recalculation (VOTE-01 to VOTE-06)
 //   - CommentsService: threaded comment CRUD with depth enforcement (COMM-C-01 to COMM-C-04)
 //   - CommentVotesService: comment vote casting with Wilson+controversial score (VOTE-02)
+//   - ProfilesService: user profile with karma aggregation and auth enrichment (PROF-01 to PROF-03)
 package main
 
 import (
@@ -28,6 +29,7 @@ import (
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 
+	authv1 "github.com/dthoesen/reddit-clone/gen/go/auth/v1"
 	commentsv1 "github.com/dthoesen/reddit-clone/gen/go/comments/v1"
 	communitiesv1 "github.com/dthoesen/reddit-clone/gen/go/communities/v1"
 	postsv1 "github.com/dthoesen/reddit-clone/gen/go/posts/v1"
@@ -98,6 +100,16 @@ func main() {
 	commentsSvc := service.NewCommentsServer(commentRepo, producer, logger)
 	commentVotesSvc := service.NewCommentVotesServer(commentVoteRepo, commentRepo, producer, logger)
 
+	// ── Auth service gRPC client (for ProfilesService user metadata lookup) ──────
+	authConn, err := grpc.NewClient(cfg.AuthGRPCAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		logger.Fatal("failed to dial auth service", zap.String("addr", cfg.AuthGRPCAddr), zap.Error(err))
+	}
+	defer authConn.Close() //nolint:errcheck
+	authClient := authv1.NewAuthServiceClient(authConn)
+
+	profilesSvc := service.NewProfilesServer(postRepo, commentRepo, authClient, logger)
+
 	// ── gRPC server ──────────────────────────────────────────────────────────────
 	grpcAddr := ":" + cfg.GRPCPort
 	grpcLis, err := net.Listen("tcp", grpcAddr)
@@ -111,6 +123,7 @@ func main() {
 	postsv1.RegisterVotesServiceServer(grpcServer, votesSvc)
 	commentsv1.RegisterCommentsServiceServer(grpcServer, commentsSvc)
 	commentsv1.RegisterCommentVotesServiceServer(grpcServer, commentVotesSvc)
+	commentsv1.RegisterProfilesServiceServer(grpcServer, profilesSvc)
 	reflection.Register(grpcServer) // enable grpcurl introspection
 
 	go func() {
@@ -158,6 +171,9 @@ func main() {
 	}
 	if err := commentsv1.RegisterCommentVotesServiceHandler(ctx, gwmux, conn); err != nil {
 		logger.Fatal("failed to register comment votes gateway handler", zap.Error(err))
+	}
+	if err := commentsv1.RegisterProfilesServiceHandler(ctx, gwmux, conn); err != nil {
+		logger.Fatal("failed to register profiles gateway handler", zap.Error(err))
 	}
 
 	// ── /healthz endpoint ─────────────────────────────────────────────────────────
