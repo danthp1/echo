@@ -121,7 +121,7 @@ Plans:
 **Plans**: 4 plans
 Plans:
 **Wave 1**
-- [ ] 05-01-PLAN.md — Proto + Go module + Kafka payload enrichment (contracts + workspace)
+- [x] 05-01-PLAN.md — Proto + Go module + Kafka payload enrichment (contracts + workspace)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 05-02-PLAN.md — ES index setup + indexer + Dockerfile + Docker Compose
