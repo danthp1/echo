@@ -6,19 +6,26 @@ import (
 
 	"github.com/segmentio/kafka-go"
 	"go.uber.org/zap"
-
-	"github.com/dthoesen/reddit-clone/services/search/internal/indexer"
 )
+
+// IndexerInterface defines the Elasticsearch operations the consumer needs.
+// The concrete *indexer.Indexer satisfies this interface implicitly.
+type IndexerInterface interface {
+	UpsertPost(ctx context.Context, postID, communityID, authorID, title, body string) error
+	UpdatePost(ctx context.Context, postID, title, body string) error
+	DeletePost(ctx context.Context, postID string) error
+	UpsertCommunity(ctx context.Context, communityID, name, slug, description string) error
+}
 
 // Consumer reads from the posts.events Kafka topic and routes events to the ES indexer.
 type Consumer struct {
 	brokers []string
-	indexer *indexer.Indexer
+	indexer IndexerInterface
 	logger  *zap.Logger
 }
 
 // NewConsumer creates a new Kafka consumer for the search service.
-func NewConsumer(brokers []string, idx *indexer.Indexer, logger *zap.Logger) *Consumer {
+func NewConsumer(brokers []string, idx IndexerInterface, logger *zap.Logger) *Consumer {
 	return &Consumer{
 		brokers: brokers,
 		indexer: idx,
