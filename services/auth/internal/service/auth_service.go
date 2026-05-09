@@ -36,8 +36,7 @@ type TokenStore interface {
 }
 
 // AuthServer implements the gRPC AuthServiceServer interface.
-// Register and Login are fully implemented. Logout, RefreshToken, and
-// ValidateToken are stubs returning Unimplemented (implemented in Plans 03/04).
+// All 5 RPCs are fully implemented: Register, Login, Logout, RefreshToken, ValidateToken.
 type AuthServer struct {
 	authv1.UnimplementedAuthServiceServer
 	repo      repository.UserRepository
@@ -229,4 +228,26 @@ func (s *AuthServer) RefreshToken(ctx context.Context, req *authv1.RefreshTokenR
 	}
 
 	return &authv1.RefreshTokenResponse{AccessToken: accessToken}, nil
+}
+
+// ValidateToken verifies a JWT access token and returns the embedded UserClaims.
+// T-02-06: ParseAccessToken verifies signature + exp + alg before returning claims.
+// An empty token returns InvalidArgument; an invalid or expired token returns Unauthenticated.
+// ValidateToken is gRPC-only (no HTTP gateway binding) — called by other microservices.
+func (s *AuthServer) ValidateToken(ctx context.Context, req *authv1.ValidateTokenRequest) (*authv1.ValidateTokenResponse, error) {
+	if req.GetAccessToken() == "" {
+		return nil, status.Error(codes.InvalidArgument, "access_token is required")
+	}
+	// T-02-06: ParseAccessToken verifies signature + exp + alg=none rejection
+	claims, err := token.ParseAccessToken(s.jwtSecret, req.GetAccessToken())
+	if err != nil {
+		return nil, status.Error(codes.Unauthenticated, "invalid or expired token")
+	}
+	return &authv1.ValidateTokenResponse{
+		Claims: &authv1.UserClaims{
+			UserId:   claims.UserID,
+			Email:    claims.Email,
+			Username: claims.Username,
+		},
+	}, nil
 }

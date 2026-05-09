@@ -199,6 +199,38 @@ services:
       redis:
         condition: service_healthy
 
+  # ─── Auth Service ─────────────────────────────────────────────────────────
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    container_name: auth-service
+    environment:
+      DB_URL: "pgx5://postgres:postgres@postgres-auth:5432/auth_db?sslmode=disable"
+      REDIS_ADDR: "redis:6379"
+      JWT_SECRET: "dev-secret-change-in-production"
+      GRPC_PORT: "50051"
+      HTTP_PORT: "8080"
+    ports:
+      - "50051:50051"
+      - "8081:8080"
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.auth.rule=PathPrefix(`/api/auth`)"
+      - "traefik.http.routers.auth.entrypoints=web"
+      - "traefik.http.services.auth.loadbalancer.server.port=8080"
+
 # ─── Named Volumes ─────────────────────────────────────────────────────────────
 # Persistent data survives docker compose down and restarts.
 # Kafka uses ephemeral /tmp/kraft-combined-logs — no named volume for dev.
