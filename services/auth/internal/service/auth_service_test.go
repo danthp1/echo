@@ -398,3 +398,85 @@ func TestValidateToken_EmptyToken(t *testing.T) {
 func signTestToken(secret []byte, userID, email, username string, ttl time.Duration) (string, error) {
 	return token.SignAccessTokenWithExpiry(secret, userID, email, username, ttl)
 }
+
+// --- GetUser Tests ---
+
+// TestGetUserSuccess verifies that GetUser returns username and created_at for a valid user ID.
+func TestGetUserSuccess(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	const userID = "user-uuid-get-1"
+	fixedTime := time.Date(2024, 3, 15, 12, 0, 0, 0, time.UTC)
+
+	repoMock.On("GetUserByID", mock.Anything, userID).Return(&repository.User{
+		ID:        userID,
+		Username:  "testuser",
+		Email:     "testuser@example.com",
+		CreatedAt: fixedTime,
+	}, nil)
+
+	srv := newTestServer(repoMock, tsMock)
+	resp, err := srv.GetUser(context.Background(), &authv1.GetUserRequest{
+		UserId: userID,
+	})
+
+	require.NoError(t, err)
+	assert.Equal(t, userID, resp.GetUserId())
+	assert.Equal(t, "testuser", resp.GetUsername())
+	require.NotNil(t, resp.GetCreatedAt())
+	assert.Equal(t, fixedTime.UTC(), resp.GetCreatedAt().AsTime().UTC())
+	// T-04-12: email must NOT appear in response
+	repoMock.AssertCalled(t, "GetUserByID", mock.Anything, userID)
+}
+
+// TestGetUserNotFound verifies that a non-existent user_id returns codes.NotFound.
+func TestGetUserNotFound(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	const userID = "user-uuid-nonexistent"
+
+	repoMock.On("GetUserByID", mock.Anything, userID).Return(nil, repository.ErrUserNotFound)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err := srv.GetUser(context.Background(), &authv1.GetUserRequest{
+		UserId: userID,
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.NotFound, status.Code(err))
+}
+
+// TestGetUserMissingID verifies that an empty user_id returns codes.InvalidArgument.
+func TestGetUserMissingID(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err := srv.GetUser(context.Background(), &authv1.GetUserRequest{
+		UserId: "",
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.InvalidArgument, status.Code(err))
+	repoMock.AssertNotCalled(t, "GetUserByID", mock.Anything, mock.Anything)
+}
+
+// TestGetUserInternalError verifies that a generic repository error returns codes.Internal.
+func TestGetUserInternalError(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	const userID = "user-uuid-internal-err"
+
+	repoMock.On("GetUserByID", mock.Anything, userID).Return(nil, assert.AnError)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err := srv.GetUser(context.Background(), &authv1.GetUserRequest{
+		UserId: userID,
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.Internal, status.Code(err))
+}
