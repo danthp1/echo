@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -57,6 +59,16 @@ type PostRepository interface {
 	// cursorID: UUID tiebreaker from last item in previous page (empty = first page)
 	// limit: maximum number of posts to return
 	ListPosts(ctx context.Context, communityID string, sort string, timeFilter string, cursorValue string, cursorID string, limit int) ([]*Post, error)
+
+	// ListUserPosts returns posts by a specific user using keyset pagination (created_at DESC).
+	// cursorValue: created_at as UnixNano string from last item (empty = first page)
+	// cursorID: UUID tiebreaker from last item (empty = first page)
+	// limit: maximum number of posts to return
+	ListUserPosts(ctx context.Context, userID, cursorValue, cursorID string, limit int) ([]*Post, error)
+
+	// GetPostKarma returns the sum of score for all non-deleted posts by a user.
+	// Returns 0 if the user has no qualifying posts (COALESCE handles NULL from empty result).
+	GetPostKarma(ctx context.Context, userID string) (int, error)
 }
 
 // postgresPostRepository is the PostgreSQL implementation of PostRepository.
@@ -327,4 +339,82 @@ func timeFilterToSQL(filter string) string {
 	default:
 		return "" // "all" — no time constraint
 	}
+}
+
+// ListUserPosts returns a page of non-deleted posts by a user, ordered by
+// created_at DESC, id DESC. Uses keyset pagination for stable paging.
+// T-04-10: limit is clamped by the service layer before calling this method.
+func (r *postgresPostRepository) ListUserPosts(ctx context.Context, userID, cursorValue, cursorID string, limit int) ([]*Post, error) {
+	var (
+		query string
+		args  []any
+	)
+
+	if cursorValue == "" {
+		query = `
+			SELECT ` + postColumns + `
+			FROM posts
+			WHERE author_id = $1 AND NOT is_deleted
+			ORDER BY created_at DESC, id DESC
+			LIMIT $2`
+		args = []any{userID, limit}
+	} else {
+		// cursorValue is UnixNano timestamp from EncodeNewCursor
+		ts, _ := strconv.ParseInt(cursorValue, 10, 64)
+		cursorTime := time.Unix(0, ts)
+		query = `
+			SELECT ` + postColumns + `
+			FROM posts
+			WHERE author_id = $1 AND NOT is_deleted
+			  AND (created_at < $2::timestamptz OR (created_at = $2::timestamptz AND id::text < $3))
+			ORDER BY created_at DESC, id DESC
+			LIMIT $4`
+		args = []any{userID, cursorTime, cursorID, limit}
+	}
+
+	rows, err := r.pool.Query(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("list user posts: %w", err)
+	}
+	defer rows.Close()
+
+	var posts []*Post
+	for rows.Next() {
+		p := &Post{}
+		if err := rows.Scan(
+			&p.ID,
+			&p.CommunityID,
+			&p.AuthorID,
+			&p.Title,
+			&p.Body,
+			&p.URL,
+			&p.PostType,
+			&p.Upvotes,
+			&p.Downvotes,
+			&p.Score,
+			&p.HotScore,
+			&p.IsDeleted,
+			&p.EditedAt,
+			&p.CreatedAt,
+			&p.UpdatedAt,
+		); err != nil {
+			return nil, fmt.Errorf("list user posts scan: %w", err)
+		}
+		posts = append(posts, p)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list user posts rows: %w", err)
+	}
+	return posts, nil
+}
+
+// GetPostKarma returns the sum of score for all non-deleted posts by a user.
+// Returns 0 if the user has no qualifying posts (COALESCE handles NULL from empty result).
+func (r *postgresPostRepository) GetPostKarma(ctx context.Context, userID string) (int, error) {
+	var karma int
+	err := r.pool.QueryRow(ctx, `SELECT COALESCE(SUM(score), 0) FROM posts WHERE author_id = $1 AND NOT is_deleted`, userID).Scan(&karma)
+	if err != nil {
+		return 0, fmt.Errorf("get post karma: %w", err)
+	}
+	return karma, nil
 }
