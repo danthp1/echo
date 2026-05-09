@@ -599,22 +599,25 @@ if comment.IsDeleted {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Username and account creation date in profile response**
    - What we know: `PROF-01` requires username and account creation date. These fields live in the auth service DB (`postgres-auth`), not in `postgres-posts`.
    - What's unclear: Should the posts service make a gRPC call to auth's user lookup endpoint, or should the frontend make a separate call to auth?
    - Recommendation: The posts service makes a gRPC call to auth service for user metadata (username, account_created_at) and aggregates it with karma values in one response. The auth service already has `ValidateToken` — a `GetUser(user_id)` RPC would be needed, OR the posts service caches user metadata in Redis (over-engineering for Phase 4). Simplest: add `GetUser` RPC to auth proto in this phase; alt: return `user_id` only and have frontend make a second call.
+   - **RESOLVED:** Plan 04-04 Task 1 adds `GetUser` RPC to `proto/auth/v1/auth.proto`. Plan 04-04 Task 3 implements the handler in `services/auth/internal/service/auth_service.go` using the existing `repo.GetUserByID()`. The posts service ProfilesServer calls auth via gRPC client with graceful degradation on failure.
 
 2. **Makefile target for posts tests covers new comment service files?**
    - What we know: `make test-posts` runs `cd services/posts && go test ./internal/... -count=1` — covers all `internal/...` packages including new ones.
    - What's unclear: None — new files in `internal/repository/` and `internal/service/` will be picked up automatically.
    - Recommendation: No Makefile changes needed for unit tests. A new `test-posts-integration` already exists for integration tests.
+   - **RESOLVED:** Confirmed — no changes needed. Existing Makefile targets cover new files automatically.
 
 3. **Proto import path for `CommentsService` using `VoteDirection` enum**
    - What we know: `VoteDirection` enum is defined in `proto/posts/v1/posts.proto`. Comment votes need the same enum.
    - What's unclear: Should `comments.proto` import `posts.proto` to reuse `VoteDirection`, or redefine it?
    - Recommendation: Redefine `VoteDirection` in `comments.proto` (proto3 import cycles are allowed but create coupling). Alternatively, extract `VoteDirection` to a shared `proto/common/v1/enums.proto`. For Phase 4 simplicity, redefine in `comments.proto` — identical enum values, no cycle.
+   - **RESOLVED:** Plan 04-01 created `proto/comments/v1/comments.proto` with a redefined `VoteDirection` enum (no import from posts.proto). Confirmed working in Plan 04-01 execution.
 
 ---
 
