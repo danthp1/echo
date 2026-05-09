@@ -1,0 +1,32 @@
+// Package config provides configuration loading from environment variables.
+package config
+
+import "os"
+
+// Config holds all configuration values for the posts service,
+// loaded from environment variables at startup.
+type Config struct {
+	DBUrl        string
+	RedisAddr    string
+	KafkaBrokers string
+	GRPCPort     string
+	HTTPPort     string
+}
+
+// Load reads configuration from environment variables with sensible defaults.
+func Load() *Config {
+	return &Config{
+		DBUrl:        getEnv("DB_URL", "pgx5://postgres:postgres@localhost:5433/posts_db?sslmode=disable"),
+		RedisAddr:    getEnv("REDIS_ADDR", "localhost:6379"),
+		KafkaBrokers: getEnv("KAFKA_BROKERS", "localhost:9092"),
+		GRPCPort:     getEnv("GRPC_PORT", "50052"),
+		HTTPPort:     getEnv("HTTP_PORT", "8080"),
+	}
+}
+
+func getEnv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}
