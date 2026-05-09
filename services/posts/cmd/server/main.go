@@ -4,8 +4,8 @@
 //
 // Three gRPC services are registered:
 //   - CommunitiesService: community CRUD + membership (COMM-01 to COMM-05)
-//   - PostsService: post CRUD with membership gate (POST-01 to POST-06)
-//   - VotesService: stub — full implementation in Plan 03
+//   - PostsService: post CRUD with membership gate + feed listing (POST-01 to POST-07)
+//   - VotesService: atomic vote upsert with hot_score recalculation (VOTE-01 to VOTE-06)
 package main
 
 import (
@@ -34,12 +34,6 @@ import (
 	"github.com/dthoesen/reddit-clone/services/posts/internal/repository"
 	"github.com/dthoesen/reddit-clone/services/posts/internal/service"
 )
-
-// votesStub is a minimal VotesService implementation that satisfies the interface.
-// Full implementation (CastVote idempotency, hot_score recalculation) comes in Plan 03.
-type votesStub struct {
-	postsv1.UnimplementedVotesServiceServer
-}
 
 func main() {
 	// ── Config ──────────────────────────────────────────────────────────────────
@@ -90,11 +84,12 @@ func main() {
 	// ── Repositories ─────────────────────────────────────────────────────────────
 	communityRepo := repository.NewPostgresCommunityRepository(pool)
 	postRepo := repository.NewPostgresPostRepository(pool)
+	voteRepo := repository.NewPostgresVoteRepository(pool)
 
 	// ── Services ──────────────────────────────────────────────────────────────────
 	communitySvc := service.NewCommunitiesServer(communityRepo, producer, logger)
 	postsSvc := service.NewPostsServer(postRepo, communityRepo, producer, logger)
-	votesSvc := &votesStub{}
+	votesSvc := service.NewVotesServer(voteRepo, postRepo, producer, logger)
 
 	// ── gRPC server ──────────────────────────────────────────────────────────────
 	grpcAddr := ":" + cfg.GRPCPort

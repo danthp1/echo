@@ -154,13 +154,90 @@ func (s *PostsServer) GetPost(ctx context.Context, req *postsv1.GetPostRequest) 
 	}, nil
 }
 
-// ListPosts returns a stub empty list. Full implementation comes in Plan 03.
-// This stub allows the proto to compile and the entrypoint to register correctly.
-func (s *PostsServer) ListPosts(_ context.Context, _ *postsv1.ListPostsRequest) (*postsv1.ListPostsResponse, error) {
+// ListPosts returns a page of posts for a community sorted by HOT, NEW, or TOP.
+// Uses keyset pagination — cursor is an opaque base64 token encoding the sort column + ID.
+// T-03-08: limit clamped to 50 (denial-of-service mitigation).
+func (s *PostsServer) ListPosts(ctx context.Context, req *postsv1.ListPostsRequest) (*postsv1.ListPostsResponse, error) {
+	limit := int(req.GetLimit())
+	if limit <= 0 || limit > 50 {
+		limit = 25 // default page size
+	}
+
+	sort := sortOrderToString(req.GetSort())
+	timeFilter := timeFilterToString(req.GetTimeFilter())
+
+	cursorValue, cursorID, err := DecodeCursor(req.GetCursor())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid cursor")
+	}
+
+	// Fetch limit+1 to detect whether another page exists
+	posts, err := s.postRepo.ListPosts(ctx, req.GetCommunityId(), sort, timeFilter, cursorValue, cursorID, limit+1)
+	if err != nil {
+		s.logger.Error("list posts failed", zap.Error(err))
+		return nil, status.Error(codes.Internal, "failed to list posts")
+	}
+
+	hasMore := len(posts) > limit
+	if hasMore {
+		posts = posts[:limit]
+	}
+
+	var nextCursor string
+	if hasMore && len(posts) > 0 {
+		last := posts[len(posts)-1]
+		switch sort {
+		case "hot":
+			nextCursor = EncodeHotCursor(last.HotScore, last.ID)
+		case "new":
+			nextCursor = EncodeNewCursor(last.CreatedAt, last.ID)
+		case "top":
+			nextCursor = EncodeTopCursor(last.Score, last.ID)
+		}
+	}
+
 	return &postsv1.ListPostsResponse{
-		Posts:   []*postsv1.Post{},
-		HasMore: false,
+		Posts:      postsToProto(posts),
+		NextCursor: nextCursor,
+		HasMore:    hasMore,
 	}, nil
+}
+
+// sortOrderToString converts a proto SortOrder enum to the repository string value.
+func sortOrderToString(s postsv1.SortOrder) string {
+	switch s {
+	case postsv1.SortOrder_SORT_ORDER_NEW:
+		return "new"
+	case postsv1.SortOrder_SORT_ORDER_TOP:
+		return "top"
+	default:
+		return "hot"
+	}
+}
+
+// timeFilterToString converts a proto TimeFilter enum to the repository string value.
+func timeFilterToString(f postsv1.TimeFilter) string {
+	switch f {
+	case postsv1.TimeFilter_TIME_FILTER_DAY:
+		return "day"
+	case postsv1.TimeFilter_TIME_FILTER_WEEK:
+		return "week"
+	case postsv1.TimeFilter_TIME_FILTER_MONTH:
+		return "month"
+	case postsv1.TimeFilter_TIME_FILTER_YEAR:
+		return "year"
+	default:
+		return "all"
+	}
+}
+
+// postsToProto converts a slice of repository Posts to proto Post messages.
+func postsToProto(posts []*repository.Post) []*postsv1.Post {
+	result := make([]*postsv1.Post, len(posts))
+	for i, p := range posts {
+		result[i] = postToProto(p)
+	}
+	return result
 }
 
 // UpdatePost updates the title and body of a post owned by the authenticated user.
