@@ -88,6 +88,7 @@ func (s *CommunitiesServer) CreateCommunity(ctx context.Context, req *communitie
 		"name":         community.Name,
 		"slug":         community.Slug,
 		"creator_id":   community.CreatorID,
+		"description":  community.Description,
 	})
 
 	s.logger.Info("community created",
