@@ -32,6 +32,10 @@ type UserRepository interface {
 	// GetUserByEmail retrieves a user by email address. Returns ErrUserNotFound
 	// if no matching user exists.
 	GetUserByEmail(ctx context.Context, email string) (*User, error)
+
+	// GetUserByID retrieves a user by their UUID. Returns ErrUserNotFound if no
+	// matching user exists. Used by RefreshToken to re-sign the access token.
+	GetUserByID(ctx context.Context, id string) (*User, error)
 }
 
 // postgresUserRepository is the PostgreSQL implementation of UserRepository.
@@ -71,6 +75,34 @@ func (r *postgresUserRepository) GetUserByEmail(ctx context.Context, email strin
 
 	u := &User{}
 	err := r.pool.QueryRow(ctx, query, email).Scan(
+		&u.ID,
+		&u.Email,
+		&u.Username,
+		&u.PasswordHash,
+		&u.CreatedAt,
+		&u.UpdatedAt,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrUserNotFound
+		}
+		return nil, err
+	}
+	return u, nil
+}
+
+// GetUserByID retrieves the user with the given UUID primary key.
+// Returns ErrUserNotFound if the id does not match any row.
+// Used by RefreshToken to re-sign the access token with current user data.
+// Parameterized query (T-02-08: prevent SQL injection via $1 placeholder).
+func (r *postgresUserRepository) GetUserByID(ctx context.Context, id string) (*User, error) {
+	const query = `
+		SELECT id, email, username, password_hash, created_at, updated_at
+		FROM users
+		WHERE id = $1`
+
+	u := &User{}
+	err := r.pool.QueryRow(ctx, query, id).Scan(
 		&u.ID,
 		&u.Email,
 		&u.Username,

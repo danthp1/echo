@@ -181,3 +181,52 @@ func generateRefreshToken() (string, error) {
 	}
 	return hex.EncodeToString(b), nil
 }
+
+// Logout invalidates a user's session by deleting the refresh token from Redis.
+// The refresh_token field must be non-empty; an empty value returns InvalidArgument.
+// After logout, any attempt to use the same refresh token returns Unauthenticated
+// (T-02-05: Redis DEL makes the token non-replayable).
+func (s *AuthServer) Logout(ctx context.Context, req *authv1.LogoutRequest) (*authv1.LogoutResponse, error) {
+	if req.GetRefreshToken() == "" {
+		return nil, status.Error(codes.InvalidArgument, "refresh_token is required")
+	}
+	if err := s.tokens.DeleteRefreshToken(ctx, req.GetRefreshToken()); err != nil {
+		s.logger.Error("failed to delete refresh token", zap.Error(err))
+		return nil, status.Error(codes.Internal, "logout failed")
+	}
+	return &authv1.LogoutResponse{}, nil
+}
+
+// RefreshToken exchanges a valid opaque refresh token for a new JWT access token.
+// The refresh token is looked up in Redis; if missing or expired, Unauthenticated
+// is returned. A user lookup ensures the account still exists before re-signing.
+// This implements the non-replayable session lifecycle (T-02-03, T-02-04):
+//   - The access token is re-signed with 15-min TTL (T-02-04: no extended access lifetime)
+//   - The refresh token remains valid until Logout or 7-day expiry
+func (s *AuthServer) RefreshToken(ctx context.Context, req *authv1.RefreshTokenRequest) (*authv1.RefreshTokenResponse, error) {
+	if req.GetRefreshToken() == "" {
+		return nil, status.Error(codes.InvalidArgument, "refresh_token is required")
+	}
+
+	// T-02-03: GetRefreshToken returns ErrNotFound after Logout (Redis DEL)
+	userID, err := s.tokens.GetRefreshToken(ctx, req.GetRefreshToken())
+	if err != nil {
+		return nil, status.Error(codes.Unauthenticated, "invalid or expired refresh token")
+	}
+
+	// Re-verify user still exists before issuing new token
+	user, err := s.repo.GetUserByID(ctx, userID)
+	if err != nil {
+		s.logger.Error("user not found for refresh", zap.String("user_id", userID), zap.Error(err))
+		return nil, status.Error(codes.Unauthenticated, "invalid refresh token")
+	}
+
+	// T-02-04: new access token has same 15-min TTL — refresh does not extend it
+	accessToken, err := token.SignAccessToken(s.jwtSecret, user.ID, user.Email, user.Username)
+	if err != nil {
+		s.logger.Error("sign access token failed during refresh", zap.String("user_id", userID), zap.Error(err))
+		return nil, status.Error(codes.Internal, "failed to sign token")
+	}
+
+	return &authv1.RefreshTokenResponse{AccessToken: accessToken}, nil
+}
