@@ -99,6 +99,13 @@ Plans:
   5. Kafka produces `comment.created` and `comment.deleted` events — the Search service can consume them in Phase 5
 **Plans**: 4 plans
 Plans:
+**Wave 1**
+- [ ] 04-01-PLAN.md — Comment CRUD vertical slice (proto + migrations + repository + service + wiring)
+- [ ] 04-02-PLAN.md — Comment tree CTE + vote idempotency integration tests
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 04-03-PLAN.md — Comment voting + Wilson score + controversial score
+- [ ] 04-04-PLAN.md — User profiles (karma aggregation + auth gRPC + paginated tabs)
 
 ### Phase 5: Search Service
 **Goal**: Users can search posts and communities with full-text relevance and get community name autocomplete — the Elasticsearch index is correct from day one
