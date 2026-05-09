@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package auth.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "github.com/dthoesen/reddit-clone/gen/go/auth/v1;authv1";
+
+// --- Request / Response messages ---
+
+message RegisterRequest {
+  string email    = 1;
+  string password = 2;
+  string username = 3;
+}
+
+message RegisterResponse {
+  string access_token = 1;
+  string user_id      = 2;
+}
+
+message LoginRequest {
+  string email    = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  string access_token  = 1;
+  string refresh_token = 2;
+  string user_id       = 3;
+}
+
+message LogoutRequest {
+  string refresh_token = 1;
+}
+
+message LogoutResponse {}
+
+message RefreshTokenRequest {
+  string refresh_token = 1;
+}
+
+message RefreshTokenResponse {
+  string access_token = 1;
+}
+
+message ValidateTokenRequest {
+  string access_token = 1;
+}
+
+message ValidateTokenResponse {
+  UserClaims claims = 1;
+}
+
+message UserClaims {
+  string user_id  = 1;
+  string email    = 2;
+  string username = 3;
+}
+
+// --- Service ---
+
+service AuthService {
+  rpc Register(RegisterRequest) returns (RegisterResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/register"
+      body: "*"
+    };
+  }
+
+  rpc Login(LoginRequest) returns (LoginResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/login"
+      body: "*"
+    };
+  }
+
+  rpc Logout(LogoutRequest) returns (LogoutResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/logout"
+      body: "*"
+    };
+  }
+
+  rpc RefreshToken(RefreshTokenRequest) returns (RefreshTokenResponse) {
+    option (google.api.http) = {
+      post: "/api/auth/refresh"
+      body: "*"
+    };
+  }
+
+  // ValidateToken is gRPC-only (no HTTP annotation) — called by other services
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+}
