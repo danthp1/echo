@@ -1,0 +1,183 @@
+package service
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"time"
+
+	authv1 "github.com/dthoesen/reddit-clone/gen/go/auth/v1"
+	"github.com/dthoesen/reddit-clone/services/auth/internal/repository"
+	"github.com/dthoesen/reddit-clone/services/auth/internal/token"
+	"github.com/go-playground/validator/v10"
+	"go.uber.org/zap"
+	"golang.org/x/crypto/bcrypt"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+const (
+	bcryptCost          = 12 // T-02-01: cost >= 10; 12 is ~400ms on modern hardware
+	refreshTokenTTL     = 7 * 24 * time.Hour
+	refreshTokenKeyPfx  = "refresh:token:" // Redis key prefix for opaque refresh tokens
+)
+
+// TokenStore abstracts Redis operations for refresh token management.
+// Using an interface here (instead of *redis.Client directly) enables unit
+// testing without a live Redis server.
+type TokenStore interface {
+	// StoreRefreshToken saves tokenHex → userID with the 7-day TTL.
+	StoreRefreshToken(ctx context.Context, tokenHex, userID string) error
+	// GetRefreshToken retrieves the userID associated with tokenHex.
+	GetRefreshToken(ctx context.Context, tokenHex string) (string, error)
+	// DeleteRefreshToken removes the tokenHex key (used on Logout).
+	DeleteRefreshToken(ctx context.Context, tokenHex string) error
+}
+
+// AuthServer implements the gRPC AuthServiceServer interface.
+// Register and Login are fully implemented. Logout, RefreshToken, and
+// ValidateToken are stubs returning Unimplemented (implemented in Plans 03/04).
+type AuthServer struct {
+	authv1.UnimplementedAuthServiceServer
+	repo      repository.UserRepository
+	tokens    TokenStore
+	logger    *zap.Logger
+	jwtSecret []byte
+	validate  *validator.Validate
+}
+
+// NewAuthServer constructs an AuthServer with all dependencies injected.
+func NewAuthServer(
+	repo repository.UserRepository,
+	tokens TokenStore,
+	logger *zap.Logger,
+	jwtSecret []byte,
+) *AuthServer {
+	return &AuthServer{
+		repo:      repo,
+		tokens:    tokens,
+		logger:    logger,
+		jwtSecret: jwtSecret,
+		validate:  validator.New(),
+	}
+}
+
+// registerInput holds the validated fields for a Register request.
+type registerInput struct {
+	Email    string `validate:"required,email"`
+	Password string `validate:"required,min=8,max=72"`
+	Username string `validate:"required,min=3,max=20,alphanum"`
+}
+
+// loginInput holds the validated fields for a Login request.
+type loginInput struct {
+	Email    string `validate:"required,email"`
+	Password string `validate:"required"`
+}
+
+// Register creates a new user account. It validates input, hashes the password
+// with bcrypt (cost 12), persists the user, and returns a JWT access token.
+func (s *AuthServer) Register(ctx context.Context, req *authv1.RegisterRequest) (*authv1.RegisterResponse, error) {
+	inp := registerInput{
+		Email:    req.GetEmail(),
+		Password: req.GetPassword(),
+		Username: req.GetUsername(),
+	}
+	if err := s.validate.Struct(inp); err != nil {
+		s.logger.Warn("register validation failed", zap.Error(err))
+		return nil, status.Errorf(codes.InvalidArgument, "invalid input: %v", err)
+	}
+
+	// T-02-01: bcrypt cost 12 — never MD5/SHA for password storage
+	hashBytes, err := bcrypt.GenerateFromPassword([]byte(inp.Password), bcryptCost)
+	if err != nil {
+		s.logger.Error("bcrypt hash failed", zap.Error(err))
+		return nil, status.Error(codes.Internal, "failed to process password")
+	}
+
+	userID, err := s.repo.CreateUser(ctx, inp.Email, inp.Username, string(hashBytes))
+	if err != nil {
+		// Map any persistence error to AlreadyExists (duplicate email/username)
+		s.logger.Warn("create user failed", zap.Error(err))
+		return nil, status.Error(codes.AlreadyExists, "email or username already registered")
+	}
+
+	accessToken, err := token.SignAccessToken(s.jwtSecret, userID, inp.Email, inp.Username)
+	if err != nil {
+		s.logger.Error("sign access token failed", zap.Error(err))
+		return nil, status.Error(codes.Internal, "failed to issue token")
+	}
+
+	s.logger.Info("user registered", zap.String("user_id", userID))
+	return &authv1.RegisterResponse{
+		AccessToken: accessToken,
+		UserId:      userID,
+	}, nil
+}
+
+// Login authenticates a user and returns a JWT access token plus an opaque
+// refresh token stored in Redis with a 7-day TTL.
+func (s *AuthServer) Login(ctx context.Context, req *authv1.LoginRequest) (*authv1.LoginResponse, error) {
+	inp := loginInput{
+		Email:    req.GetEmail(),
+		Password: req.GetPassword(),
+	}
+	if err := s.validate.Struct(inp); err != nil {
+		s.logger.Warn("login validation failed", zap.Error(err))
+		return nil, status.Errorf(codes.InvalidArgument, "invalid input: %v", err)
+	}
+
+	user, err := s.repo.GetUserByEmail(ctx, inp.Email)
+	if err != nil {
+		if errors.Is(err, repository.ErrUserNotFound) {
+			// T-02-09: same response as wrong password — no user enumeration
+			return nil, status.Error(codes.Unauthenticated, "invalid credentials")
+		}
+		s.logger.Error("get user by email failed", zap.Error(err))
+		return nil, status.Error(codes.Internal, "authentication failed")
+	}
+
+	// Constant-time comparison protects against timing attacks
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(inp.Password)); err != nil {
+		// T-02-09: same error message as user-not-found
+		return nil, status.Error(codes.Unauthenticated, "invalid credentials")
+	}
+
+	accessToken, err := token.SignAccessToken(s.jwtSecret, user.ID, user.Email, user.Username)
+	if err != nil {
+		s.logger.Error("sign access token failed", zap.Error(err))
+		return nil, status.Error(codes.Internal, "failed to issue token")
+	}
+
+	// T-02-03: refresh token is 32 crypto/rand bytes → hex (NOT a JWT)
+	refreshHex, err := generateRefreshToken()
+	if err != nil {
+		s.logger.Error("generate refresh token failed", zap.Error(err))
+		return nil, status.Error(codes.Internal, "failed to generate session")
+	}
+
+	// T-02-04: store with 7-day TTL using "refresh:token:" prefix (refreshTokenKeyPfx)
+	// The TokenStore implementation applies refreshTokenKeyPfx + tokenHex as the Redis key
+	if err := s.tokens.StoreRefreshToken(ctx, refreshHex, user.ID); err != nil {
+		s.logger.Error("store refresh token failed", zap.Error(err))
+		return nil, status.Error(codes.Internal, "failed to persist session")
+	}
+
+	s.logger.Info("user logged in", zap.String("user_id", user.ID))
+	return &authv1.LoginResponse{
+		AccessToken:  accessToken,
+		RefreshToken: refreshHex,
+		UserId:       user.ID,
+	}, nil
+}
+
+// generateRefreshToken creates a cryptographically random 32-byte opaque token
+// encoded as a hexadecimal string. Uses crypto/rand (T-02-03: not math/rand).
+func generateRefreshToken() (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
+}
