@@ -2,11 +2,12 @@
 // It starts a gRPC server on :50052 and an HTTP/JSON grpc-gateway on :8080.
 // On startup, SQL migrations are applied automatically via golang-migrate.
 //
-// Four gRPC services are registered:
+// Five gRPC services are registered:
 //   - CommunitiesService: community CRUD + membership (COMM-01 to COMM-05)
 //   - PostsService: post CRUD with membership gate + feed listing (POST-01 to POST-07)
 //   - VotesService: atomic vote upsert with hot_score recalculation (VOTE-01 to VOTE-06)
 //   - CommentsService: threaded comment CRUD with depth enforcement (COMM-C-01 to COMM-C-04)
+//   - CommentVotesService: comment vote casting with Wilson+controversial score (VOTE-02)
 package main
 
 import (
@@ -89,13 +90,13 @@ func main() {
 	voteRepo := repository.NewPostgresVoteRepository(pool)
 	commentRepo := repository.NewPostgresCommentRepository(pool)
 	commentVoteRepo := repository.NewPostgresCommentVoteRepository(pool)
-	_ = commentVoteRepo // used by Plan 04-03 CommentVotesService registration
 
 	// ── Services ──────────────────────────────────────────────────────────────────
 	communitySvc := service.NewCommunitiesServer(communityRepo, producer, logger)
 	postsSvc := service.NewPostsServer(postRepo, communityRepo, producer, logger)
 	votesSvc := service.NewVotesServer(voteRepo, postRepo, producer, logger)
 	commentsSvc := service.NewCommentsServer(commentRepo, producer, logger)
+	commentVotesSvc := service.NewCommentVotesServer(commentVoteRepo, commentRepo, producer, logger)
 
 	// ── gRPC server ──────────────────────────────────────────────────────────────
 	grpcAddr := ":" + cfg.GRPCPort
@@ -109,6 +110,7 @@ func main() {
 	postsv1.RegisterPostsServiceServer(grpcServer, postsSvc)
 	postsv1.RegisterVotesServiceServer(grpcServer, votesSvc)
 	commentsv1.RegisterCommentsServiceServer(grpcServer, commentsSvc)
+	commentsv1.RegisterCommentVotesServiceServer(grpcServer, commentVotesSvc)
 	reflection.Register(grpcServer) // enable grpcurl introspection
 
 	go func() {
@@ -153,6 +155,9 @@ func main() {
 	}
 	if err := commentsv1.RegisterCommentsServiceHandler(ctx, gwmux, conn); err != nil {
 		logger.Fatal("failed to register comments gateway handler", zap.Error(err))
+	}
+	if err := commentsv1.RegisterCommentVotesServiceHandler(ctx, gwmux, conn); err != nil {
+		logger.Fatal("failed to register comment votes gateway handler", zap.Error(err))
 	}
 
 	// ── /healthz endpoint ─────────────────────────────────────────────────────────
