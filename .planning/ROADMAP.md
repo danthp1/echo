@@ -12,7 +12,7 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
 
 - [x] **Phase 1: Infrastructure Foundation** - Docker Compose scaffold, proto workspace, K8s namespace skeleton, all infra containers running (completed 2026-05-09)
 - [x] **Phase 2: Auth Service** - Register, login, logout, JWT lifecycle, refresh tokens — the universal dependency (completed 2026-05-09)
-- [ ] **Phase 3: Posts Service + Communities** - Core loop part 1: community CRUD, post CRUD, voting, feed sorting
+- [x] **Phase 3: Posts Service + Communities** - Core loop part 1: community CRUD, post CRUD, voting, feed sorting (completed 2026-05-09)
 - [ ] **Phase 4: Comments Service + User Profiles** - Core loop part 2: threaded comments, comment voting, karma, user profiles
 - [ ] **Phase 5: Search Service** - Elasticsearch full-text search + community autocomplete via Kafka event consumers
 - [ ] **Phase 6: Messaging Service + Notifications** - Direct messages, inbox/unread, async in-app notifications via Kafka
@@ -77,14 +77,14 @@ Plans:
 **Plans**: 4 plans
 Plans:
 **Wave 1**
-- [ ] 03-01-PLAN.md — Proto + Go module + Schema + Migrations (contracts + foundation)
+- [x] 03-01-PLAN.md — Proto + Go module + Schema + Migrations (contracts + foundation)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 03-02-PLAN.md — Communities + Posts CRUD (repository + service + entrypoint)
-- [ ] 03-03-PLAN.md — Voting + Feed Ranking (vote upsert + hot_score + cursor pagination)
+- [x] 03-02-PLAN.md — Communities + Posts CRUD (repository + service + entrypoint)
+- [x] 03-03-PLAN.md — Voting + Feed Ranking (vote upsert + hot_score + cursor pagination)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 03-04-PLAN.md — Tests + Docker Integration + E2E verification
+- [x] 03-04-PLAN.md — Tests + Docker Integration + E2E verification
 
 ### Phase 4: Comments Service + User Profiles
 **Goal**: Users can participate in threaded discussions on posts and view community karma on user profiles — the full core loop is complete
