@@ -15,6 +15,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 const (
@@ -249,5 +250,30 @@ func (s *AuthServer) ValidateToken(ctx context.Context, req *authv1.ValidateToke
 			Email:    claims.Email,
 			Username: claims.Username,
 		},
+	}, nil
+}
+
+// GetUser retrieves public user metadata (username, account creation date) by user ID.
+// Used by other services (e.g., posts/profiles) to enrich responses with user display info.
+// Returns NotFound if the user_id does not match any row.
+// T-04-12: response only includes user_id, username, created_at — no email, no password_hash.
+func (s *AuthServer) GetUser(ctx context.Context, req *authv1.GetUserRequest) (*authv1.GetUserResponse, error) {
+	if req.GetUserId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "user_id is required")
+	}
+
+	user, err := s.repo.GetUserByID(ctx, req.GetUserId())
+	if err != nil {
+		if errors.Is(err, repository.ErrUserNotFound) {
+			return nil, status.Error(codes.NotFound, "user not found")
+		}
+		s.logger.Error("get user by id failed", zap.String("user_id", req.GetUserId()), zap.Error(err))
+		return nil, status.Error(codes.Internal, "failed to retrieve user")
+	}
+
+	return &authv1.GetUserResponse{
+		UserId:    user.ID,
+		Username:  user.Username,
+		CreatedAt: timestamppb.New(user.CreatedAt),
 	}, nil
 }
