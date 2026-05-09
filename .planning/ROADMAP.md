@@ -145,6 +145,15 @@ Plans:
   5. Notifications are generated asynchronously — consuming `comment.created` Kafka events does not block the Comments service write path
 **Plans**: 4 plans
 Plans:
+**Wave 1**
+- [ ] 06-01-PLAN.md — Proto + Go module + comment event enrichment + migrations (contracts)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 06-02-PLAN.md — Direct messaging vertical slice (send, inbox, sent, mark-read, unread count)
+- [ ] 06-03-PLAN.md — Notification consumer + notification CRUD (Kafka consumer + handlers)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 06-04-PLAN.md — main.go wiring + Dockerfile + Docker Compose + unit tests
 
 ### Phase 7: Moderation + Media
 **Goal**: Community moderators can manage their communities and posts support image uploads and link previews
