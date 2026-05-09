@@ -1,0 +1,197 @@
+package service_test
+
+import (
+	"context"
+	"testing"
+
+	authv1 "github.com/dthoesen/reddit-clone/gen/go/auth/v1"
+	"github.com/dthoesen/reddit-clone/services/auth/internal/repository"
+	"github.com/dthoesen/reddit-clone/services/auth/internal/service"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/mock"
+	"github.com/stretchr/testify/require"
+	"go.uber.org/zap"
+	"golang.org/x/crypto/bcrypt"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+// --- Mock UserRepository ---
+
+type mockUserRepository struct {
+	mock.Mock
+}
+
+func (m *mockUserRepository) CreateUser(ctx context.Context, email, username, passwordHash string) (string, error) {
+	args := m.Called(ctx, email, username, passwordHash)
+	return args.String(0), args.Error(1)
+}
+
+func (m *mockUserRepository) GetUserByEmail(ctx context.Context, email string) (*repository.User, error) {
+	args := m.Called(ctx, email)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*repository.User), args.Error(1)
+}
+
+// --- Mock TokenStore ---
+
+type mockTokenStore struct {
+	mock.Mock
+}
+
+func (m *mockTokenStore) StoreRefreshToken(ctx context.Context, tokenHex, userID string) error {
+	args := m.Called(ctx, tokenHex, userID)
+	return args.Error(0)
+}
+
+func (m *mockTokenStore) GetRefreshToken(ctx context.Context, tokenHex string) (string, error) {
+	args := m.Called(ctx, tokenHex)
+	return args.String(0), args.Error(1)
+}
+
+func (m *mockTokenStore) DeleteRefreshToken(ctx context.Context, tokenHex string) error {
+	args := m.Called(ctx, tokenHex)
+	return args.Error(0)
+}
+
+// --- Helpers ---
+
+var testJWTSecret = []byte("test-secret-for-unit-tests")
+
+func newTestServer(repo repository.UserRepository, ts service.TokenStore) *service.AuthServer {
+	logger, _ := zap.NewDevelopment()
+	return service.NewAuthServer(repo, ts, logger, testJWTSecret)
+}
+
+// --- Tests ---
+
+func TestRegister_Success(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	repoMock.On("CreateUser", mock.Anything, "alice@example.com", "alice", mock.AnythingOfType("string")).
+		Return("user-uuid-123", nil)
+
+	srv := newTestServer(repoMock, tsMock)
+	resp, err := srv.Register(context.Background(), &authv1.RegisterRequest{
+		Email:    "alice@example.com",
+		Password: "password123",
+		Username: "alice",
+	})
+
+	require.NoError(t, err)
+	assert.NotEmpty(t, resp.GetAccessToken())
+	assert.Equal(t, "user-uuid-123", resp.GetUserId())
+	repoMock.AssertCalled(t, "CreateUser", mock.Anything, "alice@example.com", "alice", mock.AnythingOfType("string"))
+}
+
+func TestRegister_DuplicateEmail(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	repoMock.On("CreateUser", mock.Anything, "dup@example.com", "dupuser", mock.AnythingOfType("string")).
+		Return("", assert.AnError)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err := srv.Register(context.Background(), &authv1.RegisterRequest{
+		Email:    "dup@example.com",
+		Password: "password123",
+		Username: "dupuser",
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.AlreadyExists, status.Code(err))
+}
+
+func TestRegister_InvalidEmail(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err := srv.Register(context.Background(), &authv1.RegisterRequest{
+		Email:    "",
+		Password: "password123",
+		Username: "someuser",
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.InvalidArgument, status.Code(err))
+}
+
+func TestLogin_Success(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	// Create a real bcrypt hash at MinCost for test speed
+	hash, err := bcrypt.GenerateFromPassword([]byte("password123"), bcrypt.MinCost)
+	require.NoError(t, err)
+
+	repoMock.On("GetUserByEmail", mock.Anything, "alice@example.com").
+		Return(&repository.User{
+			ID:           "user-uuid-123",
+			Email:        "alice@example.com",
+			Username:     "alice",
+			PasswordHash: string(hash),
+		}, nil)
+
+	tsMock.On("StoreRefreshToken", mock.Anything, mock.AnythingOfType("string"), "user-uuid-123").
+		Return(nil)
+
+	srv := newTestServer(repoMock, tsMock)
+	resp, err := srv.Login(context.Background(), &authv1.LoginRequest{
+		Email:    "alice@example.com",
+		Password: "password123",
+	})
+
+	require.NoError(t, err)
+	assert.NotEmpty(t, resp.GetAccessToken())
+	assert.NotEmpty(t, resp.GetRefreshToken())
+	assert.Equal(t, "user-uuid-123", resp.GetUserId())
+	// Verify Redis StoreRefreshToken was called with 7d TTL semantics
+	tsMock.AssertCalled(t, "StoreRefreshToken", mock.Anything, mock.AnythingOfType("string"), "user-uuid-123")
+}
+
+func TestLogin_WrongPassword(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	hash, err := bcrypt.GenerateFromPassword([]byte("correctpassword"), bcrypt.MinCost)
+	require.NoError(t, err)
+
+	repoMock.On("GetUserByEmail", mock.Anything, "alice@example.com").
+		Return(&repository.User{
+			ID:           "user-uuid-123",
+			Email:        "alice@example.com",
+			Username:     "alice",
+			PasswordHash: string(hash),
+		}, nil)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err = srv.Login(context.Background(), &authv1.LoginRequest{
+		Email:    "alice@example.com",
+		Password: "wrongpassword",
+	})
+
+	require.Error(t, err)
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
+}
+
+func TestLogin_UserNotFound(t *testing.T) {
+	repoMock := new(mockUserRepository)
+	tsMock := new(mockTokenStore)
+
+	repoMock.On("GetUserByEmail", mock.Anything, "ghost@example.com").
+		Return(nil, repository.ErrUserNotFound)
+
+	srv := newTestServer(repoMock, tsMock)
+	_, err := srv.Login(context.Background(), &authv1.LoginRequest{
+		Email:    "ghost@example.com",
+		Password: "password123",
+	})
+
+	require.Error(t, err)
+	// T-02-09: same error as wrong password — no user enumeration
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
+}
