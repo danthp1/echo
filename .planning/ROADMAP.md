@@ -143,17 +143,18 @@ Plans:
   3. A user receives an in-app notification when someone posts a top-level comment on their post, when someone replies to their comment, or when they receive a direct message
   4. The unread notification count badge is visible in the navigation bar and reflects the actual unread count
   5. Notifications are generated asynchronously — consuming `comment.created` Kafka events does not block the Comments service write path
-**Plans**: 4 plans
+**Plans**: 5 plans
 Plans:
 **Wave 1**
-- [ ] 06-01-PLAN.md — Proto + Go module + comment event enrichment + migrations (contracts)
+- [ ] 06-01-PLAN.md — Comment event enrichment in posts service (post_author_id, parent_comment_author_id)
+- [ ] 06-05-PLAN.md — Messaging module scaffolding (proto + Go module + migrations + test stubs)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 06-02-PLAN.md — Direct messaging vertical slice (send, inbox, sent, mark-read, unread count)
 - [ ] 06-03-PLAN.md — Notification consumer + notification CRUD (Kafka consumer + handlers)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 06-04-PLAN.md — main.go wiring + Dockerfile + Docker Compose + unit tests
+- [ ] 06-04-PLAN.md — main.go wiring + Dockerfile + Docker Compose + unit tests + repository integration tests
 
 ### Phase 7: Moderation + Media
 **Goal**: Community moderators can manage their communities and posts support image uploads and link previews
@@ -213,7 +214,7 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | 3. Posts Service + Communities | 0/4 | Planning complete | - |
 | 4. Comments Service + User Profiles | 0/TBD | Not started | - |
 | 5. Search Service | 0/4 | Planning complete | - |
-| 6. Messaging Service + Notifications | 0/TBD | Not started | - |
+| 6. Messaging Service + Notifications | 0/5 | Planning complete | - |
 | 7. Moderation + Media | 0/TBD | Not started | - |
 | 8. API Gateway + Kubernetes | 0/TBD | Not started | - |
 | 9. Next.js Frontend + Design System | 0/TBD | Not started | - |
