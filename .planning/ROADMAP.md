@@ -101,10 +101,10 @@ Plans:
 Plans:
 **Wave 1**
 - [x] 04-01-PLAN.md — Comment CRUD vertical slice (proto + migrations + repository + service + wiring)
-- [ ] 04-02-PLAN.md — Comment tree CTE + vote idempotency integration tests
+- [x] 04-02-PLAN.md — Comment tree CTE + vote idempotency integration tests
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 04-03-PLAN.md — Comment voting + Wilson score + controversial score
+- [x] 04-03-PLAN.md — Comment voting + Wilson score + controversial score
 - [ ] 04-04-PLAN.md — User profiles (karma aggregation + auth gRPC + paginated tabs)
 
 ### Phase 5: Search Service
