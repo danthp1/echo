@@ -119,6 +119,7 @@ func (s *PostsServer) CreatePost(ctx context.Context, req *postsv1.CreatePostReq
 		"title":        post.Title,
 		"body":         bodyStr,
 		"url":          urlStr,
+		"post_type":    post.PostType,
 	})
 
 	s.logger.Info("post created",

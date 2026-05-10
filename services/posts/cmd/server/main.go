@@ -38,6 +38,7 @@ import (
 	"github.com/dthoesen/reddit-clone/services/posts/internal/config"
 	"github.com/dthoesen/reddit-clone/services/posts/internal/events"
 	"github.com/dthoesen/reddit-clone/services/posts/internal/migrate"
+	"github.com/dthoesen/reddit-clone/services/posts/internal/ogp"
 	"github.com/dthoesen/reddit-clone/services/posts/internal/repository"
 	"github.com/dthoesen/reddit-clone/services/posts/internal/service"
 )
@@ -138,6 +139,14 @@ func main() {
 	authClient := authv1.NewAuthServiceClient(authConn)
 
 	profilesSvc := service.NewProfilesServer(postRepo, commentRepo, authClient, logger)
+
+	// ── OGP Consumer ──────────────────────────────────────────────────────────────
+	ogpConsumer := ogp.NewConsumer(
+		strings.Split(cfg.KafkaBrokers, ","),
+		postRepo,
+		logger.Named("ogp"),
+	)
+	go ogpConsumer.Run(ctx)
 
 	// ── gRPC server ──────────────────────────────────────────────────────────────
 	grpcAddr := ":" + cfg.GRPCPort
