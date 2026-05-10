@@ -1,0 +1,148 @@
+syntax = "proto3";
+
+package messaging.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/dthoesen/reddit-clone/gen/go/messaging/v1;messagingv1";
+
+service MessagingService {
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse) {
+    option (google.api.http) = { post: "/api/messages" body: "*" };
+  }
+  rpc ListInbox(ListInboxRequest) returns (ListInboxResponse) {
+    option (google.api.http) = { get: "/api/messages/inbox" };
+  }
+  rpc GetConversation(GetConversationRequest) returns (GetConversationResponse) {
+    option (google.api.http) = { get: "/api/messages/conversations/{other_user_id}" };
+  }
+  rpc ListSentMessages(ListSentMessagesRequest) returns (ListSentMessagesResponse) {
+    option (google.api.http) = { get: "/api/messages/sent" };
+  }
+  rpc MarkConversationRead(MarkConversationReadRequest) returns (MarkConversationReadResponse) {
+    option (google.api.http) = { post: "/api/messages/conversations/{other_user_id}/read" body: "*" };
+  }
+  rpc GetUnreadDMCount(GetUnreadDMCountRequest) returns (GetUnreadDMCountResponse) {
+    option (google.api.http) = { get: "/api/messages/unread-count" };
+  }
+}
+
+service NotificationsService {
+  rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse) {
+    option (google.api.http) = { get: "/api/notifications" };
+  }
+  rpc MarkNotificationRead(MarkNotificationReadRequest) returns (MarkNotificationReadResponse) {
+    option (google.api.http) = { post: "/api/notifications/{notification_id}/read" body: "*" };
+  }
+  rpc GetUnreadNotificationCount(GetUnreadNotificationCountRequest) returns (GetUnreadNotificationCountResponse) {
+    option (google.api.http) = { get: "/api/notifications/unread-count" };
+  }
+}
+
+// --- Messaging Messages ---
+
+message SendMessageRequest {
+  string recipient_id = 1;
+  string body = 2;
+}
+
+message SendMessageResponse {
+  Message message = 1;
+}
+
+message ListInboxRequest {
+  int32 limit = 1;
+  string cursor = 2;
+}
+
+message ListInboxResponse {
+  repeated ConversationSummary conversations = 1;
+  string next_cursor = 2;
+}
+
+message GetConversationRequest {
+  string other_user_id = 1;
+  int32 limit = 2;
+  string cursor = 3;
+}
+
+message GetConversationResponse {
+  repeated Message messages = 1;
+  string next_cursor = 2;
+}
+
+message ListSentMessagesRequest {
+  int32 limit = 1;
+  string cursor = 2;
+}
+
+message ListSentMessagesResponse {
+  repeated Message messages = 1;
+  string next_cursor = 2;
+}
+
+message MarkConversationReadRequest {
+  string other_user_id = 1;
+}
+
+message MarkConversationReadResponse {
+  int64 messages_marked = 1;
+}
+
+message GetUnreadDMCountRequest {}
+
+message GetUnreadDMCountResponse {
+  int64 count = 1;
+}
+
+message Message {
+  string id = 1;
+  string conversation_id = 2;
+  string sender_id = 3;
+  string body = 4;
+  google.protobuf.Timestamp read_at = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message ConversationSummary {
+  string conversation_id = 1;
+  string other_user_id = 2;
+  Message last_message = 3;
+  int64 unread_count = 4;
+  google.protobuf.Timestamp last_message_at = 5;
+}
+
+// --- Notifications Messages ---
+
+message ListNotificationsRequest {
+  int32 limit = 1;
+  string cursor = 2;
+}
+
+message ListNotificationsResponse {
+  repeated Notification notifications = 1;
+  string next_cursor = 2;
+}
+
+message MarkNotificationReadRequest {
+  string notification_id = 1;
+}
+
+message MarkNotificationReadResponse {}
+
+message GetUnreadNotificationCountRequest {}
+
+message GetUnreadNotificationCountResponse {
+  int64 count = 1;
+}
+
+message Notification {
+  string id = 1;
+  string actor_id = 2;
+  string type = 3;
+  string reference_id = 4;
+  string reference_type = 5;
+  google.protobuf.Timestamp read_at = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
