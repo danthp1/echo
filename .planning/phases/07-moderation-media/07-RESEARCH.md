@@ -720,22 +720,22 @@ func (r *postgresPostRepository) RemovePost(ctx context.Context, postID, removed
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **Public URL vs pre-signed URL for image access**
+1. **RESOLVED: Public URL vs pre-signed URL for image access** (implemented in 07-03-PLAN.md Task 2)
    - What we know: MinIO supports both. Public bucket policy gives a permanent URL; pre-signed URLs expire.
    - What's unclear: Whether the portfolio demo needs image links to be shareable long-term (permanent URL is better) or secure (pre-signed is better).
-   - Recommendation: Use public bucket policy + permanent URL for portfolio simplicity. This is consistent with the project being a demo, not production.
+   - Resolution: Use public bucket policy + permanent URL for portfolio simplicity. Implemented in Plan 03 Task 2 — `SetBucketPolicy` with public-read at startup, `image_url` stores permanent `http://minio:9000/posts-images/{key}` URL.
 
-2. **OGP scraper timeout and failure handling**
+2. **RESOLVED: OGP scraper timeout and failure handling** (implemented in 07-04-PLAN.md Task 1)
    - What we know: Some URLs will timeout, return 404, or have no OG tags.
    - What's unclear: Should a scrape failure retry from Kafka (retry = do not commit offset) or accept failure (commit offset and leave og fields NULL)?
-   - Recommendation: Accept failure — commit the offset and leave og fields NULL. Unreachable URLs are common on the internet; infinite retries would block the consumer. A dedicated retry queue is out of scope for MVP.
+   - Resolution: Accept failure — commit the offset and leave og fields NULL. Implemented in Plan 04 consumer.go: on processMessage error, offset is committed to avoid blocking the consumer.
 
-3. **Image size and type limits**
+3. **RESOLVED: Image size and type limits** (implemented in 07-03-PLAN.md Task 1)
    - What we know: The upload handler should reject non-image MIME types.
    - What's unclear: Whether a maximum file size (10 MB? 5 MB?) should be enforced at the HTTP layer or the MinIO layer.
-   - Recommendation: 10 MB limit in `ParseMultipartForm(10 << 20)` at the HTTP layer — sufficient for portfolio demo without additional MinIO quota configuration.
+   - Resolution: 10 MB limit in `ParseMultipartForm(10 << 20)` at the HTTP layer. Implemented in Plan 03 image_upload.go with MIME allowlist (`image/jpeg`, `image/png`, `image/gif`, `image/webp`).
 
 ---
 
