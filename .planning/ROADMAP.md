@@ -154,7 +154,7 @@ Plans:
 - [x] 06-03-PLAN.md — Notification consumer + notification CRUD (Kafka consumer + handlers)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 06-04-PLAN.md — main.go wiring + Dockerfile + Docker Compose + unit tests + repository integration tests
+- [x] 06-04-PLAN.md — main.go wiring + Dockerfile + Docker Compose + unit tests + repository integration tests
 
 ### Phase 7: Moderation + Media
 **Goal**: Community moderators can manage their communities and posts support image uploads and link previews
