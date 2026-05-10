@@ -3,6 +3,7 @@ package ogp
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	kafka "github.com/segmentio/kafka-go"
 	"go.uber.org/zap"
@@ -77,9 +78,14 @@ func (c *Consumer) Run(ctx context.Context) {
 			// Commit even on failure per research decision: accept failure, leave og fields NULL
 		}
 
-		if err := r.CommitMessages(ctx, msg); err != nil {
+		// WR-06: use a fresh non-cancellable context for CommitMessages so that a
+		// SIGTERM-triggered context cancellation does not prevent the offset from
+		// advancing after a successful processMessage+UpdateOGP.
+		commitCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		if err := r.CommitMessages(commitCtx, msg); err != nil {
 			c.logger.Error("OGP kafka commit failed", zap.Error(err))
 		}
+		cancel()
 	}
 }
 
