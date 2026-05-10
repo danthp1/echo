@@ -170,7 +170,7 @@ Plans:
 **Plans**: 4 plans
 Plans:
 **Wave 1**
-- [ ] 07-01-PLAN.md — DB migrations + proto contracts + repository methods + config (foundation)
+- [x] 07-01-PLAN.md — DB migrations + proto contracts + repository methods + config (foundation)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 07-02-PLAN.md — Moderation service handlers (RemovePost, RemoveComment, BanUser, UnbanUser, UpdateCommunity, StickyPost)
