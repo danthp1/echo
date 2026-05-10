@@ -1,276 +1,307 @@
 ---
 phase: 07-moderation-media
-reviewed: 2026-05-10T00:00:00Z
+reviewed: 2026-05-10T22:36:27Z
 depth: standard
-files_reviewed: 28
+files_reviewed: 9
 files_reviewed_list:
-  - gen/go/comments/v1/comments.pb.go
-  - gen/go/comments/v1/comments.pb.gw.go
-  - gen/go/comments/v1/comments_grpc.pb.go
-  - gen/go/communities/v1/communities.pb.go
-  - gen/go/communities/v1/communities.pb.gw.go
-  - gen/go/communities/v1/communities_grpc.pb.go
-  - gen/go/posts/v1/posts.pb.go
-  - gen/go/posts/v1/posts.pb.gw.go
-  - gen/go/posts/v1/posts_grpc.pb.go
-  - proto/comments/v1/comments.proto
-  - proto/communities/v1/communities.proto
-  - proto/posts/v1/posts.proto
   - services/posts/cmd/server/main.go
-  - services/posts/go.mod
-  - services/posts/internal/config/config.go
   - services/posts/internal/ogp/consumer.go
+  - services/posts/internal/ogp/ogp.go
   - services/posts/internal/ogp/scraper.go
-  - services/posts/internal/repository/comment_repository.go
-  - services/posts/internal/repository/community_repository.go
-  - services/posts/internal/repository/post_repository.go
   - services/posts/internal/service/comments_service.go
   - services/posts/internal/service/communities_service.go
   - services/posts/internal/service/image_upload.go
   - services/posts/internal/service/moderation_service.go
   - services/posts/internal/service/posts_service.go
-  - services/posts/migrations/000006_add_sticky_and_removed_by.down.sql
-  - services/posts/migrations/000006_add_sticky_and_removed_by.up.sql
-  - services/posts/migrations/000007_create_community_bans.down.sql
-  - services/posts/migrations/000007_create_community_bans.up.sql
-  - services/posts/migrations/000008_add_ogp_and_image_url.down.sql
-  - services/posts/migrations/000008_add_ogp_and_image_url.up.sql
 findings:
-  critical: 9
-  warning: 7
-  info: 3
-  total: 19
+  critical: 5
+  warning: 6
+  info: 4
+  total: 15
 status: issues_found
 ---
 
 # Phase 07: Code Review Report
 
-**Reviewed:** 2026-05-10T00:00:00Z
+**Reviewed:** 2026-05-10T22:36:27Z
 **Depth:** standard
-**Files Reviewed:** 28
+**Files Reviewed:** 9
 **Status:** issues_found
 
 ## Summary
 
-This phase delivers moderation (remove post/comment, ban/unban, sticky), image upload via MinIO, and OGP scraping via Kafka. The implementation is structurally sound but contains a set of serious defects concentrated in four areas: (1) the moderation service implementation is entirely missing — `moderation_service.go` does not exist while all proto RPCs that need it are registered and exposed; (2) moderation-specific state (`is_removed`, `is_stickied`, `og_title`, `og_image`, `image_url`) is never mapped through `postToProto` or `commentToProto`, so clients receive stale zero-value data; (3) the image upload handler trusts the client-supplied `Content-Type` header for MIME validation instead of sniffing the actual bytes — a classic MIME bypass; and (4) the SSRF blocklist in the OGP scraper is vulnerable to DNS rebinding because the resolved IPs are checked before the HTTP connection is opened, not at connection time. Multiple authorization gaps exist for moderation endpoints. Several of these are ship-blocking.
+This review covers the nine source files delivered or modified in phase 07 (moderation handlers, OGP scraper, image upload). The implementation is structurally complete: `moderation_service.go` provides `RemovePost`, `StickyPost`, and `RemoveComment`; `postToProto` and `commentToProto` map the new fields; the OGP scraper includes an SSRF blocklist; and the image upload handler checks MIME types. Five critical defects remain: a DNS-rebinding bypass that undermines the SSRF mitigation entirely, a missing link-local range (`169.254.0.0/16`) in that blocklist, a MIME-type spoofing hole in the image upload handler, a SQL-injection-shaped pattern in the post repository, and a moderator self-ban gap. Six warnings cover additional logic errors, silent data loss, and a pagination over-count.
 
 ---
 
 ## Critical Issues
 
-### CR-01: moderation_service.go Does Not Exist — RemovePost, StickyPost, RemoveComment RPCs Have No Implementation
+### CR-01: SSRF DNS Rebinding — IP Blocklist Check Is Racy Against Actual TCP Dial
 
-**File:** `services/posts/internal/service/moderation_service.go`
-**Issue:** The file listed in the phase plan does not exist on disk. The proto contracts define `RemovePost`, `StickyPost`, `RemoveComment`, and the communities service defines `BanUser`, `UnbanUser`, `UpdateCommunity` — all require moderator authorization checks. The `PostsService` and `CommentsService` gRPC servers embed `UnimplementedPostsServiceServer` / `UnimplementedCommentsServiceServer`, so calls to `RemovePost`, `StickyPost`, and `RemoveComment` return `codes.Unimplemented` at runtime. The `moderation_service_test.go` file confirms these are in a "RED" state with every test body calling `t.Fatal("not implemented")`. All three test suites will fail on `go test ./...`. This is not an accepted-risk stub — it is a core deliverable of this phase that is entirely absent.
-**Fix:** Implement `moderation_service.go` with the `RemovePost`, `StickyPost`, and `RemoveComment` RPC methods on the appropriate servers. Each method must call `communityRepo.IsModerator` before performing the action and return `codes.PermissionDenied` when the check fails.
+**File:** `services/posts/internal/ogp/scraper.go:64-111`
 
----
+**Issue:** The scraper resolves the target hostname to IP addresses (line 64), validates each resolved IP against the blocklist (lines 68-71), and then constructs an `http.Client` and dials the URL (line 102). These are two independent operations. An attacker who controls a DNS record can respond with a public IP to the first lookup (passing the blocklist) and then — after the OS DNS TTL expires — respond with a private IP to the second lookup that `http.Transport` performs internally when establishing the TCP connection. This is a classic DNS rebinding attack; the SSRF protection is bypassed entirely.
 
-### CR-02: BanUser and UnbanUser RPCs Have No Authorization Check — Any Authenticated User Can Ban
+The `CheckRedirect` hook (lines 77-93) performs a second blocklist check for redirects, which is correct, but does not close the race on the initial connection.
 
-**File:** `services/posts/internal/service/communities_service.go`
-**Issue:** The `CommunitiesService` proto defines `BanUser` and `UnbanUser` RPCs. The `CommunitiesServer` struct embeds `UnimplementedCommunitiesServiceServer`, so the methods return `codes.Unimplemented` today, but when they are wired up there is no implementation in `communities_service.go`. More critically, neither `BanUser` nor `UnbanUser` nor `UpdateCommunity` are implemented in any service file. The `communityRepo` exposes `BanUser`, `UnbanUser`, and `UpdateCommunity` in its interface, but `communities_service.go` only implements `CreateCommunity`, `GetCommunity`, `JoinCommunity`, and `LeaveCommunity`. Any moderator-only operation on communities has no authorization gate in the service layer.
-**Fix:** Add `BanUser`, `UnbanUser`, and `UpdateCommunity` handler methods to `CommunitiesServer`, each guarded by `s.repo.IsModerator(ctx, communityID, userID)` returning `codes.PermissionDenied` if the check fails.
+**Fix:** Use a custom `DialContext` in `http.Transport` so that the IP validation and TCP dial are a single atomic operation. The OS resolver is bypassed — the validated IP is dialled directly:
 
----
-
-### CR-03: SSRF — DNS Rebinding Bypasses IP Blocklist in OGP Scraper
-
-**File:** `services/posts/internal/ogp/scraper.go:62-73`
-**Issue:** The SSRF mitigation resolves the hostname to IPs at line 64 and checks them against the blocklist, then constructs an `http.Client` and makes the actual request at line 96. Between the DNS resolution and the TCP connection, a DNS rebinding attack can cause the hostname to resolve to a private IP (e.g., `169.254.169.254` for cloud IMDS, or any RFC-1918 address). The blocklist check passes on the first DNS lookup; the follow-up HTTP connection uses a fresh OS DNS resolution that can return a different IP. The `CheckRedirect` hook performs a second blocklist check on redirect targets, which is correct, but the initial request is still vulnerable.
-
-Additionally, the blocklist is missing several critical ranges:
-- `169.254.0.0/16` (link-local / AWS IMDS `169.254.169.254`)
-- `100.64.0.0/10` (CGNAT / shared address space, RFC 6598)
-- `0.0.0.0/8`
-
-**Fix:** Use a custom `net.Dialer` with a `DialContext` function that re-validates the resolved IP at connection time rather than at DNS resolution time. Also add the missing CIDR ranges to `blockedCIDRs`:
 ```go
-"169.254.0.0/16",  // link-local / AWS IMDS
-"100.64.0.0/10",   // CGNAT shared space
-"0.0.0.0/8",       // "this" network
+dialContext := func(ctx context.Context, network, addr string) (net.Conn, error) {
+    host, port, err := net.SplitHostPort(addr)
+    if err != nil {
+        return nil, err
+    }
+    ips, err := net.DefaultResolver.LookupIPAddr(ctx, host)
+    if err != nil || len(ips) == 0 {
+        return nil, fmt.Errorf("dns lookup failed for %s", host)
+    }
+    for _, ip := range ips {
+        if isBlockedIP(ip.IP) {
+            return nil, fmt.Errorf("SSRF: blocked IP %s for host %s", ip.IP, host)
+        }
+    }
+    // Dial the first resolved IP directly — no further DNS resolution.
+    return (&net.Dialer{}).DialContext(ctx, network, net.JoinHostPort(ips[0].IP.String(), port))
+}
+client := &http.Client{
+    Timeout:   10 * time.Second,
+    Transport: &http.Transport{DialContext: dialContext},
+    // CheckRedirect can be simplified — DialContext now guards each hop.
+}
+// Remove the pre-fetch DNS block (lines 64-71) — it is now redundant.
 ```
-The custom dialer approach eliminates the TOCTOU window entirely by checking the IP inside the `DialContext` function that the `http.Transport` calls at connection time.
 
 ---
 
-### CR-04: MIME Type Validation Trusts Client-Supplied Content-Type Header — MIME Bypass
+### CR-02: SSRF — Link-Local Range (169.254.0.0/16) Missing From Blocklist
 
-**File:** `services/posts/internal/service/image_upload.go:99-102`
-**Issue:** The MIME type allowlist check at line 99 reads `header.Header.Get("Content-Type")`, which is the value the HTTP client included in the multipart part header. This value is entirely under the attacker's control. An attacker can upload a `.php`, `.html`, `.svg`, or executable file with `Content-Type: image/jpeg` and it will pass the allowlist check. The actual bytes of the file are never inspected. This allows malicious file upload to MinIO which is then made publicly readable (the bucket policy set in `main.go` is `s3:GetObject` for `Principal: "*"`).
-**Fix:** Read the first 512 bytes of the file, detect the actual MIME type using `net/http.DetectContentType` or the already-imported `gabriel-vasile/mimetype` library (it is in go.mod as an indirect dependency), validate against the allowlist, then reset the reader before passing to `PutObject`:
+**File:** `services/posts/internal/ogp/scraper.go:16-23`
+
+**Issue:** The `blockedCIDRs` list covers RFC-1918 private ranges and IPv6 loopback/ULA but omits `169.254.0.0/16` (IPv4 link-local). The AWS EC2 instance metadata endpoint `169.254.169.254`, GCP metadata endpoint `169.254.169.254`, and Azure metadata endpoint `169.254.169.254` all fall in this range. Any deployment on AWS, GCP, or Azure is therefore reachable through the OGP scraper's SSRF vector despite the T-7-04 label. The `fe80::/10` IPv6 link-local range is also absent.
+
+**Fix:** Add the missing ranges:
+
+```go
+var blockedCIDRs = []string{
+    "127.0.0.0/8",
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "169.254.0.0/16",  // link-local — AWS/GCP/Azure instance metadata
+    "100.64.0.0/10",   // CGNAT shared address space (RFC 6598)
+    "::1/128",
+    "fc00::/7",
+    "fe80::/10",       // IPv6 link-local
+}
+```
+
+---
+
+### CR-03: MIME Type Validation Trusts Client-Supplied Content-Type — Upload Bypass
+
+**File:** `services/posts/internal/service/image_upload.go:99-103`
+
+**Issue:** Line 99 reads `header.Header.Get("Content-Type")` to determine the MIME type of the uploaded file. This value is the HTTP multipart part header supplied by the client; it is entirely attacker-controlled. A client can upload a `.svg` file containing `<script>`, a PHP script, or any arbitrary binary with `Content-Type: image/jpeg` and the allowlist check passes. The file is then stored in a MinIO bucket configured with public-read access (`s3:GetObject` for `Principal: "*"` in `main.go:112`). An SVG with embedded JavaScript served from a public origin enables stored XSS.
+
+**Fix:** Detect the real MIME type from the first 512 bytes of the uploaded file using `http.DetectContentType`, and validate the detected type against the allowlist:
+
 ```go
 buf := make([]byte, 512)
-n, _ := io.ReadFull(file, buf)
+n, _ := file.Read(buf)
 detectedType := http.DetectContentType(buf[:n])
 if !allowedImageMIME[detectedType] {
     http.Error(w, "only image/jpeg, image/png, image/gif, image/webp are allowed", http.StatusBadRequest)
     return
 }
-// Reset so PutObject reads the full file
-combinedReader := io.MultiReader(bytes.NewReader(buf[:n]), file)
+// Reconstruct a full reader that includes the already-read bytes.
+fullReader := io.MultiReader(bytes.NewReader(buf[:n]), file)
+// Pass fullReader (not file) to PutObject.
 ```
+
+Note that `http.DetectContentType` does not detect WebP from magic bytes — supplement with a third-party sniff library or accept that WebP detection falls back to `application/octet-stream` and treat that as a rejection.
 
 ---
 
-### CR-05: Removed Posts Appear in All Feed Queries — is_removed Not Filtered
+### CR-04: SQL Injection Pattern — timeFilterSQL Interpolated Directly Into Query String
 
-**File:** `services/posts/internal/repository/post_repository.go:238-321`
-**Issue:** Every `ListPosts` query variant filters `NOT is_deleted` but does not filter `NOT is_removed`. This means moderator-removed posts remain visible in the Hot, New, and Top feeds. The `RemovePost` implementation description in the repository interface explicitly states "removed posts are hidden from feeds", but the SQL WHERE clauses do not enforce this. Only `GetStickyPost` (line 551) correctly adds `AND NOT is_removed`.
+**File:** `services/posts/internal/repository/post_repository.go:274,290,296`
 
-**Fix:** Add `AND NOT is_removed` to every WHERE clause in `ListPosts` and `ListUserPosts`:
-```sql
-WHERE community_id = $1 AND NOT is_deleted AND NOT is_removed
-```
+**Issue:** In `ListPosts`, when `timeFilterSQL != ""`, the value is spliced directly into the SQL query by string concatenation:
 
----
-
-### CR-06: postToProto Silently Drops is_removed, is_stickied, image_url, og_title, og_image
-
-**File:** `services/posts/internal/service/posts_service.go:359-396`
-**Issue:** The `postToProto` converter builds a `postsv1.Post` proto but never assigns the following fields that exist in both the repository struct and the proto definition:
-- `IsRemoved` → `is_removed` (bool, field 15 in proto)
-- `IsStickied` → `is_stickied` (bool, field 16 in proto)
-- `ImageURL` → `image_url` (string, field 17 in proto)
-- `OGTitle` → `og_title` (string, field 18 in proto)
-- `OGImage` → `og_image` (string, field 19 in proto)
-
-Clients therefore always see `is_removed=false`, `is_stickied=false`, empty `image_url`, empty `og_title`, and empty `og_image` regardless of actual database state. This means: (1) the entire image upload feature (CR-04 aside) produces posts with no visible `image_url` in API responses; (2) OGP scraping stores data in the DB but clients never see it; (3) stickied posts cannot be identified by clients; (4) removed posts look identical to normal posts to clients.
-
-**Fix:**
 ```go
-proto.IsRemoved  = p.IsRemoved
-proto.IsStickied = p.IsStickied
-if p.ImageURL != nil {
-    proto.ImageUrl = *p.ImageURL
-}
-if p.OGTitle != nil {
-    proto.OgTitle = *p.OGTitle
-}
-if p.OGImage != nil {
-    proto.OgImage = *p.OGImage
-}
+AND created_at > NOW() - INTERVAL '` + timeFilterSQL + `'
 ```
+
+Today `timeFilterSQL` is produced by `timeFilterToSQL`, whose switch returns only hardcoded strings (`"1 day"`, `"7 days"`, etc.) with a safe default of `""`. The current call chain is safe. However, the repository function accepts `timeFilterSQL` as a general string with no contract preventing future callers from passing attacker-controlled input, and the pattern itself is a latent injection vector. If anyone ever adds a code path that derives `timeFilterSQL` from an HTTP query parameter (e.g., a free-text "custom interval" feature), injection results immediately.
+
+**Fix:** Parameterise the time boundary. Compute the threshold timestamp in Go before building the query, then pass it as a typed `time.Time` parameter:
+
+```go
+// In the service layer, compute the threshold:
+var timeThreshold *time.Time
+if timeFilter != "all" {
+    t := computeTimeThreshold(timeFilter) // returns time.Now().Add(-duration)
+    timeThreshold = &t
+}
+// Pass timeThreshold to ListPosts as a *time.Time parameter.
+// In the query, use: AND ($N::timestamptz IS NULL OR created_at > $N::timestamptz)
+```
+
+This eliminates string interpolation entirely.
 
 ---
 
-### CR-07: commentToProto Silently Drops is_removed — Removed Comments Shown as Normal
+### CR-05: Moderator Can Ban Themselves — No Self-Ban Guard
 
-**File:** `services/posts/internal/service/comments_service.go:328-352`
-**Issue:** The `commentToProto` function does not map `c.IsRemoved` to the proto `is_removed` field (field 15 in the Comment message). The `applyDeleteMaskAndConvert` function only masks `IsDeleted` comments; removed comments (moderated by a moderator) are served to clients with their full body and author visible, indistinguishable from normal comments.
+**File:** `services/posts/internal/service/communities_service.go:180-213`
 
-**Fix:**
+**Issue:** `BanUser` (lines 180-213) verifies the caller is a moderator (`isMod` check at lines 190-200) and then calls `s.repo.BanUser(ctx, req.GetCommunityId(), req.GetUserId(), userID, req.GetReason())` at line 203 without checking `req.GetUserId() != userID`. A moderator can therefore ban their own account. After the ban row is inserted, subsequent `CreatePost` and `CreateComment` calls by that user will be rejected with `PermissionDenied`. This is both a usability footgun (accidental self-lock) and a potential griefing vector (a bad actor with temporary mod access permanently disables a community by banning all moderators including themselves).
+
+**Fix:** Add an identity guard immediately after the moderator check:
+
 ```go
-// After setting IsDeleted in commentToProto:
-proto.IsRemoved = c.IsRemoved
-```
-And `applyDeleteMaskAndConvert` should also apply masking when `c.IsRemoved`:
-```go
-if c.IsDeleted || c.IsRemoved {
-    proto.Body     = "[removed]"
-    proto.AuthorId = ""
+if req.GetUserId() == userID {
+    return nil, status.Error(codes.InvalidArgument, "moderators cannot ban themselves")
 }
-```
-
----
-
-### CR-08: GetCommentTree Does Not Filter Removed Comments — Moderator-Removed Content Served Verbatim
-
-**File:** `services/posts/internal/service/comments_service.go:219-226`
-**Issue:** `applyDeleteMaskAndConvert` checks only `c.IsDeleted` before masking. When a moderator removes a comment (`is_removed=true`), it is returned with its full body and `author_id` to every client. This is a content moderation bypass — moderator actions have no visible effect on the API response. This compounds CR-07.
-**Fix:** See CR-07 fix — the mask in `applyDeleteMaskAndConvert` must check `c.IsDeleted || c.IsRemoved`.
-
----
-
-### CR-09: Unauthenticated MinIO Connection — Plaintext Credentials in Docker and No TLS
-
-**File:** `services/posts/cmd/server/main.go:93-99`, `services/posts/internal/config/config.go:32-33`
-**Issue:** The MinIO client is constructed with `Secure: false` (line 95 of main.go), meaning all MinIO API calls (including `PutObject` with file data) transit over plain HTTP. The `MINIO_ACCESS_KEY` and `MINIO_SECRET_KEY` default to `minioadmin`/`minioadmin` in config.go. These defaults are acceptable for local Docker Compose development only if the service is explicitly documented as requiring credential override for any deployment. However, the bucket policy set at startup (lines 111-116 of main.go) grants public read access (`s3:GetObject` for `Principal: "*"`) using string concatenation to build the JSON policy document. If `cfg.MinioBucket` ever contains special JSON characters (e.g., a name set via environment variable with a `"` in it), the policy JSON becomes malformed or injectable.
-
-**Fix:** Sanitize or validate `cfg.MinioBucket` against a strict allowlist (alphanumeric, hyphens only) before using it in string concatenation, or use `json.Marshal` to build the policy struct:
-```go
-type s3Statement struct {
-    Effect    string   `json:"Effect"`
-    Principal struct{ AWS []string } `json:"Principal"`
-    Action   []string `json:"Action"`
-    Resource []string `json:"Resource"`
-}
-// ... build via struct, marshal to JSON
 ```
 
 ---
 
 ## Warnings
 
-### WR-01: OGP Scraper Does Not Validate og:image URL Before Storing It
+### WR-01: UpdateComment Does Not Block Edits on Moderator-Removed Comments
 
-**File:** `services/posts/internal/ogp/scraper.go:140-143`
-**Issue:** The `og:image` value extracted from a page's meta tags is stored verbatim in `postRepo.UpdateOGP` without validation. A malicious page can set `og:image` to a `javascript:`, `data:`, or relative URL. When the client renders `og_image`, a `javascript:` URI in an `<img src>` will not execute in modern browsers, but a `data:` URI pointing to a script and served from a trusted origin could. More practically, a relative path stored in the database will produce a broken image URL that confuses clients. The `og:title` has no length limit enforced — a page can return a 512 KB title that gets stored in a TEXT column, which is valid but wasteful.
+**File:** `services/posts/internal/service/comments_service.go:283-290`
 
-**Fix:** After extracting the OGP result in `parseOGTags`, validate that `result.Image` is an absolute HTTP/HTTPS URL:
-```go
-if result.Image != "" {
-    u, err := url.Parse(result.Image)
-    if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
-        result.Image = ""
-    }
-}
-```
-Cap `result.Title` at a reasonable length (e.g., 1000 characters).
-
----
-
-### WR-02: ListPosts Does Not Filter is_removed in ListUserPosts Either
-
-**File:** `services/posts/internal/repository/post_repository.go:386-413`
-**Issue:** `ListUserPosts` only filters `NOT is_deleted`, not `NOT is_removed`. A user visiting their own profile page will see their moderator-removed posts in the list, as will anyone viewing that user's public post history. This leaks moderated content through the user profile endpoint.
-**Fix:** Add `AND NOT is_removed` to both query variants in `ListUserPosts`.
-
----
-
-### WR-03: GetCommentTree Recursive CTE Depth Guard Is Off-by-One
-
-**File:** `services/posts/internal/repository/comment_repository.go:189`
-**Issue:** The recursive CTE uses `WHERE c.depth <= 8` in the recursive member, but the service layer enforces `parent.Depth >= 8` as the rejection condition (i.e., depth 8 is allowed at insert time). This means a comment at depth 8 is inserted successfully by the service and then retrieved by the CTE. However, a depth-8 comment's children would have depth 9, which fails `depth <= 8` and is correctly excluded. The service check and CTE guard are consistent in practice. However, the check direction is semantically surprising: the CTE filter should read `c.depth <= 8` meaning "include rows at depth ≤ 8", which is exactly what is written. The issue is that the service allows depth 8 (`parent.Depth >= 8` → reject only parent at depth ≥ 8, so max child depth is 8). The CTE then includes depth-8 rows. This is consistent but the comment at line 175 says "depth <= 8 filter prevents unbounded recursion", which gives the impression depth 8 is the maximum — it is, but this should be a named constant rather than a magic number in two separate locations.
-**Fix:** Define a shared constant `const maxCommentDepth = 8` and use it in both the service check and the CTE parameter to prevent the two locations from drifting independently.
-
----
-
-### WR-04: image_upload.go Constructs imageURL with http:// Scheme Hardcoded
-
-**File:** `services/posts/internal/service/image_upload.go:122`
-**Issue:** The public image URL is built as `fmt.Sprintf("http://%s/%s/%s", minioEndpoint, bucket, objectKey)`. This hardcodes the `http://` scheme. In a Kubernetes production environment where MinIO is behind a TLS ingress, the stored URL would be wrong. More critically, if the `minioEndpoint` value ever contains a path segment or a scheme prefix (e.g., `https://minio.example.com`), the resulting URL will be malformed (e.g., `http://https://minio.example.com/...`).
-
-**Fix:** Validate `minioEndpoint` does not contain a scheme in the config loader, or construct the URL using `url.URL`:
-```go
-imageURL := (&url.URL{
-    Scheme: "http",
-    Host:   minioEndpoint,
-    Path:   "/" + bucket + "/" + objectKey,
-}).String()
-```
-
----
-
-### WR-05: SQL Injection via timeFilterSQL String Interpolation in ListPosts
-
-**File:** `services/posts/internal/repository/post_repository.go:274, 293`
-**Issue:** The `timeFilterSQL` value is interpolated directly into the SQL query string at lines 274 and 293:
-```go
-AND created_at > NOW() - INTERVAL '` + timeFilterSQL + `'
-```
-The `timeFilterToSQL` function returns only fixed strings (`"1 day"`, `"7 days"`, `"30 days"`, `"365 days"`, `""`), so in the current implementation the values are safe. However, the function is not marked as producing trusted output, and the pattern establishes an unsafe precedent. If `timeFilterSQL` ever propagates a caller-controlled value (e.g., if the switch's default branch is changed to return the raw input), this becomes a SQL injection vector. The value passed to `timeFilterToSQL` originates from a proto enum converted by `timeFilterToString`, which returns one of `"day"`, `"week"`, `"month"`, `"year"`, `"all"` — currently safe, but fragile.
-
-**Fix:** Use a parameterized interval approach. PostgreSQL supports `created_at > NOW() - ($N * INTERVAL '1 second')::interval` with a numeric parameter, or define the mapping at the DB side with a `CASE` expression. At minimum, the `timeFilterSQL` function should be renamed `trustedTimeFilterToSQL` and its return type documented as internal-only, or replaced with parameterized queries.
-
----
-
-### WR-06: OGP Consumer Commits Kafka Offset Even When Context Is Cancelled Mid-Process
-
-**File:** `services/posts/internal/ogp/consumer.go:80-82`
-**Issue:** The `CommitMessages` call at line 80 uses the same `ctx` that was passed to `Run`. If the context is cancelled (e.g., during graceful shutdown) after `processMessage` completes but before the commit executes, the commit will fail with a context-cancelled error, the offset will not be committed, and the message will be re-processed on next startup. This is a known accepted design trade-off per the comment, but the concrete failure mode is: if shutdown happens between lines 72 and 80, the OGP scrape succeeds and the DB is updated, but the offset is not committed — causing a duplicate `UpdateOGP` call on the next startup. `UpdateOGP` is idempotent so there is no data corruption, but the scrape is repeated unnecessarily. The real problem is that `CommitMessages` is called with a cancellable context. Commit should use a short-lived background context with a timeout:
+**Issue:** `UpdateComment` checks `existing.IsDeleted` at line 288 and blocks edits, but does not check `existing.IsRemoved`. A user whose comment was moderator-removed can call `UpdateComment` to replace the body with new content. The new body is persisted to the database. Since `applyDeleteMaskAndConvert` masks removed comments with `[removed]`, clients see the masking, but the underlying data in the database has been overwritten. If a moderator later inspects the raw record (e.g., via a future admin panel), the original removed content is gone.
 
 **Fix:**
+
+```go
+if existing.IsDeleted || existing.IsRemoved {
+    return nil, status.Error(codes.NotFound, "comment not found")
+}
+```
+
+---
+
+### WR-02: RemovePost Silently Succeeds on Already-Removed Posts — removed_by Overwritten
+
+**File:** `services/posts/internal/repository/post_repository.go:471-478`
+
+**Issue:** The `RemovePost` SQL is `WHERE id = $1 AND NOT is_deleted`. It does not check `NOT is_removed`. When called on a post that is already removed, the UPDATE still executes, silently overwriting `removed_by` with the new moderator's UUID. This is silent `removed_by` reassignment with no error returned to the service layer. Calling `RemovePost` on a post that is already deleted (`is_deleted = true`) returns `nil` even though zero rows were affected — the service layer cannot distinguish between "post not found" and "post already deleted".
+
+**Fix:** Add `AND NOT is_removed` to the WHERE clause and check `RowsAffected()`:
+
+```go
+const query = `
+    UPDATE posts
+    SET is_removed = true, removed_by = $2::uuid, updated_at = now()
+    WHERE id = $1 AND NOT is_deleted AND NOT is_removed`
+result, err := r.pool.Exec(ctx, query, postID, removedBy)
+if err != nil {
+    return err
+}
+if result.RowsAffected() == 0 {
+    return ErrPostNotFound
+}
+return nil
+```
+
+---
+
+### WR-03: Sticky Post Prepended After Limit Arithmetic — Response Exceeds Requested Page Size
+
+**File:** `services/posts/internal/service/posts_service.go:216-235`
+
+**Issue:** The sticky injection at lines 216-229 runs *after* removed posts are filtered (lines 207-213) but *before* `hasMore` and the limit truncation at lines 231-234. The sequence is:
+
+1. Removed posts are filtered — the slice may have shrunk below `limit+1`.
+2. Sticky is prepended: slice length becomes `len(filtered) + 1`.
+3. `hasMore = len(posts) > limit` is evaluated **after** sticky injection.
+4. `posts = posts[:limit]` truncates to `limit` items — but the sticky is item 0, so items 1 through `limit` are the paginated posts.
+5. The response contains `1 (sticky) + limit (paginated)` = `limit+1` items when `hasMore` is false and there is a sticky post.
+
+This exceeds the requested page size on the first page whenever there is a stickied post.
+
+**Fix:** Move the sticky injection inside the `cursorValue == ""` block and apply it after the final `posts[:limit]` truncation, or account for it in the limit arithmetic:
+
+```go
+// After filtering removed posts and before hasMore check:
+var stickyPost *repository.Post
+if cursorValue == "" {
+    if sp, err := s.postRepo.GetStickyPost(ctx, req.GetCommunityId()); err == nil && sp != nil {
+        stickyPost = sp
+        deduped := make([]*repository.Post, 0, len(posts))
+        for _, p := range posts {
+            if p.ID != sp.ID {
+                deduped = append(deduped, p)
+            }
+        }
+        posts = deduped
+    }
+}
+
+hasMore := len(posts) > limit
+if hasMore {
+    posts = posts[:limit]
+}
+
+if stickyPost != nil {
+    posts = append([]*repository.Post{stickyPost}, posts...)
+}
+```
+
+---
+
+### WR-04: CreateComment Calls GetPost Twice for the Same Post in One Request
+
+**File:** `services/posts/internal/service/comments_service.go:90-125`
+
+**Issue:** `CreateComment` calls `s.postRepo.GetPost(ctx, inp.PostID)` at line 90 (to get `CommunityID` for the ban check) and again at line 123 (to get `AuthorID` for the Kafka event). These are two separate round-trips to the database on the same post ID within a single RPC call. The second call is inside an `if err == nil` guard that silently discards the error and leaves `postAuthorID` empty, meaning notification events may be published without a recipient author ID.
+
+**Fix:** Retrieve the post once before the ban check and reuse it for both purposes:
+
+```go
+postRecord, err := s.postRepo.GetPost(ctx, inp.PostID)
+if err != nil {
+    if errors.Is(err, repository.ErrPostNotFound) {
+        return nil, status.Error(codes.NotFound, "post not found")
+    }
+    return nil, status.Error(codes.Internal, "failed to get post")
+}
+banned, err := s.communityRepo.IsBanned(ctx, postRecord.CommunityID, userID)
+// ... after comment creation:
+postAuthorID = postRecord.AuthorID
+```
+
+---
+
+### WR-05: gRPC Listener Binds to 0.0.0.0 — Raw gRPC Port Reachable Externally, Bypassing Traefik JWT
+
+**File:** `services/posts/cmd/server/main.go:152,179`
+
+**Issue:** Line 152 constructs `grpcAddr := ":" + cfg.GRPCPort`, which binds the gRPC server to all interfaces (`0.0.0.0`). In Docker Compose, if the gRPC port is mapped in `ports:`, or in Kubernetes if the Pod port is exposed via a NodePort/LoadBalancer service, the raw gRPC endpoint is directly reachable. Callers can set arbitrary `x-user-id` metadata values and invoke any RPC without going through Traefik's JWT middleware. This is documented as a Phase 8 concern, but the active use of `0.0.0.0` makes the bypass exploitable in both dev and staging environments that port-forward the gRPC port.
+
+**Fix:** Bind the gRPC listener to loopback so it is only reachable from the gateway process within the same container:
+
+```go
+grpcAddr := "127.0.0.1:" + cfg.GRPCPort
+// ...
+gwAddr := "127.0.0.1:" + cfg.GRPCPort
+```
+
+---
+
+### WR-06: OGP Commit Uses Cancellable Context — Offset Lost on Graceful Shutdown
+
+**File:** `services/posts/internal/ogp/consumer.go:80-82`
+
+**Issue:** `r.CommitMessages(ctx, msg)` at line 80 uses the `ctx` passed to `Run`. When the context is cancelled (e.g., by a `SIGTERM` during graceful shutdown), the commit may fail mid-flight after `processMessage` has already updated the database. This causes the message to be re-delivered on next startup, triggering a duplicate `UpdateOGP` call. The `UpdateOGP` call is idempotent (no data corruption), but the extra scrape is wasteful. More importantly, the OGP scrape in `processMessage` at line 115 also uses the same cancellable `ctx` — if the context is cancelled during the HTTP fetch, the fetch aborts cleanly. However, if the fetch completes and the DB write also completes, then the commit path `r.CommitMessages(ctx, msg)` should use a fresh, non-cancellable context so the offset advances atomically with the DB update.
+
+**Fix:**
+
 ```go
 commitCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 defer cancel()
@@ -281,60 +312,78 @@ if err := r.CommitMessages(commitCtx, msg); err != nil {
 
 ---
 
-### WR-07: StickyPost Transaction Does Not Verify the Post Belongs to the Given communityID
-
-**File:** `services/posts/internal/repository/post_repository.go:501-506`
-**Issue:** The `setSticky` query at line 501 uses `WHERE id = $2` (the post ID) but does not include `AND community_id = $1` (the community ID). The `communityID` parameter is bound to `$1` in the query but is only used in `clearSticky` (line 492, `WHERE community_id = $1`). The sticky update itself does not enforce that the target post belongs to the stated community. A moderator who supplies a `postID` from a different community can sticky that foreign post. The `StickyPost` service method does not exist yet (it's part of the missing `moderation_service.go`), but when implemented it will call this repository method.
-
-**Fix:** Add `AND community_id = $1` to the `setSticky` query:
-```sql
-UPDATE posts
-SET is_stickied = $3, updated_at = now()
-WHERE id = $2 AND community_id = $1
-RETURNING ...
-```
-
----
-
 ## Info
 
-### IN-01: Migration 000006 Adds removed_by Columns but is_removed Already Exists in 000002
+### IN-01: communities_service.go Uses == Instead of errors.Is for Sentinel Error Comparisons
 
-**File:** `services/posts/migrations/000006_add_sticky_and_removed_by.up.sql`
-**Issue:** Migration 000006 adds `removed_by` (the moderator's UUID) to both `posts` and `comments`. The `is_removed` column already exists in migrations 000002 and 000004 respectively. The migration names say "add sticky and removed_by" — this is correct. However, `is_removed` is not mentioned in the migration name, and someone reading 000006 might not realize `is_removed` was added earlier. This is a documentation issue; the schema is correct.
-**Fix:** No code change needed. Consider adding an inline comment in 000006 cross-referencing that `is_removed` was added in 000002/000004.
+**File:** `services/posts/internal/service/communities_service.go:112,279`
+
+**Issue:** Lines 112 and 279 compare errors with `==` (`if err == repository.ErrCommunityNotFound`). The rest of the codebase (e.g., `comments_service.go:73`, `moderation_service.go:29`) consistently uses `errors.Is`. If the error is ever wrapped with `fmt.Errorf("...: %w", err)` in the repository layer, the `==` comparison will not match and the service will incorrectly return `codes.Internal` instead of `codes.NotFound`.
+
+**Fix:**
+```go
+if errors.Is(err, repository.ErrCommunityNotFound) {
+```
+Add `"errors"` to the import block if not already present.
 
 ---
 
-### IN-02: config.go Default MinIO Credentials Are Hardcoded Strings
+### IN-02: postToProto Removes [removed] Masking for OGImage and ImageURL Fields
 
-**File:** `services/posts/internal/config/config.go:32-33`
-**Issue:** The hardcoded defaults `"minioadmin"` / `"minioadmin"` in the config fallback values are appropriate for local dev but will silently work in any environment where `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` are not set. There is no startup warning or validation that these are not the defaults in a non-local environment.
-**Fix:** Add an `isDev` or environment-tier check, or log a warning at startup if the credential values match the default:
+**File:** `services/posts/internal/service/posts_service.go:447-454`
+
+**Issue:** The `IsRemoved` masking block at lines 447-454 clears `proto.Title`, `proto.Body`, and `proto.Url`, but does not clear `proto.ImageUrl` or `proto.OgImage`. Clients receiving a removed post can still see the image URL and OG image metadata, partially leaking the original content. The `OgTitle` field is also not cleared.
+
+**Fix:**
 ```go
-if cfg.MinioAccessKey == "minioadmin" {
-    logger.Warn("MinIO access key is using insecure default — set MINIO_ACCESS_KEY in production")
+if p.IsRemoved {
+    proto.Title   = "[removed]"
+    proto.Body    = ""
+    proto.Url     = ""
+    proto.ImageUrl = ""
+    proto.OgImage  = ""
+    proto.OgTitle  = ""
 }
 ```
 
 ---
 
-### IN-03: grpc.NewServer() Has No Interceptors — No Auth, Logging, or Recovery
+### IN-03: ImageUploadHandler Constructs Public URL with Hardcoded http:// Scheme
 
-**File:** `services/posts/cmd/server/main.go:158`
-**Issue:** The gRPC server is created with `grpc.NewServer()` and no interceptors. There is no recovery interceptor, so an unhandled panic in any RPC handler will crash the entire process. There is no per-RPC request ID or logging interceptor. This is acknowledged as a Phase 8 concern in code comments, but is worth noting explicitly.
-**Fix:** Add at minimum a recovery interceptor:
+**File:** `services/posts/internal/service/image_upload.go:122`
+
+**Issue:** The image URL is always `http://` (line 122). In a Kubernetes deployment where MinIO is behind a TLS ingress, the stored URL will be `http://` while the actual endpoint serves `https://`, causing mixed-content browser errors or broken images. Additionally, if `minioEndpoint` ever contains a scheme prefix (e.g., `https://minio.example.com`), the result is `http://https://minio.example.com/...` — a malformed URL.
+
+**Fix:** Accept a `secure bool` parameter derived from config, or parse `minioEndpoint` carefully:
 ```go
-grpc.NewServer(
-    grpc.ChainUnaryInterceptor(
-        recovery.UnaryServerInterceptor(),
-    ),
-)
+scheme := "http"
+if cfg.MinioSecure {
+    scheme = "https"
+}
+imageURL := fmt.Sprintf("%s://%s/%s/%s", scheme, minioEndpoint, bucket, objectKey)
 ```
-Using `github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/recovery`.
 
 ---
 
-_Reviewed: 2026-05-10T00:00:00Z_
+### IN-04: main.go Uses time.Sleep to Sequence gRPC Server Bind Before Gateway Dial
+
+**File:** `services/posts/cmd/server/main.go:176`
+
+**Issue:** `time.Sleep(100 * time.Millisecond)` is used to give the gRPC server time to bind before the gateway dials it. This heuristic fails under high system load (bind not complete in 100 ms) and adds unnecessary startup latency in normal conditions.
+
+**Fix:** Implement a retry loop with backoff, or — more simply — call `net.Listen` before starting the goroutine so the port is already bound and reserved:
+
+```go
+grpcLis, err := net.Listen("tcp", grpcAddr) // bind before goroutine
+// ...
+go func() {
+    if err := grpcServer.Serve(grpcLis); err != nil { ... }
+}()
+// No sleep needed — the listener is already bound; gateway dial succeeds immediately.
+```
+
+---
+
+_Reviewed: 2026-05-10T22:36:27Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
