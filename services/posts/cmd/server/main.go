@@ -127,7 +127,7 @@ func main() {
 	communitySvc := service.NewCommunitiesServer(communityRepo, producer, logger)
 	postsSvc := service.NewPostsServer(postRepo, communityRepo, producer, logger)
 	votesSvc := service.NewVotesServer(voteRepo, postRepo, producer, logger)
-	commentsSvc := service.NewCommentsServer(commentRepo, postRepo, producer, logger)
+	commentsSvc := service.NewCommentsServer(commentRepo, communityRepo, postRepo, producer, logger)
 	commentVotesSvc := service.NewCommentVotesServer(commentVoteRepo, commentRepo, producer, logger)
 
 	// ── Auth service gRPC client (for ProfilesService user metadata lookup) ──────
