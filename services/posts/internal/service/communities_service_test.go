@@ -63,6 +63,34 @@ func (m *mockCommunityRepository) IsMember(ctx context.Context, communityID, use
 	return args.Bool(0), args.Error(1)
 }
 
+func (m *mockCommunityRepository) IsModerator(ctx context.Context, communityID, userID string) (bool, error) {
+	args := m.Called(ctx, communityID, userID)
+	return args.Bool(0), args.Error(1)
+}
+
+func (m *mockCommunityRepository) IsBanned(ctx context.Context, communityID, userID string) (bool, error) {
+	args := m.Called(ctx, communityID, userID)
+	return args.Bool(0), args.Error(1)
+}
+
+func (m *mockCommunityRepository) BanUser(ctx context.Context, communityID, userID, bannedBy, reason string) error {
+	args := m.Called(ctx, communityID, userID, bannedBy, reason)
+	return args.Error(0)
+}
+
+func (m *mockCommunityRepository) UnbanUser(ctx context.Context, communityID, userID string) error {
+	args := m.Called(ctx, communityID, userID)
+	return args.Error(0)
+}
+
+func (m *mockCommunityRepository) UpdateCommunity(ctx context.Context, communityID, description string) (*repository.Community, error) {
+	args := m.Called(ctx, communityID, description)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*repository.Community), args.Error(1)
+}
+
 // ─── No-op EventProducer ─────────────────────────────────────────────────────
 
 // newNoopProducer creates an EventProducer that does not connect to Kafka.

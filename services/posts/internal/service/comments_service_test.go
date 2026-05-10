@@ -72,6 +72,11 @@ func (m *mockCommentsRepository) GetCommentKarma(ctx context.Context, userID str
 	return args.Int(0), args.Error(1)
 }
 
+func (m *mockCommentsRepository) RemoveComment(ctx context.Context, commentID, removedBy string) error {
+	args := m.Called(ctx, commentID, removedBy)
+	return args.Error(0)
+}
+
 // ─── Test helpers ─────────────────────────────────────────────────────────────
 
 // newCommentsServer creates a CommentsServer with a stub PostRepository for tests

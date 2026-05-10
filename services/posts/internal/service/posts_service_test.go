@@ -77,6 +77,37 @@ func (m *mockPostRepository) GetPostKarma(ctx context.Context, userID string) (i
 	return args.Int(0), args.Error(1)
 }
 
+func (m *mockPostRepository) RemovePost(ctx context.Context, postID, removedBy string) error {
+	args := m.Called(ctx, postID, removedBy)
+	return args.Error(0)
+}
+
+func (m *mockPostRepository) StickyPost(ctx context.Context, communityID, postID string, sticky bool) (*repository.Post, error) {
+	args := m.Called(ctx, communityID, postID, sticky)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*repository.Post), args.Error(1)
+}
+
+func (m *mockPostRepository) UpdateOGP(ctx context.Context, postID, ogTitle, ogImage string) error {
+	args := m.Called(ctx, postID, ogTitle, ogImage)
+	return args.Error(0)
+}
+
+func (m *mockPostRepository) UpdateImageURL(ctx context.Context, postID, imageURL string) error {
+	args := m.Called(ctx, postID, imageURL)
+	return args.Error(0)
+}
+
+func (m *mockPostRepository) GetStickyPost(ctx context.Context, communityID string) (*repository.Post, error) {
+	args := m.Called(ctx, communityID)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*repository.Post), args.Error(1)
+}
+
 // ─── Mock CommunityRepository for posts tests ────────────────────────────────
 
 // Note: mockCommunityRepository is declared in communities_service_test.go.
