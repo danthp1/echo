@@ -148,6 +148,7 @@ type Comment struct {
 	IsDeleted          bool                   `protobuf:"varint,12,opt,name=is_deleted,json=isDeleted,proto3" json:"is_deleted,omitempty"`
 	EditedAt           *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=edited_at,json=editedAt,proto3" json:"edited_at,omitempty"`
 	CreatedAt          *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	IsRemoved          bool                   `protobuf:"varint,15,opt,name=is_removed,json=isRemoved,proto3" json:"is_removed,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -278,6 +279,13 @@ func (x *Comment) GetCreatedAt() *timestamppb.Timestamp {
 		return x.CreatedAt
 	}
 	return nil
+}
+
+func (x *Comment) GetIsRemoved() bool {
+	if x != nil {
+		return x.IsRemoved
+	}
+	return false
 }
 
 type CreateCommentRequest struct {
@@ -656,6 +664,86 @@ func (*DeleteCommentResponse) Descriptor() ([]byte, []int) {
 	return file_comments_v1_comments_proto_rawDescGZIP(), []int{8}
 }
 
+type RemoveCommentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CommentId     string                 `protobuf:"bytes,1,opt,name=comment_id,json=commentId,proto3" json:"comment_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveCommentRequest) Reset() {
+	*x = RemoveCommentRequest{}
+	mi := &file_comments_v1_comments_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveCommentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveCommentRequest) ProtoMessage() {}
+
+func (x *RemoveCommentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_comments_v1_comments_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveCommentRequest.ProtoReflect.Descriptor instead.
+func (*RemoveCommentRequest) Descriptor() ([]byte, []int) {
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *RemoveCommentRequest) GetCommentId() string {
+	if x != nil {
+		return x.CommentId
+	}
+	return ""
+}
+
+type RemoveCommentResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveCommentResponse) Reset() {
+	*x = RemoveCommentResponse{}
+	mi := &file_comments_v1_comments_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveCommentResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveCommentResponse) ProtoMessage() {}
+
+func (x *RemoveCommentResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_comments_v1_comments_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveCommentResponse.ProtoReflect.Descriptor instead.
+func (*RemoveCommentResponse) Descriptor() ([]byte, []int) {
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{10}
+}
+
 type CastCommentVoteRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	CommentId     string                 `protobuf:"bytes,1,opt,name=comment_id,json=commentId,proto3" json:"comment_id,omitempty"`
@@ -666,7 +754,7 @@ type CastCommentVoteRequest struct {
 
 func (x *CastCommentVoteRequest) Reset() {
 	*x = CastCommentVoteRequest{}
-	mi := &file_comments_v1_comments_proto_msgTypes[9]
+	mi := &file_comments_v1_comments_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -678,7 +766,7 @@ func (x *CastCommentVoteRequest) String() string {
 func (*CastCommentVoteRequest) ProtoMessage() {}
 
 func (x *CastCommentVoteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_comments_v1_comments_proto_msgTypes[9]
+	mi := &file_comments_v1_comments_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -691,7 +779,7 @@ func (x *CastCommentVoteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CastCommentVoteRequest.ProtoReflect.Descriptor instead.
 func (*CastCommentVoteRequest) Descriptor() ([]byte, []int) {
-	return file_comments_v1_comments_proto_rawDescGZIP(), []int{9}
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *CastCommentVoteRequest) GetCommentId() string {
@@ -717,7 +805,7 @@ type CastCommentVoteResponse struct {
 
 func (x *CastCommentVoteResponse) Reset() {
 	*x = CastCommentVoteResponse{}
-	mi := &file_comments_v1_comments_proto_msgTypes[10]
+	mi := &file_comments_v1_comments_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -729,7 +817,7 @@ func (x *CastCommentVoteResponse) String() string {
 func (*CastCommentVoteResponse) ProtoMessage() {}
 
 func (x *CastCommentVoteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_comments_v1_comments_proto_msgTypes[10]
+	mi := &file_comments_v1_comments_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -742,7 +830,7 @@ func (x *CastCommentVoteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CastCommentVoteResponse.ProtoReflect.Descriptor instead.
 func (*CastCommentVoteResponse) Descriptor() ([]byte, []int) {
-	return file_comments_v1_comments_proto_rawDescGZIP(), []int{10}
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *CastCommentVoteResponse) GetComment() *Comment {
@@ -761,7 +849,7 @@ type GetCommentVoteRequest struct {
 
 func (x *GetCommentVoteRequest) Reset() {
 	*x = GetCommentVoteRequest{}
-	mi := &file_comments_v1_comments_proto_msgTypes[11]
+	mi := &file_comments_v1_comments_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -773,7 +861,7 @@ func (x *GetCommentVoteRequest) String() string {
 func (*GetCommentVoteRequest) ProtoMessage() {}
 
 func (x *GetCommentVoteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_comments_v1_comments_proto_msgTypes[11]
+	mi := &file_comments_v1_comments_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -786,7 +874,7 @@ func (x *GetCommentVoteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCommentVoteRequest.ProtoReflect.Descriptor instead.
 func (*GetCommentVoteRequest) Descriptor() ([]byte, []int) {
-	return file_comments_v1_comments_proto_rawDescGZIP(), []int{11}
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetCommentVoteRequest) GetCommentId() string {
@@ -805,7 +893,7 @@ type GetCommentVoteResponse struct {
 
 func (x *GetCommentVoteResponse) Reset() {
 	*x = GetCommentVoteResponse{}
-	mi := &file_comments_v1_comments_proto_msgTypes[12]
+	mi := &file_comments_v1_comments_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -817,7 +905,7 @@ func (x *GetCommentVoteResponse) String() string {
 func (*GetCommentVoteResponse) ProtoMessage() {}
 
 func (x *GetCommentVoteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_comments_v1_comments_proto_msgTypes[12]
+	mi := &file_comments_v1_comments_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -830,7 +918,7 @@ func (x *GetCommentVoteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCommentVoteResponse.ProtoReflect.Descriptor instead.
 func (*GetCommentVoteResponse) Descriptor() ([]byte, []int) {
-	return file_comments_v1_comments_proto_rawDescGZIP(), []int{12}
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetCommentVoteResponse) GetDirection() VoteDirection {
@@ -849,7 +937,7 @@ type GetUserProfileRequest struct {
 
 func (x *GetUserProfileRequest) Reset() {
 	*x = GetUserProfileRequest{}
-	mi := &file_comments_v1_comments_proto_msgTypes[13]
+	mi := &file_comments_v1_comments_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -861,7 +949,7 @@ func (x *GetUserProfileRequest) String() string {
 func (*GetUserProfileRequest) ProtoMessage() {}
 
 func (x *GetUserProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_comments_v1_comments_proto_msgTypes[13]
+	mi := &file_comments_v1_comments_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -874,7 +962,7 @@ func (x *GetUserProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserProfileRequest.ProtoReflect.Descriptor instead.
 func (*GetUserProfileRequest) Descriptor() ([]byte, []int) {
-	return file_comments_v1_comments_proto_rawDescGZIP(), []int{13}
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GetUserProfileRequest) GetUserId() string {
@@ -897,7 +985,7 @@ type GetUserProfileResponse struct {
 
 func (x *GetUserProfileResponse) Reset() {
 	*x = GetUserProfileResponse{}
-	mi := &file_comments_v1_comments_proto_msgTypes[14]
+	mi := &file_comments_v1_comments_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -909,7 +997,7 @@ func (x *GetUserProfileResponse) String() string {
 func (*GetUserProfileResponse) ProtoMessage() {}
 
 func (x *GetUserProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_comments_v1_comments_proto_msgTypes[14]
+	mi := &file_comments_v1_comments_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -922,7 +1010,7 @@ func (x *GetUserProfileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserProfileResponse.ProtoReflect.Descriptor instead.
 func (*GetUserProfileResponse) Descriptor() ([]byte, []int) {
-	return file_comments_v1_comments_proto_rawDescGZIP(), []int{14}
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetUserProfileResponse) GetUserId() string {
@@ -971,7 +1059,7 @@ type ListUserPostsRequest struct {
 
 func (x *ListUserPostsRequest) Reset() {
 	*x = ListUserPostsRequest{}
-	mi := &file_comments_v1_comments_proto_msgTypes[15]
+	mi := &file_comments_v1_comments_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -983,7 +1071,7 @@ func (x *ListUserPostsRequest) String() string {
 func (*ListUserPostsRequest) ProtoMessage() {}
 
 func (x *ListUserPostsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_comments_v1_comments_proto_msgTypes[15]
+	mi := &file_comments_v1_comments_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -996,7 +1084,7 @@ func (x *ListUserPostsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserPostsRequest.ProtoReflect.Descriptor instead.
 func (*ListUserPostsRequest) Descriptor() ([]byte, []int) {
-	return file_comments_v1_comments_proto_rawDescGZIP(), []int{15}
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListUserPostsRequest) GetUserId() string {
@@ -1031,7 +1119,7 @@ type ListUserPostsResponse struct {
 
 func (x *ListUserPostsResponse) Reset() {
 	*x = ListUserPostsResponse{}
-	mi := &file_comments_v1_comments_proto_msgTypes[16]
+	mi := &file_comments_v1_comments_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1043,7 +1131,7 @@ func (x *ListUserPostsResponse) String() string {
 func (*ListUserPostsResponse) ProtoMessage() {}
 
 func (x *ListUserPostsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_comments_v1_comments_proto_msgTypes[16]
+	mi := &file_comments_v1_comments_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1056,7 +1144,7 @@ func (x *ListUserPostsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserPostsResponse.ProtoReflect.Descriptor instead.
 func (*ListUserPostsResponse) Descriptor() ([]byte, []int) {
-	return file_comments_v1_comments_proto_rawDescGZIP(), []int{16}
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListUserPostsResponse) GetPosts() []*v1.Post {
@@ -1091,7 +1179,7 @@ type ListUserCommentsRequest struct {
 
 func (x *ListUserCommentsRequest) Reset() {
 	*x = ListUserCommentsRequest{}
-	mi := &file_comments_v1_comments_proto_msgTypes[17]
+	mi := &file_comments_v1_comments_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1103,7 +1191,7 @@ func (x *ListUserCommentsRequest) String() string {
 func (*ListUserCommentsRequest) ProtoMessage() {}
 
 func (x *ListUserCommentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_comments_v1_comments_proto_msgTypes[17]
+	mi := &file_comments_v1_comments_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1116,7 +1204,7 @@ func (x *ListUserCommentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserCommentsRequest.ProtoReflect.Descriptor instead.
 func (*ListUserCommentsRequest) Descriptor() ([]byte, []int) {
-	return file_comments_v1_comments_proto_rawDescGZIP(), []int{17}
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListUserCommentsRequest) GetUserId() string {
@@ -1151,7 +1239,7 @@ type ListUserCommentsResponse struct {
 
 func (x *ListUserCommentsResponse) Reset() {
 	*x = ListUserCommentsResponse{}
-	mi := &file_comments_v1_comments_proto_msgTypes[18]
+	mi := &file_comments_v1_comments_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1163,7 +1251,7 @@ func (x *ListUserCommentsResponse) String() string {
 func (*ListUserCommentsResponse) ProtoMessage() {}
 
 func (x *ListUserCommentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_comments_v1_comments_proto_msgTypes[18]
+	mi := &file_comments_v1_comments_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1176,7 +1264,7 @@ func (x *ListUserCommentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserCommentsResponse.ProtoReflect.Descriptor instead.
 func (*ListUserCommentsResponse) Descriptor() ([]byte, []int) {
-	return file_comments_v1_comments_proto_rawDescGZIP(), []int{18}
+	return file_comments_v1_comments_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListUserCommentsResponse) GetComments() []*Comment {
@@ -1204,7 +1292,7 @@ var File_comments_v1_comments_proto protoreflect.FileDescriptor
 
 const file_comments_v1_comments_proto_rawDesc = "" +
 	"\n" +
-	"\x1acomments/v1/comments.proto\x12\vcomments.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14posts/v1/posts.proto\"\xd6\x03\n" +
+	"\x1acomments/v1/comments.proto\x12\vcomments.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14posts/v1/posts.proto\"\xf5\x03\n" +
 	"\aComment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
 	"\apost_id\x18\x02 \x01(\tR\x06postId\x12*\n" +
@@ -1223,7 +1311,9 @@ const file_comments_v1_comments_proto_rawDesc = "" +
 	"is_deleted\x18\f \x01(\bR\tisDeleted\x127\n" +
 	"\tedited_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\beditedAt\x129\n" +
 	"\n" +
-	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"o\n" +
+	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x1d\n" +
+	"\n" +
+	"is_removed\x18\x0f \x01(\bR\tisRemoved\"o\n" +
 	"\x14CreateCommentRequest\x12\x17\n" +
 	"\apost_id\x18\x01 \x01(\tR\x06postId\x12*\n" +
 	"\x11parent_comment_id\x18\x02 \x01(\tR\x0fparentCommentId\x12\x12\n" +
@@ -1244,7 +1334,11 @@ const file_comments_v1_comments_proto_rawDesc = "" +
 	"\x14DeleteCommentRequest\x12\x1d\n" +
 	"\n" +
 	"comment_id\x18\x01 \x01(\tR\tcommentId\"\x17\n" +
-	"\x15DeleteCommentResponse\"q\n" +
+	"\x15DeleteCommentResponse\"5\n" +
+	"\x14RemoveCommentRequest\x12\x1d\n" +
+	"\n" +
+	"comment_id\x18\x01 \x01(\tR\tcommentId\"\x17\n" +
+	"\x15RemoveCommentResponse\"q\n" +
 	"\x16CastCommentVoteRequest\x12\x1d\n" +
 	"\n" +
 	"comment_id\x18\x01 \x01(\tR\tcommentId\x128\n" +
@@ -1293,12 +1387,13 @@ const file_comments_v1_comments_proto_rawDesc = "" +
 	"\rVoteDirection\x12\x1e\n" +
 	"\x1aVOTE_DIRECTION_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11VOTE_DIRECTION_UP\x10\x01\x12\x17\n" +
-	"\x13VOTE_DIRECTION_DOWN\x10\x022\x92\x04\n" +
+	"\x13VOTE_DIRECTION_DOWN\x10\x022\x99\x05\n" +
 	"\x0fCommentsService\x12\x80\x01\n" +
 	"\rCreateComment\x12!.comments.v1.CreateCommentRequest\x1a\".comments.v1.CreateCommentResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/posts/{post_id}/comments\x12\x80\x01\n" +
 	"\x0eGetCommentTree\x12\".comments.v1.GetCommentTreeRequest\x1a#.comments.v1.GetCommentTreeResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/posts/{post_id}/comments\x12}\n" +
 	"\rUpdateComment\x12!.comments.v1.UpdateCommentRequest\x1a\".comments.v1.UpdateCommentResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*2\x1a/api/comments/{comment_id}\x12z\n" +
-	"\rDeleteComment\x12!.comments.v1.DeleteCommentRequest\x1a\".comments.v1.DeleteCommentResponse\"\"\x82\xd3\xe4\x93\x02\x1c*\x1a/api/comments/{comment_id}2\xa5\x02\n" +
+	"\rDeleteComment\x12!.comments.v1.DeleteCommentRequest\x1a\".comments.v1.DeleteCommentResponse\"\"\x82\xd3\xe4\x93\x02\x1c*\x1a/api/comments/{comment_id}\x12\x84\x01\n" +
+	"\rRemoveComment\x12!.comments.v1.RemoveCommentRequest\x1a\".comments.v1.RemoveCommentResponse\",\x82\xd3\xe4\x93\x02&:\x01*2!/api/comments/{comment_id}/remove2\xa5\x02\n" +
 	"\x13CommentVotesService\x12\x88\x01\n" +
 	"\x0fCastCommentVote\x12#.comments.v1.CastCommentVoteRequest\x1a$.comments.v1.CastCommentVoteResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/comments/{comment_id}/vote\x12\x82\x01\n" +
 	"\x0eGetCommentVote\x12\".comments.v1.GetCommentVoteRequest\x1a#.comments.v1.GetCommentVoteResponse\"'\x82\xd3\xe4\x93\x02!\x12\x1f/api/comments/{comment_id}/vote2\x97\x03\n" +
@@ -1320,7 +1415,7 @@ func file_comments_v1_comments_proto_rawDescGZIP() []byte {
 }
 
 var file_comments_v1_comments_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_comments_v1_comments_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_comments_v1_comments_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_comments_v1_comments_proto_goTypes = []any{
 	(CommentSortOrder)(0),            // 0: comments.v1.CommentSortOrder
 	(VoteDirection)(0),               // 1: comments.v1.VoteDirection
@@ -1333,22 +1428,24 @@ var file_comments_v1_comments_proto_goTypes = []any{
 	(*UpdateCommentResponse)(nil),    // 8: comments.v1.UpdateCommentResponse
 	(*DeleteCommentRequest)(nil),     // 9: comments.v1.DeleteCommentRequest
 	(*DeleteCommentResponse)(nil),    // 10: comments.v1.DeleteCommentResponse
-	(*CastCommentVoteRequest)(nil),   // 11: comments.v1.CastCommentVoteRequest
-	(*CastCommentVoteResponse)(nil),  // 12: comments.v1.CastCommentVoteResponse
-	(*GetCommentVoteRequest)(nil),    // 13: comments.v1.GetCommentVoteRequest
-	(*GetCommentVoteResponse)(nil),   // 14: comments.v1.GetCommentVoteResponse
-	(*GetUserProfileRequest)(nil),    // 15: comments.v1.GetUserProfileRequest
-	(*GetUserProfileResponse)(nil),   // 16: comments.v1.GetUserProfileResponse
-	(*ListUserPostsRequest)(nil),     // 17: comments.v1.ListUserPostsRequest
-	(*ListUserPostsResponse)(nil),    // 18: comments.v1.ListUserPostsResponse
-	(*ListUserCommentsRequest)(nil),  // 19: comments.v1.ListUserCommentsRequest
-	(*ListUserCommentsResponse)(nil), // 20: comments.v1.ListUserCommentsResponse
-	(*timestamppb.Timestamp)(nil),    // 21: google.protobuf.Timestamp
-	(*v1.Post)(nil),                  // 22: posts.v1.Post
+	(*RemoveCommentRequest)(nil),     // 11: comments.v1.RemoveCommentRequest
+	(*RemoveCommentResponse)(nil),    // 12: comments.v1.RemoveCommentResponse
+	(*CastCommentVoteRequest)(nil),   // 13: comments.v1.CastCommentVoteRequest
+	(*CastCommentVoteResponse)(nil),  // 14: comments.v1.CastCommentVoteResponse
+	(*GetCommentVoteRequest)(nil),    // 15: comments.v1.GetCommentVoteRequest
+	(*GetCommentVoteResponse)(nil),   // 16: comments.v1.GetCommentVoteResponse
+	(*GetUserProfileRequest)(nil),    // 17: comments.v1.GetUserProfileRequest
+	(*GetUserProfileResponse)(nil),   // 18: comments.v1.GetUserProfileResponse
+	(*ListUserPostsRequest)(nil),     // 19: comments.v1.ListUserPostsRequest
+	(*ListUserPostsResponse)(nil),    // 20: comments.v1.ListUserPostsResponse
+	(*ListUserCommentsRequest)(nil),  // 21: comments.v1.ListUserCommentsRequest
+	(*ListUserCommentsResponse)(nil), // 22: comments.v1.ListUserCommentsResponse
+	(*timestamppb.Timestamp)(nil),    // 23: google.protobuf.Timestamp
+	(*v1.Post)(nil),                  // 24: posts.v1.Post
 }
 var file_comments_v1_comments_proto_depIdxs = []int32{
-	21, // 0: comments.v1.Comment.edited_at:type_name -> google.protobuf.Timestamp
-	21, // 1: comments.v1.Comment.created_at:type_name -> google.protobuf.Timestamp
+	23, // 0: comments.v1.Comment.edited_at:type_name -> google.protobuf.Timestamp
+	23, // 1: comments.v1.Comment.created_at:type_name -> google.protobuf.Timestamp
 	2,  // 2: comments.v1.CreateCommentResponse.comment:type_name -> comments.v1.Comment
 	0,  // 3: comments.v1.GetCommentTreeRequest.sort:type_name -> comments.v1.CommentSortOrder
 	2,  // 4: comments.v1.GetCommentTreeResponse.comments:type_name -> comments.v1.Comment
@@ -1356,29 +1453,31 @@ var file_comments_v1_comments_proto_depIdxs = []int32{
 	1,  // 6: comments.v1.CastCommentVoteRequest.direction:type_name -> comments.v1.VoteDirection
 	2,  // 7: comments.v1.CastCommentVoteResponse.comment:type_name -> comments.v1.Comment
 	1,  // 8: comments.v1.GetCommentVoteResponse.direction:type_name -> comments.v1.VoteDirection
-	21, // 9: comments.v1.GetUserProfileResponse.created_at:type_name -> google.protobuf.Timestamp
-	22, // 10: comments.v1.ListUserPostsResponse.posts:type_name -> posts.v1.Post
+	23, // 9: comments.v1.GetUserProfileResponse.created_at:type_name -> google.protobuf.Timestamp
+	24, // 10: comments.v1.ListUserPostsResponse.posts:type_name -> posts.v1.Post
 	2,  // 11: comments.v1.ListUserCommentsResponse.comments:type_name -> comments.v1.Comment
 	3,  // 12: comments.v1.CommentsService.CreateComment:input_type -> comments.v1.CreateCommentRequest
 	5,  // 13: comments.v1.CommentsService.GetCommentTree:input_type -> comments.v1.GetCommentTreeRequest
 	7,  // 14: comments.v1.CommentsService.UpdateComment:input_type -> comments.v1.UpdateCommentRequest
 	9,  // 15: comments.v1.CommentsService.DeleteComment:input_type -> comments.v1.DeleteCommentRequest
-	11, // 16: comments.v1.CommentVotesService.CastCommentVote:input_type -> comments.v1.CastCommentVoteRequest
-	13, // 17: comments.v1.CommentVotesService.GetCommentVote:input_type -> comments.v1.GetCommentVoteRequest
-	15, // 18: comments.v1.ProfilesService.GetUserProfile:input_type -> comments.v1.GetUserProfileRequest
-	17, // 19: comments.v1.ProfilesService.ListUserPosts:input_type -> comments.v1.ListUserPostsRequest
-	19, // 20: comments.v1.ProfilesService.ListUserComments:input_type -> comments.v1.ListUserCommentsRequest
-	4,  // 21: comments.v1.CommentsService.CreateComment:output_type -> comments.v1.CreateCommentResponse
-	6,  // 22: comments.v1.CommentsService.GetCommentTree:output_type -> comments.v1.GetCommentTreeResponse
-	8,  // 23: comments.v1.CommentsService.UpdateComment:output_type -> comments.v1.UpdateCommentResponse
-	10, // 24: comments.v1.CommentsService.DeleteComment:output_type -> comments.v1.DeleteCommentResponse
-	12, // 25: comments.v1.CommentVotesService.CastCommentVote:output_type -> comments.v1.CastCommentVoteResponse
-	14, // 26: comments.v1.CommentVotesService.GetCommentVote:output_type -> comments.v1.GetCommentVoteResponse
-	16, // 27: comments.v1.ProfilesService.GetUserProfile:output_type -> comments.v1.GetUserProfileResponse
-	18, // 28: comments.v1.ProfilesService.ListUserPosts:output_type -> comments.v1.ListUserPostsResponse
-	20, // 29: comments.v1.ProfilesService.ListUserComments:output_type -> comments.v1.ListUserCommentsResponse
-	21, // [21:30] is the sub-list for method output_type
-	12, // [12:21] is the sub-list for method input_type
+	11, // 16: comments.v1.CommentsService.RemoveComment:input_type -> comments.v1.RemoveCommentRequest
+	13, // 17: comments.v1.CommentVotesService.CastCommentVote:input_type -> comments.v1.CastCommentVoteRequest
+	15, // 18: comments.v1.CommentVotesService.GetCommentVote:input_type -> comments.v1.GetCommentVoteRequest
+	17, // 19: comments.v1.ProfilesService.GetUserProfile:input_type -> comments.v1.GetUserProfileRequest
+	19, // 20: comments.v1.ProfilesService.ListUserPosts:input_type -> comments.v1.ListUserPostsRequest
+	21, // 21: comments.v1.ProfilesService.ListUserComments:input_type -> comments.v1.ListUserCommentsRequest
+	4,  // 22: comments.v1.CommentsService.CreateComment:output_type -> comments.v1.CreateCommentResponse
+	6,  // 23: comments.v1.CommentsService.GetCommentTree:output_type -> comments.v1.GetCommentTreeResponse
+	8,  // 24: comments.v1.CommentsService.UpdateComment:output_type -> comments.v1.UpdateCommentResponse
+	10, // 25: comments.v1.CommentsService.DeleteComment:output_type -> comments.v1.DeleteCommentResponse
+	12, // 26: comments.v1.CommentsService.RemoveComment:output_type -> comments.v1.RemoveCommentResponse
+	14, // 27: comments.v1.CommentVotesService.CastCommentVote:output_type -> comments.v1.CastCommentVoteResponse
+	16, // 28: comments.v1.CommentVotesService.GetCommentVote:output_type -> comments.v1.GetCommentVoteResponse
+	18, // 29: comments.v1.ProfilesService.GetUserProfile:output_type -> comments.v1.GetUserProfileResponse
+	20, // 30: comments.v1.ProfilesService.ListUserPosts:output_type -> comments.v1.ListUserPostsResponse
+	22, // 31: comments.v1.ProfilesService.ListUserComments:output_type -> comments.v1.ListUserCommentsResponse
+	22, // [22:32] is the sub-list for method output_type
+	12, // [12:22] is the sub-list for method input_type
 	12, // [12:12] is the sub-list for extension type_name
 	12, // [12:12] is the sub-list for extension extendee
 	0,  // [0:12] is the sub-list for field type_name
@@ -1395,7 +1494,7 @@ func file_comments_v1_comments_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_comments_v1_comments_proto_rawDesc), len(file_comments_v1_comments_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   19,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

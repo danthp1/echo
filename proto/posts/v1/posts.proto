@@ -55,6 +55,11 @@ message Post {
   bool      is_deleted   = 12;
   google.protobuf.Timestamp edited_at  = 13;
   google.protobuf.Timestamp created_at = 14;
+  bool      is_removed   = 15;
+  bool      is_stickied  = 16;
+  string    image_url    = 17;
+  string    og_title     = 18;
+  string    og_image     = 19;
 }
 
 message CreatePostRequest {
@@ -125,6 +130,21 @@ message GetVoteResponse {
   VoteDirection direction = 1;
 }
 
+message RemovePostRequest {
+  string post_id = 1;
+}
+
+message RemovePostResponse {}
+
+message StickyPostRequest {
+  string post_id = 1;
+  bool   sticky  = 2;
+}
+
+message StickyPostResponse {
+  Post post = 1;
+}
+
 // PostsService manages post CRUD and feed listing.
 service PostsService {
   rpc CreatePost(CreatePostRequest) returns (CreatePostResponse) {
@@ -156,6 +176,20 @@ service PostsService {
   rpc DeletePost(DeletePostRequest) returns (DeletePostResponse) {
     option (google.api.http) = {
       delete: "/api/posts/{post_id}"
+    };
+  }
+
+  rpc RemovePost(RemovePostRequest) returns (RemovePostResponse) {
+    option (google.api.http) = {
+      patch: "/api/posts/{post_id}/remove"
+      body:  "*"
+    };
+  }
+
+  rpc StickyPost(StickyPostRequest) returns (StickyPostResponse) {
+    option (google.api.http) = {
+      patch: "/api/posts/{post_id}/sticky"
+      body:  "*"
     };
   }
 }

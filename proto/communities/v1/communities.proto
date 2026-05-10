@@ -47,6 +47,30 @@ message LeaveCommunityRequest {
 
 message LeaveCommunityResponse {}
 
+message UpdateCommunityRequest {
+  string community_id = 1;
+  string description  = 2;
+}
+
+message UpdateCommunityResponse {
+  Community community = 1;
+}
+
+message BanUserRequest {
+  string community_id = 1;
+  string user_id      = 2;
+  string reason       = 3;
+}
+
+message BanUserResponse {}
+
+message UnbanUserRequest {
+  string community_id = 1;
+  string user_id      = 2;
+}
+
+message UnbanUserResponse {}
+
 // CommunitiesService manages community creation, membership, and retrieval.
 service CommunitiesService {
   rpc CreateCommunity(CreateCommunityRequest) returns (CreateCommunityResponse) {
@@ -72,6 +96,26 @@ service CommunitiesService {
   rpc LeaveCommunity(LeaveCommunityRequest) returns (LeaveCommunityResponse) {
     option (google.api.http) = {
       delete: "/api/communities/{community_id}/leave"
+    };
+  }
+
+  rpc UpdateCommunity(UpdateCommunityRequest) returns (UpdateCommunityResponse) {
+    option (google.api.http) = {
+      patch: "/api/communities/{community_id}"
+      body:  "*"
+    };
+  }
+
+  rpc BanUser(BanUserRequest) returns (BanUserResponse) {
+    option (google.api.http) = {
+      post: "/api/communities/{community_id}/bans"
+      body: "*"
+    };
+  }
+
+  rpc UnbanUser(UnbanUserRequest) returns (UnbanUserResponse) {
+    option (google.api.http) = {
+      delete: "/api/communities/{community_id}/bans/{user_id}"
     };
   }
 }

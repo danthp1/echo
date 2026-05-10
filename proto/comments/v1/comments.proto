@@ -41,6 +41,7 @@ message Comment {
   bool                      is_deleted           = 12;
   google.protobuf.Timestamp edited_at            = 13;
   google.protobuf.Timestamp created_at           = 14;
+  bool                      is_removed           = 15;
 }
 
 // ─── CommentsService messages ────────────────────────────────────────────────
@@ -78,6 +79,12 @@ message DeleteCommentRequest {
 }
 
 message DeleteCommentResponse {}
+
+message RemoveCommentRequest {
+  string comment_id = 1;
+}
+
+message RemoveCommentResponse {}
 
 // ─── CommentVotesService messages ───────────────────────────────────────────
 
@@ -161,6 +168,13 @@ service CommentsService {
   rpc DeleteComment(DeleteCommentRequest) returns (DeleteCommentResponse) {
     option (google.api.http) = {
       delete: "/api/comments/{comment_id}"
+    };
+  }
+
+  rpc RemoveComment(RemoveCommentRequest) returns (RemoveCommentResponse) {
+    option (google.api.http) = {
+      patch: "/api/comments/{comment_id}/remove"
+      body:  "*"
     };
   }
 }

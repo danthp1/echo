@@ -23,6 +23,9 @@ const (
 	CommunitiesService_GetCommunity_FullMethodName    = "/communities.v1.CommunitiesService/GetCommunity"
 	CommunitiesService_JoinCommunity_FullMethodName   = "/communities.v1.CommunitiesService/JoinCommunity"
 	CommunitiesService_LeaveCommunity_FullMethodName  = "/communities.v1.CommunitiesService/LeaveCommunity"
+	CommunitiesService_UpdateCommunity_FullMethodName = "/communities.v1.CommunitiesService/UpdateCommunity"
+	CommunitiesService_BanUser_FullMethodName         = "/communities.v1.CommunitiesService/BanUser"
+	CommunitiesService_UnbanUser_FullMethodName       = "/communities.v1.CommunitiesService/UnbanUser"
 )
 
 // CommunitiesServiceClient is the client API for CommunitiesService service.
@@ -35,6 +38,9 @@ type CommunitiesServiceClient interface {
 	GetCommunity(ctx context.Context, in *GetCommunityRequest, opts ...grpc.CallOption) (*GetCommunityResponse, error)
 	JoinCommunity(ctx context.Context, in *JoinCommunityRequest, opts ...grpc.CallOption) (*JoinCommunityResponse, error)
 	LeaveCommunity(ctx context.Context, in *LeaveCommunityRequest, opts ...grpc.CallOption) (*LeaveCommunityResponse, error)
+	UpdateCommunity(ctx context.Context, in *UpdateCommunityRequest, opts ...grpc.CallOption) (*UpdateCommunityResponse, error)
+	BanUser(ctx context.Context, in *BanUserRequest, opts ...grpc.CallOption) (*BanUserResponse, error)
+	UnbanUser(ctx context.Context, in *UnbanUserRequest, opts ...grpc.CallOption) (*UnbanUserResponse, error)
 }
 
 type communitiesServiceClient struct {
@@ -85,6 +91,36 @@ func (c *communitiesServiceClient) LeaveCommunity(ctx context.Context, in *Leave
 	return out, nil
 }
 
+func (c *communitiesServiceClient) UpdateCommunity(ctx context.Context, in *UpdateCommunityRequest, opts ...grpc.CallOption) (*UpdateCommunityResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateCommunityResponse)
+	err := c.cc.Invoke(ctx, CommunitiesService_UpdateCommunity_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *communitiesServiceClient) BanUser(ctx context.Context, in *BanUserRequest, opts ...grpc.CallOption) (*BanUserResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BanUserResponse)
+	err := c.cc.Invoke(ctx, CommunitiesService_BanUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *communitiesServiceClient) UnbanUser(ctx context.Context, in *UnbanUserRequest, opts ...grpc.CallOption) (*UnbanUserResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UnbanUserResponse)
+	err := c.cc.Invoke(ctx, CommunitiesService_UnbanUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CommunitiesServiceServer is the server API for CommunitiesService service.
 // All implementations must embed UnimplementedCommunitiesServiceServer
 // for forward compatibility.
@@ -95,6 +131,9 @@ type CommunitiesServiceServer interface {
 	GetCommunity(context.Context, *GetCommunityRequest) (*GetCommunityResponse, error)
 	JoinCommunity(context.Context, *JoinCommunityRequest) (*JoinCommunityResponse, error)
 	LeaveCommunity(context.Context, *LeaveCommunityRequest) (*LeaveCommunityResponse, error)
+	UpdateCommunity(context.Context, *UpdateCommunityRequest) (*UpdateCommunityResponse, error)
+	BanUser(context.Context, *BanUserRequest) (*BanUserResponse, error)
+	UnbanUser(context.Context, *UnbanUserRequest) (*UnbanUserResponse, error)
 	mustEmbedUnimplementedCommunitiesServiceServer()
 }
 
@@ -116,6 +155,15 @@ func (UnimplementedCommunitiesServiceServer) JoinCommunity(context.Context, *Joi
 }
 func (UnimplementedCommunitiesServiceServer) LeaveCommunity(context.Context, *LeaveCommunityRequest) (*LeaveCommunityResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method LeaveCommunity not implemented")
+}
+func (UnimplementedCommunitiesServiceServer) UpdateCommunity(context.Context, *UpdateCommunityRequest) (*UpdateCommunityResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateCommunity not implemented")
+}
+func (UnimplementedCommunitiesServiceServer) BanUser(context.Context, *BanUserRequest) (*BanUserResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BanUser not implemented")
+}
+func (UnimplementedCommunitiesServiceServer) UnbanUser(context.Context, *UnbanUserRequest) (*UnbanUserResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UnbanUser not implemented")
 }
 func (UnimplementedCommunitiesServiceServer) mustEmbedUnimplementedCommunitiesServiceServer() {}
 func (UnimplementedCommunitiesServiceServer) testEmbeddedByValue()                            {}
@@ -210,6 +258,60 @@ func _CommunitiesService_LeaveCommunity_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CommunitiesService_UpdateCommunity_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateCommunityRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CommunitiesServiceServer).UpdateCommunity(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CommunitiesService_UpdateCommunity_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CommunitiesServiceServer).UpdateCommunity(ctx, req.(*UpdateCommunityRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CommunitiesService_BanUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BanUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CommunitiesServiceServer).BanUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CommunitiesService_BanUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CommunitiesServiceServer).BanUser(ctx, req.(*BanUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CommunitiesService_UnbanUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UnbanUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CommunitiesServiceServer).UnbanUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CommunitiesService_UnbanUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CommunitiesServiceServer).UnbanUser(ctx, req.(*UnbanUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CommunitiesService_ServiceDesc is the grpc.ServiceDesc for CommunitiesService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -232,6 +334,18 @@ var CommunitiesService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "LeaveCommunity",
 			Handler:    _CommunitiesService_LeaveCommunity_Handler,
+		},
+		{
+			MethodName: "UpdateCommunity",
+			Handler:    _CommunitiesService_UpdateCommunity_Handler,
+		},
+		{
+			MethodName: "BanUser",
+			Handler:    _CommunitiesService_BanUser_Handler,
+		},
+		{
+			MethodName: "UnbanUser",
+			Handler:    _CommunitiesService_UnbanUser_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
