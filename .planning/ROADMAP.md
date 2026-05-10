@@ -167,7 +167,7 @@ Plans:
   3. A community moderator can edit the community description/sidebar and sticky one post to the top of the feed
   4. A user can upload a static image when creating an image post — the image is stored in MinIO and displayed as a thumbnail in feed cards and full-size on the post detail page
   5. After a link post is created, the OGP scraper asynchronously fetches `og:title` and `og:image` — within seconds the post card shows the link preview thumbnail
-**Plans**: 4 plans
+**Plans**: 5 plans
 Plans:
 **Wave 1**
 - [x] 07-01-PLAN.md — DB migrations + proto contracts + repository methods + config (foundation)
@@ -176,6 +176,9 @@ Plans:
 - [x] 07-02-PLAN.md — Moderation service handlers (RemovePost, RemoveComment, BanUser, UnbanUser, UpdateCommunity, StickyPost)
 - [x] 07-03-PLAN.md — Image upload handler + MinIO integration
 - [x] 07-04-PLAN.md — OGP consumer + post.created event extension
+
+**Wave 3** *(gap closure — blocked on Wave 2 completion)*
+- [ ] 07-05-PLAN.md — Gap closure: moderation handlers + cross-cutting service changes (9 failed truths)
 
 ### Phase 8: API Gateway + Kubernetes
 **Goal**: All services are reachable through Traefik with JWT validation, and complete Kubernetes manifests exist for a full cluster deployment
@@ -222,6 +225,6 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | 4. Comments Service + User Profiles | 0/TBD | Not started | - |
 | 5. Search Service | 0/4 | Planning complete | - |
 | 6. Messaging Service + Notifications | 0/5 | Planning complete | - |
-| 7. Moderation + Media | 0/4 | Planning complete | - |
+| 7. Moderation + Media | 4/5 | Gap closure planned | - |
 | 8. API Gateway + Kubernetes | 0/TBD | Not started | - |
 | 9. Next.js Frontend + Design System | 0/TBD | Not started | - |
