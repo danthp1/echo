@@ -178,7 +178,7 @@ Plans:
 - [x] 07-04-PLAN.md — OGP consumer + post.created event extension
 
 **Wave 3** *(gap closure — blocked on Wave 2 completion)*
-- [ ] 07-05-PLAN.md — Gap closure: moderation handlers + cross-cutting service changes (9 failed truths)
+- [x] 07-05-PLAN.md — Gap closure: moderation handlers + cross-cutting service changes (9 failed truths)
 
 ### Phase 8: API Gateway + Kubernetes
 **Goal**: All services are reachable through Traefik with JWT validation, and complete Kubernetes manifests exist for a full cluster deployment
