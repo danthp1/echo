@@ -173,9 +173,9 @@ Plans:
 - [x] 07-01-PLAN.md — DB migrations + proto contracts + repository methods + config (foundation)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 07-02-PLAN.md — Moderation service handlers (RemovePost, RemoveComment, BanUser, UnbanUser, UpdateCommunity, StickyPost)
-- [ ] 07-03-PLAN.md — Image upload handler + MinIO integration
-- [ ] 07-04-PLAN.md — OGP consumer + post.created event extension
+- [x] 07-02-PLAN.md — Moderation service handlers (RemovePost, RemoveComment, BanUser, UnbanUser, UpdateCommunity, StickyPost)
+- [x] 07-03-PLAN.md — Image upload handler + MinIO integration
+- [x] 07-04-PLAN.md — OGP consumer + post.created event extension
 
 ### Phase 8: API Gateway + Kubernetes
 **Goal**: All services are reachable through Traefik with JWT validation, and complete Kubernetes manifests exist for a full cluster deployment
