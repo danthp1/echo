@@ -118,11 +118,9 @@ func (s *CommentsServer) CreateComment(ctx context.Context, req *commentsv1.Crea
 		return nil, status.Error(codes.Internal, "failed to create comment")
 	}
 
-	// Resolve post_author_id for downstream notification consumer (NOTF-01)
-	postAuthorID := ""
-	if post, err := s.postRepo.GetPost(ctx, comment.PostID); err == nil {
-		postAuthorID = post.AuthorID
-	}
+	// Resolve post_author_id for downstream notification consumer (NOTF-01).
+	// WR-04: reuse postForBan (already fetched above) — avoid a second GetPost round-trip.
+	postAuthorID := postForBan.AuthorID
 
 	// Resolve parent_comment_author_id for downstream notification consumer (NOTF-02)
 	parentCommentAuthorID := ""
@@ -282,8 +280,8 @@ func (s *CommentsServer) UpdateComment(ctx context.Context, req *commentsv1.Upda
 		return nil, status.Error(codes.PermissionDenied, "only the author can edit this comment")
 	}
 
-	// Deleted comments cannot be edited
-	if existing.IsDeleted {
+	// Deleted or moderator-removed comments cannot be edited (WR-01)
+	if existing.IsDeleted || existing.IsRemoved {
 		return nil, status.Error(codes.NotFound, "comment not found")
 	}
 
