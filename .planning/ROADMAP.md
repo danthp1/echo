@@ -150,8 +150,8 @@ Plans:
 - [x] 06-05-PLAN.md — Messaging module scaffolding (proto + Go module + migrations + test stubs)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 06-02-PLAN.md — Direct messaging vertical slice (send, inbox, sent, mark-read, unread count)
-- [ ] 06-03-PLAN.md — Notification consumer + notification CRUD (Kafka consumer + handlers)
+- [x] 06-02-PLAN.md — Direct messaging vertical slice (send, inbox, sent, mark-read, unread count)
+- [x] 06-03-PLAN.md — Notification consumer + notification CRUD (Kafka consumer + handlers)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 06-04-PLAN.md — main.go wiring + Dockerfile + Docker Compose + unit tests + repository integration tests
