@@ -149,7 +149,9 @@ func main() {
 	go ogpConsumer.Run(ctx)
 
 	// ── gRPC server ──────────────────────────────────────────────────────────────
-	grpcAddr := ":" + cfg.GRPCPort
+	// WR-05: bind gRPC to loopback so the raw gRPC port is not reachable externally,
+	// preventing callers from bypassing Traefik JWT middleware.
+	grpcAddr := "127.0.0.1:" + cfg.GRPCPort
 	grpcLis, err := net.Listen("tcp", grpcAddr)
 	if err != nil {
 		logger.Fatal("failed to listen on gRPC port", zap.String("addr", grpcAddr), zap.Error(err))
@@ -176,7 +178,7 @@ func main() {
 	time.Sleep(100 * time.Millisecond)
 
 	// ── grpc-gateway HTTP/JSON proxy ─────────────────────────────────────────────
-	gwAddr := "0.0.0.0:" + cfg.GRPCPort
+	gwAddr := "127.0.0.1:" + cfg.GRPCPort
 	conn, err := grpc.NewClient(gwAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		logger.Fatal("failed to dial gRPC for gateway", zap.String("addr", gwAddr), zap.Error(err))
