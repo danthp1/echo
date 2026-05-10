@@ -225,8 +225,8 @@ func (r *postgresPostRepository) GetPostCreatedAt(ctx context.Context, postID st
 // Uses keyset (cursor) pagination for stable, index-friendly paging without OFFSET.
 // T-03-08: limit is clamped to max 50 by the service layer before calling this method.
 func (r *postgresPostRepository) ListPosts(ctx context.Context, communityID string, sort string, timeFilter string, cursorValue string, cursorID string, limit int) ([]*Post, error) {
-	// Time filter for TOP sort — maps to a SQL interval string
-	timeFilterSQL := timeFilterToSQL(timeFilter)
+	// Compute time threshold in Go — passed as a typed parameter to avoid SQL injection (CR-04).
+	timeThreshold := timeFilterToThreshold(timeFilter)
 
 	var (
 		query string
@@ -258,45 +258,26 @@ func (r *postgresPostRepository) ListPosts(ctx context.Context, communityID stri
 	case "top":
 		if cursorValue == "" {
 			// First page: no cursor condition
-			if timeFilterSQL == "" {
-				query = `
-					SELECT ` + postColumns + `
-					FROM posts
-					WHERE community_id = $1 AND NOT is_deleted
-					ORDER BY score DESC, id DESC
-					LIMIT $2`
-				args = []any{communityID, limit}
-			} else {
-				query = `
-					SELECT ` + postColumns + `
-					FROM posts
-					WHERE community_id = $1 AND NOT is_deleted
-					  AND created_at > NOW() - INTERVAL '` + timeFilterSQL + `'
-					ORDER BY score DESC, id DESC
-					LIMIT $2`
-				args = []any{communityID, limit}
-			}
+			// CR-04: time threshold is a typed timestamptz parameter, not interpolated SQL.
+			query = `
+				SELECT ` + postColumns + `
+				FROM posts
+				WHERE community_id = $1 AND NOT is_deleted
+				  AND ($2::timestamptz IS NULL OR created_at > $2::timestamptz)
+				ORDER BY score DESC, id DESC
+				LIMIT $3`
+			args = []any{communityID, timeThreshold, limit}
 		} else {
-			if timeFilterSQL == "" {
-				query = `
-					SELECT ` + postColumns + `
-					FROM posts
-					WHERE community_id = $1 AND NOT is_deleted
-					  AND (score < $2::int OR (score = $2::int AND id::text < $3))
-					ORDER BY score DESC, id DESC
-					LIMIT $4`
-				args = []any{communityID, cursorValue, cursorID, limit}
-			} else {
-				query = `
-					SELECT ` + postColumns + `
-					FROM posts
-					WHERE community_id = $1 AND NOT is_deleted
-					  AND created_at > NOW() - INTERVAL '` + timeFilterSQL + `'
-					  AND (score < $2::int OR (score = $2::int AND id::text < $3))
-					ORDER BY score DESC, id DESC
-					LIMIT $4`
-				args = []any{communityID, cursorValue, cursorID, limit}
-			}
+			// CR-04: time threshold is a typed timestamptz parameter, not interpolated SQL.
+			query = `
+				SELECT ` + postColumns + `
+				FROM posts
+				WHERE community_id = $1 AND NOT is_deleted
+				  AND ($2::timestamptz IS NULL OR created_at > $2::timestamptz)
+				  AND (score < $3::int OR (score = $3::int AND id::text < $4))
+				ORDER BY score DESC, id DESC
+				LIMIT $5`
+			args = []any{communityID, timeThreshold, cursorValue, cursorID, limit}
 		}
 
 	default: // "hot"
@@ -363,21 +344,25 @@ func (r *postgresPostRepository) ListPosts(ctx context.Context, communityID stri
 	return posts, nil
 }
 
-// timeFilterToSQL converts a time filter string to a SQL INTERVAL value string.
-// Returns "" for "all" (no time constraint).
-func timeFilterToSQL(filter string) string {
+// timeFilterToThreshold converts a time filter string to a *time.Time threshold.
+// Returns nil for "all" (no time constraint). The threshold is passed as a typed
+// timestamptz parameter to prevent SQL injection (CR-04 fix).
+func timeFilterToThreshold(filter string) *time.Time {
+	var d time.Duration
 	switch filter {
 	case "day":
-		return "1 day"
+		d = 24 * time.Hour
 	case "week":
-		return "7 days"
+		d = 7 * 24 * time.Hour
 	case "month":
-		return "30 days"
+		d = 30 * 24 * time.Hour
 	case "year":
-		return "365 days"
+		d = 365 * 24 * time.Hour
 	default:
-		return "" // "all" — no time constraint
+		return nil // "all" — no time constraint
 	}
+	t := time.Now().Add(-d)
+	return &t
 }
 
 // ListUserPosts returns a page of non-deleted posts by a user, ordered by
@@ -468,13 +453,20 @@ func (r *postgresPostRepository) GetPostKarma(ctx context.Context, userID string
 // Sets is_removed=true and removed_by=moderator UUID.
 // This is distinct from soft-deletion — the record persists but is hidden from feeds.
 // Parameterized query prevents SQL injection.
+// WR-02: AND NOT is_removed prevents silently overwriting removed_by on an already-removed post.
 func (r *postgresPostRepository) RemovePost(ctx context.Context, postID, removedBy string) error {
 	const query = `
 		UPDATE posts
 		SET is_removed = true, removed_by = $2::uuid, updated_at = now()
-		WHERE id = $1 AND NOT is_deleted`
-	_, err := r.pool.Exec(ctx, query, postID, removedBy)
-	return err
+		WHERE id = $1 AND NOT is_deleted AND NOT is_removed`
+	result, err := r.pool.Exec(ctx, query, postID, removedBy)
+	if err != nil {
+		return err
+	}
+	if result.RowsAffected() == 0 {
+		return ErrPostNotFound
+	}
+	return nil
 }
 
 // StickyPost sets or clears the sticky flag for a post in a community.
