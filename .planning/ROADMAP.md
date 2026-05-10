@@ -146,8 +146,8 @@ Plans:
 **Plans**: 5 plans
 Plans:
 **Wave 1**
-- [ ] 06-01-PLAN.md — Comment event enrichment in posts service (post_author_id, parent_comment_author_id)
-- [ ] 06-05-PLAN.md — Messaging module scaffolding (proto + Go module + migrations + test stubs)
+- [x] 06-01-PLAN.md — Comment event enrichment in posts service (post_author_id, parent_comment_author_id)
+- [x] 06-05-PLAN.md — Messaging module scaffolding (proto + Go module + migrations + test stubs)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 06-02-PLAN.md — Direct messaging vertical slice (send, inbox, sent, mark-read, unread count)
