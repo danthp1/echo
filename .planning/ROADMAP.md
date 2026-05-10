@@ -169,6 +169,13 @@ Plans:
   5. After a link post is created, the OGP scraper asynchronously fetches `og:title` and `og:image` — within seconds the post card shows the link preview thumbnail
 **Plans**: 4 plans
 Plans:
+**Wave 1**
+- [ ] 07-01-PLAN.md — DB migrations + proto contracts + repository methods + config (foundation)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 07-02-PLAN.md — Moderation service handlers (RemovePost, RemoveComment, BanUser, UnbanUser, UpdateCommunity, StickyPost)
+- [ ] 07-03-PLAN.md — Image upload handler + MinIO integration
+- [ ] 07-04-PLAN.md — OGP consumer + post.created event extension
 
 ### Phase 8: API Gateway + Kubernetes
 **Goal**: All services are reachable through Traefik with JWT validation, and complete Kubernetes manifests exist for a full cluster deployment
@@ -215,6 +222,6 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | 4. Comments Service + User Profiles | 0/TBD | Not started | - |
 | 5. Search Service | 0/4 | Planning complete | - |
 | 6. Messaging Service + Notifications | 0/5 | Planning complete | - |
-| 7. Moderation + Media | 0/TBD | Not started | - |
+| 7. Moderation + Media | 0/4 | Planning complete | - |
 | 8. API Gateway + Kubernetes | 0/TBD | Not started | - |
 | 9. Next.js Frontend + Design System | 0/TBD | Not started | - |
