@@ -297,6 +297,40 @@ services:
       - "traefik.http.routers.search.entrypoints=web"
       - "traefik.http.services.search.loadbalancer.server.port=8080"
 
+  # --- Messaging Service ----------------------------------------------------------
+  messaging-service:
+    build:
+      context: .
+      dockerfile: services/messaging/Dockerfile
+    container_name: messaging-service
+    environment:
+      DB_URL: "pgx5://postgres:postgres@postgres-messages:5432/messaging_db?sslmode=disable"
+      REDIS_ADDR: "redis:6379"
+      KAFKA_BROKERS: "kafka:19092"
+      GRPC_PORT: "50054"
+      HTTP_PORT: "8080"
+    ports:
+      - "50054:50054"
+      - "8084:8080"
+    depends_on:
+      postgres-messages:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.messaging.rule=PathPrefix(`/api/messages`) || PathPrefix(`/api/notifications`)"
+      - "traefik.http.routers.messaging.entrypoints=web"
+      - "traefik.http.services.messaging.loadbalancer.server.port=8080"
+
 # ─── Named Volumes ─────────────────────────────────────────────────────────────
 # Persistent data survives docker compose down and restarts.
 # Kafka uses ephemeral /tmp/kraft-combined-logs — no named volume for dev.
