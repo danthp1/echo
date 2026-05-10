@@ -23,6 +23,7 @@ const (
 	CommentsService_GetCommentTree_FullMethodName = "/comments.v1.CommentsService/GetCommentTree"
 	CommentsService_UpdateComment_FullMethodName  = "/comments.v1.CommentsService/UpdateComment"
 	CommentsService_DeleteComment_FullMethodName  = "/comments.v1.CommentsService/DeleteComment"
+	CommentsService_RemoveComment_FullMethodName  = "/comments.v1.CommentsService/RemoveComment"
 )
 
 // CommentsServiceClient is the client API for CommentsService service.
@@ -35,6 +36,7 @@ type CommentsServiceClient interface {
 	GetCommentTree(ctx context.Context, in *GetCommentTreeRequest, opts ...grpc.CallOption) (*GetCommentTreeResponse, error)
 	UpdateComment(ctx context.Context, in *UpdateCommentRequest, opts ...grpc.CallOption) (*UpdateCommentResponse, error)
 	DeleteComment(ctx context.Context, in *DeleteCommentRequest, opts ...grpc.CallOption) (*DeleteCommentResponse, error)
+	RemoveComment(ctx context.Context, in *RemoveCommentRequest, opts ...grpc.CallOption) (*RemoveCommentResponse, error)
 }
 
 type commentsServiceClient struct {
@@ -85,6 +87,16 @@ func (c *commentsServiceClient) DeleteComment(ctx context.Context, in *DeleteCom
 	return out, nil
 }
 
+func (c *commentsServiceClient) RemoveComment(ctx context.Context, in *RemoveCommentRequest, opts ...grpc.CallOption) (*RemoveCommentResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemoveCommentResponse)
+	err := c.cc.Invoke(ctx, CommentsService_RemoveComment_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CommentsServiceServer is the server API for CommentsService service.
 // All implementations must embed UnimplementedCommentsServiceServer
 // for forward compatibility.
@@ -95,6 +107,7 @@ type CommentsServiceServer interface {
 	GetCommentTree(context.Context, *GetCommentTreeRequest) (*GetCommentTreeResponse, error)
 	UpdateComment(context.Context, *UpdateCommentRequest) (*UpdateCommentResponse, error)
 	DeleteComment(context.Context, *DeleteCommentRequest) (*DeleteCommentResponse, error)
+	RemoveComment(context.Context, *RemoveCommentRequest) (*RemoveCommentResponse, error)
 	mustEmbedUnimplementedCommentsServiceServer()
 }
 
@@ -116,6 +129,9 @@ func (UnimplementedCommentsServiceServer) UpdateComment(context.Context, *Update
 }
 func (UnimplementedCommentsServiceServer) DeleteComment(context.Context, *DeleteCommentRequest) (*DeleteCommentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteComment not implemented")
+}
+func (UnimplementedCommentsServiceServer) RemoveComment(context.Context, *RemoveCommentRequest) (*RemoveCommentResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveComment not implemented")
 }
 func (UnimplementedCommentsServiceServer) mustEmbedUnimplementedCommentsServiceServer() {}
 func (UnimplementedCommentsServiceServer) testEmbeddedByValue()                         {}
@@ -210,6 +226,24 @@ func _CommentsService_DeleteComment_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CommentsService_RemoveComment_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveCommentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CommentsServiceServer).RemoveComment(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CommentsService_RemoveComment_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CommentsServiceServer).RemoveComment(ctx, req.(*RemoveCommentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CommentsService_ServiceDesc is the grpc.ServiceDesc for CommentsService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -232,6 +266,10 @@ var CommentsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteComment",
 			Handler:    _CommentsService_DeleteComment_Handler,
+		},
+		{
+			MethodName: "RemoveComment",
+			Handler:    _CommentsService_RemoveComment_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

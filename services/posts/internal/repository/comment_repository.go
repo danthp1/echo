@@ -28,6 +28,7 @@ type Comment struct {
 	Depth              int
 	IsDeleted          bool
 	IsRemoved          bool
+	RemovedBy          *string
 	EditedAt           *time.Time
 	CreatedAt          time.Time
 	UpdatedAt          time.Time
@@ -61,6 +62,10 @@ type CommentsRepository interface {
 
 	// GetCommentKarma returns the sum of score for all non-deleted comments by a user.
 	GetCommentKarma(ctx context.Context, userID string) (int, error)
+
+	// RemoveComment marks a comment as removed by a moderator (is_removed=true, removed_by=moderator UUID).
+	// This is distinct from soft-deletion — removed comments are hidden but the tree structure is preserved.
+	RemoveComment(ctx context.Context, commentID, removedBy string) error
 }
 
 // postgresCommentRepository is the PostgreSQL implementation of CommentsRepository.
@@ -73,7 +78,7 @@ func NewPostgresCommentRepository(pool *pgxpool.Pool) CommentsRepository {
 	return &postgresCommentRepository{pool: pool}
 }
 
-const commentColumns = `id, post_id, parent_comment_id, author_id, body, upvotes, downvotes, score, best_score, controversial_score, depth, is_deleted, is_removed, edited_at, created_at, updated_at`
+const commentColumns = `id, post_id, parent_comment_id, author_id, body, upvotes, downvotes, score, best_score, controversial_score, depth, is_deleted, is_removed, removed_by, edited_at, created_at, updated_at`
 
 // scanComment scans a row into a Comment struct.
 func scanComment(row pgx.Row) (*Comment, error) {
@@ -92,6 +97,7 @@ func scanComment(row pgx.Row) (*Comment, error) {
 		&c.Depth,
 		&c.IsDeleted,
 		&c.IsRemoved,
+		&c.RemovedBy,
 		&c.EditedAt,
 		&c.CreatedAt,
 		&c.UpdatedAt,
@@ -119,6 +125,7 @@ func scanCommentFromRows(rows pgx.Rows) (*Comment, error) {
 		&c.Depth,
 		&c.IsDeleted,
 		&c.IsRemoved,
+		&c.RemovedBy,
 		&c.EditedAt,
 		&c.CreatedAt,
 		&c.UpdatedAt,
@@ -177,7 +184,7 @@ func (r *postgresCommentRepository) GetCommentTree(ctx context.Context, postID s
 			UNION ALL
 			SELECT c.id, c.post_id, c.parent_comment_id, c.author_id, c.body,
 			       c.upvotes, c.downvotes, c.score, c.best_score, c.controversial_score,
-			       c.depth, c.is_deleted, c.is_removed, c.edited_at, c.created_at, c.updated_at
+			       c.depth, c.is_deleted, c.is_removed, c.removed_by, c.edited_at, c.created_at, c.updated_at
 			FROM comments c
 			INNER JOIN comment_tree ct ON c.parent_comment_id = ct.id
 			WHERE c.depth <= 8
@@ -290,4 +297,18 @@ func (r *postgresCommentRepository) GetCommentKarma(ctx context.Context, userID 
 		return 0, fmt.Errorf("get comment karma: %w", err)
 	}
 	return karma, nil
+}
+
+// RemoveComment marks a comment as removed by a moderator.
+// Sets is_removed=true and removed_by=moderator UUID.
+// This is distinct from soft-deletion — the tree adjacency list is preserved
+// so child comments remain accessible, but the body is hidden in the service layer.
+// Parameterized query prevents SQL injection.
+func (r *postgresCommentRepository) RemoveComment(ctx context.Context, commentID, removedBy string) error {
+	const query = `
+		UPDATE comments
+		SET is_removed = true, removed_by = $2::uuid, updated_at = now()
+		WHERE id = $1 AND NOT is_deleted`
+	_, err := r.pool.Exec(ctx, query, commentID, removedBy)
+	return err
 }

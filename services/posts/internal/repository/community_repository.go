@@ -20,6 +20,12 @@ var ErrAlreadyMember = errors.New("already a community member")
 // ErrNotMember is returned when a user attempts to leave a community they are not in.
 var ErrNotMember = errors.New("not a community member")
 
+// ErrAlreadyBanned is returned when a user is already banned from a community.
+var ErrAlreadyBanned = errors.New("user already banned")
+
+// ErrNotBanned is returned when attempting to unban a user who is not banned.
+var ErrNotBanned = errors.New("user not banned")
+
 // Community represents a community record from the communities table.
 type Community struct {
 	ID          string
@@ -52,6 +58,22 @@ type CommunityRepository interface {
 
 	// IsMember returns true if userID is a member of communityID.
 	IsMember(ctx context.Context, communityID, userID string) (bool, error)
+
+	// IsModerator returns true if userID is a moderator of communityID.
+	IsModerator(ctx context.Context, communityID, userID string) (bool, error)
+
+	// IsBanned returns true if userID is banned from communityID.
+	IsBanned(ctx context.Context, communityID, userID string) (bool, error)
+
+	// BanUser bans userID from communityID. bannedBy is the moderator's UUID.
+	// Uses ON CONFLICT DO NOTHING — idempotent if already banned.
+	BanUser(ctx context.Context, communityID, userID, bannedBy, reason string) error
+
+	// UnbanUser removes the ban for userID from communityID.
+	UnbanUser(ctx context.Context, communityID, userID string) error
+
+	// UpdateCommunity updates the description of a community and returns the updated record.
+	UpdateCommunity(ctx context.Context, communityID, description string) (*Community, error)
 }
 
 // postgresCommunityRepository is the PostgreSQL implementation of CommunityRepository.
@@ -240,4 +262,87 @@ func (r *postgresCommunityRepository) IsMember(ctx context.Context, communityID,
 		return false, err
 	}
 	return exists, nil
+}
+
+// IsModerator returns true if userID is a moderator of communityID.
+// Queries the community_moderators table — the same table populated when
+// a community is created (COMM-05 auto-moderator pattern).
+func (r *postgresCommunityRepository) IsModerator(ctx context.Context, communityID, userID string) (bool, error) {
+	const query = `
+		SELECT EXISTS(
+			SELECT 1 FROM community_moderators
+			WHERE community_id = $1 AND user_id = $2
+		)`
+
+	var exists bool
+	err := r.pool.QueryRow(ctx, query, communityID, userID).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+	return exists, nil
+}
+
+// IsBanned returns true if userID is banned from communityID.
+func (r *postgresCommunityRepository) IsBanned(ctx context.Context, communityID, userID string) (bool, error) {
+	const query = `
+		SELECT EXISTS(
+			SELECT 1 FROM community_bans
+			WHERE community_id = $1 AND user_id = $2
+		)`
+
+	var exists bool
+	err := r.pool.QueryRow(ctx, query, communityID, userID).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+	return exists, nil
+}
+
+// BanUser inserts a row into community_bans for the given user.
+// Uses ON CONFLICT DO NOTHING — idempotent if the user is already banned.
+// Parameterized query prevents SQL injection.
+func (r *postgresCommunityRepository) BanUser(ctx context.Context, communityID, userID, bannedBy, reason string) error {
+	const query = `
+		INSERT INTO community_bans (community_id, user_id, banned_by, reason)
+		VALUES ($1, $2, $3, $4)
+		ON CONFLICT (community_id, user_id) DO NOTHING`
+	_, err := r.pool.Exec(ctx, query, communityID, userID, bannedBy, reason)
+	return err
+}
+
+// UnbanUser removes the community_bans row for the given user.
+// Does not return an error if the user is not banned (idempotent delete).
+func (r *postgresCommunityRepository) UnbanUser(ctx context.Context, communityID, userID string) error {
+	const query = `DELETE FROM community_bans WHERE community_id = $1 AND user_id = $2`
+	_, err := r.pool.Exec(ctx, query, communityID, userID)
+	return err
+}
+
+// UpdateCommunity updates the description of a community and returns the updated record.
+// Parameterized query prevents SQL injection.
+func (r *postgresCommunityRepository) UpdateCommunity(ctx context.Context, communityID, description string) (*Community, error) {
+	const query = `
+		UPDATE communities
+		SET description = $2, updated_at = now()
+		WHERE id = $1
+		RETURNING id, name, slug, description, creator_id, member_count, created_at, updated_at`
+
+	c := &Community{}
+	err := r.pool.QueryRow(ctx, query, communityID, description).Scan(
+		&c.ID,
+		&c.Name,
+		&c.Slug,
+		&c.Description,
+		&c.CreatorID,
+		&c.MemberCount,
+		&c.CreatedAt,
+		&c.UpdatedAt,
+	)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrCommunityNotFound
+		}
+		return nil, err
+	}
+	return c, nil
 }

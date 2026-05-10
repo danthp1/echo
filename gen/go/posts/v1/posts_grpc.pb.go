@@ -24,6 +24,8 @@ const (
 	PostsService_ListPosts_FullMethodName  = "/posts.v1.PostsService/ListPosts"
 	PostsService_UpdatePost_FullMethodName = "/posts.v1.PostsService/UpdatePost"
 	PostsService_DeletePost_FullMethodName = "/posts.v1.PostsService/DeletePost"
+	PostsService_RemovePost_FullMethodName = "/posts.v1.PostsService/RemovePost"
+	PostsService_StickyPost_FullMethodName = "/posts.v1.PostsService/StickyPost"
 )
 
 // PostsServiceClient is the client API for PostsService service.
@@ -37,6 +39,8 @@ type PostsServiceClient interface {
 	ListPosts(ctx context.Context, in *ListPostsRequest, opts ...grpc.CallOption) (*ListPostsResponse, error)
 	UpdatePost(ctx context.Context, in *UpdatePostRequest, opts ...grpc.CallOption) (*UpdatePostResponse, error)
 	DeletePost(ctx context.Context, in *DeletePostRequest, opts ...grpc.CallOption) (*DeletePostResponse, error)
+	RemovePost(ctx context.Context, in *RemovePostRequest, opts ...grpc.CallOption) (*RemovePostResponse, error)
+	StickyPost(ctx context.Context, in *StickyPostRequest, opts ...grpc.CallOption) (*StickyPostResponse, error)
 }
 
 type postsServiceClient struct {
@@ -97,6 +101,26 @@ func (c *postsServiceClient) DeletePost(ctx context.Context, in *DeletePostReque
 	return out, nil
 }
 
+func (c *postsServiceClient) RemovePost(ctx context.Context, in *RemovePostRequest, opts ...grpc.CallOption) (*RemovePostResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemovePostResponse)
+	err := c.cc.Invoke(ctx, PostsService_RemovePost_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *postsServiceClient) StickyPost(ctx context.Context, in *StickyPostRequest, opts ...grpc.CallOption) (*StickyPostResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StickyPostResponse)
+	err := c.cc.Invoke(ctx, PostsService_StickyPost_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PostsServiceServer is the server API for PostsService service.
 // All implementations must embed UnimplementedPostsServiceServer
 // for forward compatibility.
@@ -108,6 +132,8 @@ type PostsServiceServer interface {
 	ListPosts(context.Context, *ListPostsRequest) (*ListPostsResponse, error)
 	UpdatePost(context.Context, *UpdatePostRequest) (*UpdatePostResponse, error)
 	DeletePost(context.Context, *DeletePostRequest) (*DeletePostResponse, error)
+	RemovePost(context.Context, *RemovePostRequest) (*RemovePostResponse, error)
+	StickyPost(context.Context, *StickyPostRequest) (*StickyPostResponse, error)
 	mustEmbedUnimplementedPostsServiceServer()
 }
 
@@ -132,6 +158,12 @@ func (UnimplementedPostsServiceServer) UpdatePost(context.Context, *UpdatePostRe
 }
 func (UnimplementedPostsServiceServer) DeletePost(context.Context, *DeletePostRequest) (*DeletePostResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeletePost not implemented")
+}
+func (UnimplementedPostsServiceServer) RemovePost(context.Context, *RemovePostRequest) (*RemovePostResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemovePost not implemented")
+}
+func (UnimplementedPostsServiceServer) StickyPost(context.Context, *StickyPostRequest) (*StickyPostResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StickyPost not implemented")
 }
 func (UnimplementedPostsServiceServer) mustEmbedUnimplementedPostsServiceServer() {}
 func (UnimplementedPostsServiceServer) testEmbeddedByValue()                      {}
@@ -244,6 +276,42 @@ func _PostsService_DeletePost_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PostsService_RemovePost_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemovePostRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PostsServiceServer).RemovePost(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PostsService_RemovePost_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PostsServiceServer).RemovePost(ctx, req.(*RemovePostRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _PostsService_StickyPost_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StickyPostRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PostsServiceServer).StickyPost(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PostsService_StickyPost_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PostsServiceServer).StickyPost(ctx, req.(*StickyPostRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PostsService_ServiceDesc is the grpc.ServiceDesc for PostsService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -270,6 +338,14 @@ var PostsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeletePost",
 			Handler:    _PostsService_DeletePost_Handler,
+		},
+		{
+			MethodName: "RemovePost",
+			Handler:    _PostsService_RemovePost_Handler,
+		},
+		{
+			MethodName: "StickyPost",
+			Handler:    _PostsService_StickyPost_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

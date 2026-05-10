@@ -460,6 +460,286 @@ func (*LeaveCommunityResponse) Descriptor() ([]byte, []int) {
 	return file_communities_v1_communities_proto_rawDescGZIP(), []int{8}
 }
 
+type UpdateCommunityRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CommunityId   string                 `protobuf:"bytes,1,opt,name=community_id,json=communityId,proto3" json:"community_id,omitempty"`
+	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateCommunityRequest) Reset() {
+	*x = UpdateCommunityRequest{}
+	mi := &file_communities_v1_communities_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateCommunityRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateCommunityRequest) ProtoMessage() {}
+
+func (x *UpdateCommunityRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_communities_v1_communities_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateCommunityRequest.ProtoReflect.Descriptor instead.
+func (*UpdateCommunityRequest) Descriptor() ([]byte, []int) {
+	return file_communities_v1_communities_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UpdateCommunityRequest) GetCommunityId() string {
+	if x != nil {
+		return x.CommunityId
+	}
+	return ""
+}
+
+func (x *UpdateCommunityRequest) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+type UpdateCommunityResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Community     *Community             `protobuf:"bytes,1,opt,name=community,proto3" json:"community,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateCommunityResponse) Reset() {
+	*x = UpdateCommunityResponse{}
+	mi := &file_communities_v1_communities_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateCommunityResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateCommunityResponse) ProtoMessage() {}
+
+func (x *UpdateCommunityResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_communities_v1_communities_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateCommunityResponse.ProtoReflect.Descriptor instead.
+func (*UpdateCommunityResponse) Descriptor() ([]byte, []int) {
+	return file_communities_v1_communities_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *UpdateCommunityResponse) GetCommunity() *Community {
+	if x != nil {
+		return x.Community
+	}
+	return nil
+}
+
+type BanUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CommunityId   string                 `protobuf:"bytes,1,opt,name=community_id,json=communityId,proto3" json:"community_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Reason        string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BanUserRequest) Reset() {
+	*x = BanUserRequest{}
+	mi := &file_communities_v1_communities_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BanUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BanUserRequest) ProtoMessage() {}
+
+func (x *BanUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_communities_v1_communities_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BanUserRequest.ProtoReflect.Descriptor instead.
+func (*BanUserRequest) Descriptor() ([]byte, []int) {
+	return file_communities_v1_communities_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *BanUserRequest) GetCommunityId() string {
+	if x != nil {
+		return x.CommunityId
+	}
+	return ""
+}
+
+func (x *BanUserRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *BanUserRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type BanUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BanUserResponse) Reset() {
+	*x = BanUserResponse{}
+	mi := &file_communities_v1_communities_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BanUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BanUserResponse) ProtoMessage() {}
+
+func (x *BanUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_communities_v1_communities_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BanUserResponse.ProtoReflect.Descriptor instead.
+func (*BanUserResponse) Descriptor() ([]byte, []int) {
+	return file_communities_v1_communities_proto_rawDescGZIP(), []int{12}
+}
+
+type UnbanUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CommunityId   string                 `protobuf:"bytes,1,opt,name=community_id,json=communityId,proto3" json:"community_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnbanUserRequest) Reset() {
+	*x = UnbanUserRequest{}
+	mi := &file_communities_v1_communities_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnbanUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnbanUserRequest) ProtoMessage() {}
+
+func (x *UnbanUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_communities_v1_communities_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnbanUserRequest.ProtoReflect.Descriptor instead.
+func (*UnbanUserRequest) Descriptor() ([]byte, []int) {
+	return file_communities_v1_communities_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *UnbanUserRequest) GetCommunityId() string {
+	if x != nil {
+		return x.CommunityId
+	}
+	return ""
+}
+
+func (x *UnbanUserRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type UnbanUserResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnbanUserResponse) Reset() {
+	*x = UnbanUserResponse{}
+	mi := &file_communities_v1_communities_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnbanUserResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnbanUserResponse) ProtoMessage() {}
+
+func (x *UnbanUserResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_communities_v1_communities_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnbanUserResponse.ProtoReflect.Descriptor instead.
+func (*UnbanUserResponse) Descriptor() ([]byte, []int) {
+	return file_communities_v1_communities_proto_rawDescGZIP(), []int{14}
+}
+
 var File_communities_v1_communities_proto protoreflect.FileDescriptor
 
 const file_communities_v1_communities_proto_rawDesc = "" +
@@ -489,12 +769,29 @@ const file_communities_v1_communities_proto_rawDesc = "" +
 	"\x15JoinCommunityResponse\":\n" +
 	"\x15LeaveCommunityRequest\x12!\n" +
 	"\fcommunity_id\x18\x01 \x01(\tR\vcommunityId\"\x18\n" +
-	"\x16LeaveCommunityResponse2\xb2\x04\n" +
+	"\x16LeaveCommunityResponse\"]\n" +
+	"\x16UpdateCommunityRequest\x12!\n" +
+	"\fcommunity_id\x18\x01 \x01(\tR\vcommunityId\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\"R\n" +
+	"\x17UpdateCommunityResponse\x127\n" +
+	"\tcommunity\x18\x01 \x01(\v2\x19.communities.v1.CommunityR\tcommunity\"d\n" +
+	"\x0eBanUserRequest\x12!\n" +
+	"\fcommunity_id\x18\x01 \x01(\tR\vcommunityId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\"\x11\n" +
+	"\x0fBanUserResponse\"N\n" +
+	"\x10UnbanUserRequest\x12!\n" +
+	"\fcommunity_id\x18\x01 \x01(\tR\vcommunityId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x13\n" +
+	"\x11UnbanUserResponse2\xcb\a\n" +
 	"\x12CommunitiesService\x12\x7f\n" +
 	"\x0fCreateCommunity\x12&.communities.v1.CreateCommunityRequest\x1a'.communities.v1.CreateCommunityResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/api/communities\x12z\n" +
 	"\fGetCommunity\x12#.communities.v1.GetCommunityRequest\x1a$.communities.v1.GetCommunityResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/api/communities/{slug}\x12\x8d\x01\n" +
 	"\rJoinCommunity\x12$.communities.v1.JoinCommunityRequest\x1a%.communities.v1.JoinCommunityResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/communities/{community_id}/join\x12\x8e\x01\n" +
-	"\x0eLeaveCommunity\x12%.communities.v1.LeaveCommunityRequest\x1a&.communities.v1.LeaveCommunityResponse\"-\x82\xd3\xe4\x93\x02'*%/api/communities/{community_id}/leaveBFZDgithub.com/dthoesen/reddit-clone/gen/go/communities/v1;communitiesv1b\x06proto3"
+	"\x0eLeaveCommunity\x12%.communities.v1.LeaveCommunityRequest\x1a&.communities.v1.LeaveCommunityResponse\"-\x82\xd3\xe4\x93\x02'*%/api/communities/{community_id}/leave\x12\x8e\x01\n" +
+	"\x0fUpdateCommunity\x12&.communities.v1.UpdateCommunityRequest\x1a'.communities.v1.UpdateCommunityResponse\"*\x82\xd3\xe4\x93\x02$:\x01*2\x1f/api/communities/{community_id}\x12{\n" +
+	"\aBanUser\x12\x1e.communities.v1.BanUserRequest\x1a\x1f.communities.v1.BanUserResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/communities/{community_id}/bans\x12\x88\x01\n" +
+	"\tUnbanUser\x12 .communities.v1.UnbanUserRequest\x1a!.communities.v1.UnbanUserResponse\"6\x82\xd3\xe4\x93\x020*./api/communities/{community_id}/bans/{user_id}BFZDgithub.com/dthoesen/reddit-clone/gen/go/communities/v1;communitiesv1b\x06proto3"
 
 var (
 	file_communities_v1_communities_proto_rawDescOnce sync.Once
@@ -508,7 +805,7 @@ func file_communities_v1_communities_proto_rawDescGZIP() []byte {
 	return file_communities_v1_communities_proto_rawDescData
 }
 
-var file_communities_v1_communities_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_communities_v1_communities_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_communities_v1_communities_proto_goTypes = []any{
 	(*Community)(nil),               // 0: communities.v1.Community
 	(*CreateCommunityRequest)(nil),  // 1: communities.v1.CreateCommunityRequest
@@ -519,25 +816,38 @@ var file_communities_v1_communities_proto_goTypes = []any{
 	(*JoinCommunityResponse)(nil),   // 6: communities.v1.JoinCommunityResponse
 	(*LeaveCommunityRequest)(nil),   // 7: communities.v1.LeaveCommunityRequest
 	(*LeaveCommunityResponse)(nil),  // 8: communities.v1.LeaveCommunityResponse
-	(*timestamppb.Timestamp)(nil),   // 9: google.protobuf.Timestamp
+	(*UpdateCommunityRequest)(nil),  // 9: communities.v1.UpdateCommunityRequest
+	(*UpdateCommunityResponse)(nil), // 10: communities.v1.UpdateCommunityResponse
+	(*BanUserRequest)(nil),          // 11: communities.v1.BanUserRequest
+	(*BanUserResponse)(nil),         // 12: communities.v1.BanUserResponse
+	(*UnbanUserRequest)(nil),        // 13: communities.v1.UnbanUserRequest
+	(*UnbanUserResponse)(nil),       // 14: communities.v1.UnbanUserResponse
+	(*timestamppb.Timestamp)(nil),   // 15: google.protobuf.Timestamp
 }
 var file_communities_v1_communities_proto_depIdxs = []int32{
-	9, // 0: communities.v1.Community.created_at:type_name -> google.protobuf.Timestamp
-	0, // 1: communities.v1.CreateCommunityResponse.community:type_name -> communities.v1.Community
-	0, // 2: communities.v1.GetCommunityResponse.community:type_name -> communities.v1.Community
-	1, // 3: communities.v1.CommunitiesService.CreateCommunity:input_type -> communities.v1.CreateCommunityRequest
-	3, // 4: communities.v1.CommunitiesService.GetCommunity:input_type -> communities.v1.GetCommunityRequest
-	5, // 5: communities.v1.CommunitiesService.JoinCommunity:input_type -> communities.v1.JoinCommunityRequest
-	7, // 6: communities.v1.CommunitiesService.LeaveCommunity:input_type -> communities.v1.LeaveCommunityRequest
-	2, // 7: communities.v1.CommunitiesService.CreateCommunity:output_type -> communities.v1.CreateCommunityResponse
-	4, // 8: communities.v1.CommunitiesService.GetCommunity:output_type -> communities.v1.GetCommunityResponse
-	6, // 9: communities.v1.CommunitiesService.JoinCommunity:output_type -> communities.v1.JoinCommunityResponse
-	8, // 10: communities.v1.CommunitiesService.LeaveCommunity:output_type -> communities.v1.LeaveCommunityResponse
-	7, // [7:11] is the sub-list for method output_type
-	3, // [3:7] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	15, // 0: communities.v1.Community.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 1: communities.v1.CreateCommunityResponse.community:type_name -> communities.v1.Community
+	0,  // 2: communities.v1.GetCommunityResponse.community:type_name -> communities.v1.Community
+	0,  // 3: communities.v1.UpdateCommunityResponse.community:type_name -> communities.v1.Community
+	1,  // 4: communities.v1.CommunitiesService.CreateCommunity:input_type -> communities.v1.CreateCommunityRequest
+	3,  // 5: communities.v1.CommunitiesService.GetCommunity:input_type -> communities.v1.GetCommunityRequest
+	5,  // 6: communities.v1.CommunitiesService.JoinCommunity:input_type -> communities.v1.JoinCommunityRequest
+	7,  // 7: communities.v1.CommunitiesService.LeaveCommunity:input_type -> communities.v1.LeaveCommunityRequest
+	9,  // 8: communities.v1.CommunitiesService.UpdateCommunity:input_type -> communities.v1.UpdateCommunityRequest
+	11, // 9: communities.v1.CommunitiesService.BanUser:input_type -> communities.v1.BanUserRequest
+	13, // 10: communities.v1.CommunitiesService.UnbanUser:input_type -> communities.v1.UnbanUserRequest
+	2,  // 11: communities.v1.CommunitiesService.CreateCommunity:output_type -> communities.v1.CreateCommunityResponse
+	4,  // 12: communities.v1.CommunitiesService.GetCommunity:output_type -> communities.v1.GetCommunityResponse
+	6,  // 13: communities.v1.CommunitiesService.JoinCommunity:output_type -> communities.v1.JoinCommunityResponse
+	8,  // 14: communities.v1.CommunitiesService.LeaveCommunity:output_type -> communities.v1.LeaveCommunityResponse
+	10, // 15: communities.v1.CommunitiesService.UpdateCommunity:output_type -> communities.v1.UpdateCommunityResponse
+	12, // 16: communities.v1.CommunitiesService.BanUser:output_type -> communities.v1.BanUserResponse
+	14, // 17: communities.v1.CommunitiesService.UnbanUser:output_type -> communities.v1.UnbanUserResponse
+	11, // [11:18] is the sub-list for method output_type
+	4,  // [4:11] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_communities_v1_communities_proto_init() }
@@ -551,7 +861,7 @@ func file_communities_v1_communities_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_communities_v1_communities_proto_rawDesc), len(file_communities_v1_communities_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

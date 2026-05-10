@@ -1,0 +1,3 @@
+ALTER TABLE comments DROP COLUMN IF EXISTS removed_by;
+ALTER TABLE posts DROP COLUMN IF EXISTS is_stickied;
+ALTER TABLE posts DROP COLUMN IF EXISTS removed_by;

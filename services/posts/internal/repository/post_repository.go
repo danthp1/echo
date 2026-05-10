@@ -28,6 +28,12 @@ type Post struct {
 	Score       int
 	HotScore    float64
 	IsDeleted   bool
+	IsRemoved   bool
+	RemovedBy   *string
+	IsStickied  bool
+	ImageURL    *string
+	OGTitle     *string
+	OGImage     *string
 	EditedAt    *time.Time
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
@@ -69,6 +75,26 @@ type PostRepository interface {
 	// GetPostKarma returns the sum of score for all non-deleted posts by a user.
 	// Returns 0 if the user has no qualifying posts (COALESCE handles NULL from empty result).
 	GetPostKarma(ctx context.Context, userID string) (int, error)
+
+	// RemovePost marks a post as removed by a moderator (is_removed=true, removed_by=moderator UUID).
+	// This is distinct from soft-deletion — removed posts are hidden from feeds but the record persists.
+	RemovePost(ctx context.Context, postID, removedBy string) error
+
+	// StickyPost sets or clears the sticky flag for a post in a community.
+	// If sticky=true, any previously-stickied post in the community is cleared first (at most one sticky per community).
+	// Returns the updated post after the operation.
+	StickyPost(ctx context.Context, communityID, postID string, sticky bool) (*Post, error)
+
+	// UpdateOGP persists Open Graph Protocol metadata (title and image) for a link post.
+	// Called by the OGP Kafka consumer after scraping the post URL.
+	UpdateOGP(ctx context.Context, postID, ogTitle, ogImage string) error
+
+	// UpdateImageURL persists the MinIO image URL for an image-type post.
+	// Called after a successful upload to MinIO.
+	UpdateImageURL(ctx context.Context, postID, imageURL string) error
+
+	// GetStickyPost returns the currently-stickied post for a community, or nil if none.
+	GetStickyPost(ctx context.Context, communityID string) (*Post, error)
 }
 
 // postgresPostRepository is the PostgreSQL implementation of PostRepository.
@@ -97,6 +123,12 @@ func scanPost(row pgx.Row) (*Post, error) {
 		&p.Score,
 		&p.HotScore,
 		&p.IsDeleted,
+		&p.IsRemoved,
+		&p.RemovedBy,
+		&p.IsStickied,
+		&p.ImageURL,
+		&p.OGTitle,
+		&p.OGImage,
 		&p.EditedAt,
 		&p.CreatedAt,
 		&p.UpdatedAt,
@@ -108,7 +140,8 @@ func scanPost(row pgx.Row) (*Post, error) {
 }
 
 const postColumns = `id, community_id, author_id, title, body, url, post_type,
-	upvotes, downvotes, score, hot_score, is_deleted, edited_at, created_at, updated_at`
+	upvotes, downvotes, score, hot_score, is_deleted, is_removed, removed_by, is_stickied,
+	image_url, og_title, og_image, edited_at, created_at, updated_at`
 
 // CreatePost inserts a new post row and returns all columns via RETURNING.
 // Parameterized query prevents SQL injection (T-03 threat model).
@@ -310,6 +343,12 @@ func (r *postgresPostRepository) ListPosts(ctx context.Context, communityID stri
 			&p.Score,
 			&p.HotScore,
 			&p.IsDeleted,
+			&p.IsRemoved,
+			&p.RemovedBy,
+			&p.IsStickied,
+			&p.ImageURL,
+			&p.OGTitle,
+			&p.OGImage,
 			&p.EditedAt,
 			&p.CreatedAt,
 			&p.UpdatedAt,
@@ -394,6 +433,12 @@ func (r *postgresPostRepository) ListUserPosts(ctx context.Context, userID, curs
 			&p.Score,
 			&p.HotScore,
 			&p.IsDeleted,
+			&p.IsRemoved,
+			&p.RemovedBy,
+			&p.IsStickied,
+			&p.ImageURL,
+			&p.OGTitle,
+			&p.OGImage,
 			&p.EditedAt,
 			&p.CreatedAt,
 			&p.UpdatedAt,
@@ -417,4 +462,101 @@ func (r *postgresPostRepository) GetPostKarma(ctx context.Context, userID string
 		return 0, fmt.Errorf("get post karma: %w", err)
 	}
 	return karma, nil
+}
+
+// RemovePost marks a post as removed by a moderator.
+// Sets is_removed=true and removed_by=moderator UUID.
+// This is distinct from soft-deletion — the record persists but is hidden from feeds.
+// Parameterized query prevents SQL injection.
+func (r *postgresPostRepository) RemovePost(ctx context.Context, postID, removedBy string) error {
+	const query = `
+		UPDATE posts
+		SET is_removed = true, removed_by = $2::uuid, updated_at = now()
+		WHERE id = $1 AND NOT is_deleted`
+	_, err := r.pool.Exec(ctx, query, postID, removedBy)
+	return err
+}
+
+// StickyPost sets or clears the sticky flag for a post in a community.
+// When sticky=true, any previously stickied post in the community is cleared first,
+// ensuring at most one sticky post per community at a time.
+// Returns the updated post.
+func (r *postgresPostRepository) StickyPost(ctx context.Context, communityID, postID string, sticky bool) (*Post, error) {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback(ctx) //nolint:errcheck
+
+	// Clear any existing sticky post in this community (except the target post itself).
+	const clearSticky = `
+		UPDATE posts
+		SET is_stickied = false, updated_at = now()
+		WHERE community_id = $1 AND is_stickied = true AND id != $2`
+	if _, err := tx.Exec(ctx, clearSticky, communityID, postID); err != nil {
+		return nil, err
+	}
+
+	// Set (or clear) the sticky flag on the target post.
+	const setSticky = `
+		UPDATE posts
+		SET is_stickied = $3, updated_at = now()
+		WHERE id = $2
+		RETURNING ` + postColumns
+	p, err := scanPost(tx.QueryRow(ctx, setSticky, communityID, postID, sticky))
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrPostNotFound
+		}
+		return nil, err
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return nil, err
+	}
+	return p, nil
+}
+
+// UpdateOGP persists Open Graph Protocol metadata for a link post.
+// Called by the OGP Kafka consumer after scraping the post URL.
+func (r *postgresPostRepository) UpdateOGP(ctx context.Context, postID, ogTitle, ogImage string) error {
+	const query = `
+		UPDATE posts
+		SET og_title = $2, og_image = $3, updated_at = now()
+		WHERE id = $1`
+	_, err := r.pool.Exec(ctx, query, postID, ogTitle, ogImage)
+	return err
+}
+
+// UpdateImageURL persists the MinIO image URL for an image-type post.
+// Called after a successful upload to MinIO.
+func (r *postgresPostRepository) UpdateImageURL(ctx context.Context, postID, imageURL string) error {
+	const query = `
+		UPDATE posts
+		SET image_url = $2, updated_at = now()
+		WHERE id = $1`
+	_, err := r.pool.Exec(ctx, query, postID, imageURL)
+	return err
+}
+
+// GetStickyPost returns the currently-stickied, non-deleted, non-removed post
+// for a community. Returns nil with ErrPostNotFound if no sticky post exists.
+func (r *postgresPostRepository) GetStickyPost(ctx context.Context, communityID string) (*Post, error) {
+	const query = `
+		SELECT ` + postColumns + `
+		FROM posts
+		WHERE community_id = $1
+		  AND is_stickied = true
+		  AND NOT is_deleted
+		  AND NOT is_removed
+		LIMIT 1`
+
+	p, err := scanPost(r.pool.QueryRow(ctx, query, communityID))
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrPostNotFound
+		}
+		return nil, err
+	}
+	return p, nil
 }

@@ -257,3 +257,25 @@ func int64ToString(n int64) string {
 	}
 	return string(buf[pos:])
 }
+
+// ─── Phase 7 moderation/media stubs (Wave 0, RED state) ──────────────────────
+// These tests will pass once Task 2 implements the repository methods.
+
+// TestRemovePost_SetsIsRemoved verifies that RemovePost sets is_removed=true
+// and removed_by on the posts table row, without touching is_deleted.
+func TestRemovePost_SetsIsRemoved(t *testing.T) {
+	t.Fatal("not implemented — waiting for RemovePost repository method")
+}
+
+// TestStickyPost_ClearsPreviousSticky verifies that StickyPost clears
+// is_stickied on any existing stickied post in the community before setting
+// the new one, ensuring at most one sticky per community.
+func TestStickyPost_ClearsPreviousSticky(t *testing.T) {
+	t.Fatal("not implemented — waiting for StickyPost repository method")
+}
+
+// TestUpdateOGP_PersistsFields verifies that UpdateOGP writes og_title and
+// og_image to the posts table for the given post_id.
+func TestUpdateOGP_PersistsFields(t *testing.T) {
+	t.Fatal("not implemented — waiting for UpdateOGP repository method")
+}

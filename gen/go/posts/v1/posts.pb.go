@@ -252,6 +252,11 @@ type Post struct {
 	IsDeleted     bool                   `protobuf:"varint,12,opt,name=is_deleted,json=isDeleted,proto3" json:"is_deleted,omitempty"`
 	EditedAt      *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=edited_at,json=editedAt,proto3" json:"edited_at,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	IsRemoved     bool                   `protobuf:"varint,15,opt,name=is_removed,json=isRemoved,proto3" json:"is_removed,omitempty"`
+	IsStickied    bool                   `protobuf:"varint,16,opt,name=is_stickied,json=isStickied,proto3" json:"is_stickied,omitempty"`
+	ImageUrl      string                 `protobuf:"bytes,17,opt,name=image_url,json=imageUrl,proto3" json:"image_url,omitempty"`
+	OgTitle       string                 `protobuf:"bytes,18,opt,name=og_title,json=ogTitle,proto3" json:"og_title,omitempty"`
+	OgImage       string                 `protobuf:"bytes,19,opt,name=og_image,json=ogImage,proto3" json:"og_image,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -382,6 +387,41 @@ func (x *Post) GetCreatedAt() *timestamppb.Timestamp {
 		return x.CreatedAt
 	}
 	return nil
+}
+
+func (x *Post) GetIsRemoved() bool {
+	if x != nil {
+		return x.IsRemoved
+	}
+	return false
+}
+
+func (x *Post) GetIsStickied() bool {
+	if x != nil {
+		return x.IsStickied
+	}
+	return false
+}
+
+func (x *Post) GetImageUrl() string {
+	if x != nil {
+		return x.ImageUrl
+	}
+	return ""
+}
+
+func (x *Post) GetOgTitle() string {
+	if x != nil {
+		return x.OgTitle
+	}
+	return ""
+}
+
+func (x *Post) GetOgImage() string {
+	if x != nil {
+		return x.OgImage
+	}
+	return ""
 }
 
 type CreatePostRequest struct {
@@ -1104,11 +1144,187 @@ func (x *GetVoteResponse) GetDirection() VoteDirection {
 	return VoteDirection_VOTE_DIRECTION_UNSPECIFIED
 }
 
+type RemovePostRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PostId        string                 `protobuf:"bytes,1,opt,name=post_id,json=postId,proto3" json:"post_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemovePostRequest) Reset() {
+	*x = RemovePostRequest{}
+	mi := &file_posts_v1_posts_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemovePostRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemovePostRequest) ProtoMessage() {}
+
+func (x *RemovePostRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_posts_v1_posts_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemovePostRequest.ProtoReflect.Descriptor instead.
+func (*RemovePostRequest) Descriptor() ([]byte, []int) {
+	return file_posts_v1_posts_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *RemovePostRequest) GetPostId() string {
+	if x != nil {
+		return x.PostId
+	}
+	return ""
+}
+
+type RemovePostResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemovePostResponse) Reset() {
+	*x = RemovePostResponse{}
+	mi := &file_posts_v1_posts_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemovePostResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemovePostResponse) ProtoMessage() {}
+
+func (x *RemovePostResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_posts_v1_posts_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemovePostResponse.ProtoReflect.Descriptor instead.
+func (*RemovePostResponse) Descriptor() ([]byte, []int) {
+	return file_posts_v1_posts_proto_rawDescGZIP(), []int{16}
+}
+
+type StickyPostRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PostId        string                 `protobuf:"bytes,1,opt,name=post_id,json=postId,proto3" json:"post_id,omitempty"`
+	Sticky        bool                   `protobuf:"varint,2,opt,name=sticky,proto3" json:"sticky,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StickyPostRequest) Reset() {
+	*x = StickyPostRequest{}
+	mi := &file_posts_v1_posts_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StickyPostRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StickyPostRequest) ProtoMessage() {}
+
+func (x *StickyPostRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_posts_v1_posts_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StickyPostRequest.ProtoReflect.Descriptor instead.
+func (*StickyPostRequest) Descriptor() ([]byte, []int) {
+	return file_posts_v1_posts_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *StickyPostRequest) GetPostId() string {
+	if x != nil {
+		return x.PostId
+	}
+	return ""
+}
+
+func (x *StickyPostRequest) GetSticky() bool {
+	if x != nil {
+		return x.Sticky
+	}
+	return false
+}
+
+type StickyPostResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Post          *Post                  `protobuf:"bytes,1,opt,name=post,proto3" json:"post,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StickyPostResponse) Reset() {
+	*x = StickyPostResponse{}
+	mi := &file_posts_v1_posts_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StickyPostResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StickyPostResponse) ProtoMessage() {}
+
+func (x *StickyPostResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_posts_v1_posts_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StickyPostResponse.ProtoReflect.Descriptor instead.
+func (*StickyPostResponse) Descriptor() ([]byte, []int) {
+	return file_posts_v1_posts_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *StickyPostResponse) GetPost() *Post {
+	if x != nil {
+		return x.Post
+	}
+	return nil
+}
+
 var File_posts_v1_posts_proto protoreflect.FileDescriptor
 
 const file_posts_v1_posts_proto_rawDesc = "" +
 	"\n" +
-	"\x14posts/v1/posts.proto\x12\bposts.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc1\x03\n" +
+	"\x14posts/v1/posts.proto\x12\bposts.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd4\x04\n" +
 	"\x04Post\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12!\n" +
 	"\fcommunity_id\x18\x02 \x01(\tR\vcommunityId\x12\x1b\n" +
@@ -1126,7 +1342,14 @@ const file_posts_v1_posts_proto_rawDesc = "" +
 	"is_deleted\x18\f \x01(\bR\tisDeleted\x127\n" +
 	"\tedited_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\beditedAt\x129\n" +
 	"\n" +
-	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xa3\x01\n" +
+	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x1d\n" +
+	"\n" +
+	"is_removed\x18\x0f \x01(\bR\tisRemoved\x12\x1f\n" +
+	"\vis_stickied\x18\x10 \x01(\bR\n" +
+	"isStickied\x12\x1b\n" +
+	"\timage_url\x18\x11 \x01(\tR\bimageUrl\x12\x19\n" +
+	"\bog_title\x18\x12 \x01(\tR\aogTitle\x12\x19\n" +
+	"\bog_image\x18\x13 \x01(\tR\aogImage\"\xa3\x01\n" +
 	"\x11CreatePostRequest\x12!\n" +
 	"\fcommunity_id\x18\x01 \x01(\tR\vcommunityId\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x12\n" +
@@ -1169,7 +1392,15 @@ const file_posts_v1_posts_proto_rawDesc = "" +
 	"\x0eGetVoteRequest\x12\x17\n" +
 	"\apost_id\x18\x01 \x01(\tR\x06postId\"H\n" +
 	"\x0fGetVoteResponse\x125\n" +
-	"\tdirection\x18\x01 \x01(\x0e2\x17.posts.v1.VoteDirectionR\tdirection*b\n" +
+	"\tdirection\x18\x01 \x01(\x0e2\x17.posts.v1.VoteDirectionR\tdirection\",\n" +
+	"\x11RemovePostRequest\x12\x17\n" +
+	"\apost_id\x18\x01 \x01(\tR\x06postId\"\x14\n" +
+	"\x12RemovePostResponse\"D\n" +
+	"\x11StickyPostRequest\x12\x17\n" +
+	"\apost_id\x18\x01 \x01(\tR\x06postId\x12\x16\n" +
+	"\x06sticky\x18\x02 \x01(\bR\x06sticky\"8\n" +
+	"\x12StickyPostResponse\x12\"\n" +
+	"\x04post\x18\x01 \x01(\v2\x0e.posts.v1.PostR\x04post*b\n" +
 	"\bPostType\x12\x19\n" +
 	"\x15POST_TYPE_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0ePOST_TYPE_TEXT\x10\x01\x12\x12\n" +
@@ -1190,7 +1421,7 @@ const file_posts_v1_posts_proto_rawDesc = "" +
 	"\rVoteDirection\x12\x1e\n" +
 	"\x1aVOTE_DIRECTION_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11VOTE_DIRECTION_UP\x10\x01\x12\x17\n" +
-	"\x13VOTE_DIRECTION_DOWN\x10\x022\x92\x04\n" +
+	"\x13VOTE_DIRECTION_DOWN\x10\x022\xf4\x05\n" +
 	"\fPostsService\x12^\n" +
 	"\n" +
 	"CreatePost\x12\x1b.posts.v1.CreatePostRequest\x1a\x1c.posts.v1.CreatePostResponse\"\x15\x82\xd3\xe4\x93\x02\x0f:\x01*\"\n" +
@@ -1200,7 +1431,11 @@ const file_posts_v1_posts_proto_rawDesc = "" +
 	"\n" +
 	"UpdatePost\x12\x1b.posts.v1.UpdatePostRequest\x1a\x1c.posts.v1.UpdatePostResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*2\x14/api/posts/{post_id}\x12e\n" +
 	"\n" +
-	"DeletePost\x12\x1b.posts.v1.DeletePostRequest\x1a\x1c.posts.v1.DeletePostResponse\"\x1c\x82\xd3\xe4\x93\x02\x16*\x14/api/posts/{post_id}2\xda\x01\n" +
+	"DeletePost\x12\x1b.posts.v1.DeletePostRequest\x1a\x1c.posts.v1.DeletePostResponse\"\x1c\x82\xd3\xe4\x93\x02\x16*\x14/api/posts/{post_id}\x12o\n" +
+	"\n" +
+	"RemovePost\x12\x1b.posts.v1.RemovePostRequest\x1a\x1c.posts.v1.RemovePostResponse\"&\x82\xd3\xe4\x93\x02 :\x01*2\x1b/api/posts/{post_id}/remove\x12o\n" +
+	"\n" +
+	"StickyPost\x12\x1b.posts.v1.StickyPostRequest\x1a\x1c.posts.v1.StickyPostResponse\"&\x82\xd3\xe4\x93\x02 :\x01*2\x1b/api/posts/{post_id}/sticky2\xda\x01\n" +
 	"\fVotesService\x12g\n" +
 	"\bCastVote\x12\x19.posts.v1.CastVoteRequest\x1a\x1a.posts.v1.CastVoteResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/posts/{post_id}/vote\x12a\n" +
 	"\aGetVote\x12\x18.posts.v1.GetVoteRequest\x1a\x19.posts.v1.GetVoteResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/posts/{post_id}/voteB:Z8github.com/dthoesen/reddit-clone/gen/go/posts/v1;postsv1b\x06proto3"
@@ -1218,7 +1453,7 @@ func file_posts_v1_posts_proto_rawDescGZIP() []byte {
 }
 
 var file_posts_v1_posts_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_posts_v1_posts_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_posts_v1_posts_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_posts_v1_posts_proto_goTypes = []any{
 	(PostType)(0),                 // 0: posts.v1.PostType
 	(SortOrder)(0),                // 1: posts.v1.SortOrder
@@ -1239,12 +1474,16 @@ var file_posts_v1_posts_proto_goTypes = []any{
 	(*CastVoteResponse)(nil),      // 16: posts.v1.CastVoteResponse
 	(*GetVoteRequest)(nil),        // 17: posts.v1.GetVoteRequest
 	(*GetVoteResponse)(nil),       // 18: posts.v1.GetVoteResponse
-	(*timestamppb.Timestamp)(nil), // 19: google.protobuf.Timestamp
+	(*RemovePostRequest)(nil),     // 19: posts.v1.RemovePostRequest
+	(*RemovePostResponse)(nil),    // 20: posts.v1.RemovePostResponse
+	(*StickyPostRequest)(nil),     // 21: posts.v1.StickyPostRequest
+	(*StickyPostResponse)(nil),    // 22: posts.v1.StickyPostResponse
+	(*timestamppb.Timestamp)(nil), // 23: google.protobuf.Timestamp
 }
 var file_posts_v1_posts_proto_depIdxs = []int32{
 	0,  // 0: posts.v1.Post.post_type:type_name -> posts.v1.PostType
-	19, // 1: posts.v1.Post.edited_at:type_name -> google.protobuf.Timestamp
-	19, // 2: posts.v1.Post.created_at:type_name -> google.protobuf.Timestamp
+	23, // 1: posts.v1.Post.edited_at:type_name -> google.protobuf.Timestamp
+	23, // 2: posts.v1.Post.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: posts.v1.CreatePostRequest.post_type:type_name -> posts.v1.PostType
 	4,  // 4: posts.v1.CreatePostResponse.post:type_name -> posts.v1.Post
 	4,  // 5: posts.v1.GetPostResponse.post:type_name -> posts.v1.Post
@@ -1256,25 +1495,30 @@ var file_posts_v1_posts_proto_depIdxs = []int32{
 	3,  // 11: posts.v1.CastVoteRequest.direction:type_name -> posts.v1.VoteDirection
 	4,  // 12: posts.v1.CastVoteResponse.post:type_name -> posts.v1.Post
 	3,  // 13: posts.v1.GetVoteResponse.direction:type_name -> posts.v1.VoteDirection
-	5,  // 14: posts.v1.PostsService.CreatePost:input_type -> posts.v1.CreatePostRequest
-	7,  // 15: posts.v1.PostsService.GetPost:input_type -> posts.v1.GetPostRequest
-	9,  // 16: posts.v1.PostsService.ListPosts:input_type -> posts.v1.ListPostsRequest
-	11, // 17: posts.v1.PostsService.UpdatePost:input_type -> posts.v1.UpdatePostRequest
-	13, // 18: posts.v1.PostsService.DeletePost:input_type -> posts.v1.DeletePostRequest
-	15, // 19: posts.v1.VotesService.CastVote:input_type -> posts.v1.CastVoteRequest
-	17, // 20: posts.v1.VotesService.GetVote:input_type -> posts.v1.GetVoteRequest
-	6,  // 21: posts.v1.PostsService.CreatePost:output_type -> posts.v1.CreatePostResponse
-	8,  // 22: posts.v1.PostsService.GetPost:output_type -> posts.v1.GetPostResponse
-	10, // 23: posts.v1.PostsService.ListPosts:output_type -> posts.v1.ListPostsResponse
-	12, // 24: posts.v1.PostsService.UpdatePost:output_type -> posts.v1.UpdatePostResponse
-	14, // 25: posts.v1.PostsService.DeletePost:output_type -> posts.v1.DeletePostResponse
-	16, // 26: posts.v1.VotesService.CastVote:output_type -> posts.v1.CastVoteResponse
-	18, // 27: posts.v1.VotesService.GetVote:output_type -> posts.v1.GetVoteResponse
-	21, // [21:28] is the sub-list for method output_type
-	14, // [14:21] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	4,  // 14: posts.v1.StickyPostResponse.post:type_name -> posts.v1.Post
+	5,  // 15: posts.v1.PostsService.CreatePost:input_type -> posts.v1.CreatePostRequest
+	7,  // 16: posts.v1.PostsService.GetPost:input_type -> posts.v1.GetPostRequest
+	9,  // 17: posts.v1.PostsService.ListPosts:input_type -> posts.v1.ListPostsRequest
+	11, // 18: posts.v1.PostsService.UpdatePost:input_type -> posts.v1.UpdatePostRequest
+	13, // 19: posts.v1.PostsService.DeletePost:input_type -> posts.v1.DeletePostRequest
+	19, // 20: posts.v1.PostsService.RemovePost:input_type -> posts.v1.RemovePostRequest
+	21, // 21: posts.v1.PostsService.StickyPost:input_type -> posts.v1.StickyPostRequest
+	15, // 22: posts.v1.VotesService.CastVote:input_type -> posts.v1.CastVoteRequest
+	17, // 23: posts.v1.VotesService.GetVote:input_type -> posts.v1.GetVoteRequest
+	6,  // 24: posts.v1.PostsService.CreatePost:output_type -> posts.v1.CreatePostResponse
+	8,  // 25: posts.v1.PostsService.GetPost:output_type -> posts.v1.GetPostResponse
+	10, // 26: posts.v1.PostsService.ListPosts:output_type -> posts.v1.ListPostsResponse
+	12, // 27: posts.v1.PostsService.UpdatePost:output_type -> posts.v1.UpdatePostResponse
+	14, // 28: posts.v1.PostsService.DeletePost:output_type -> posts.v1.DeletePostResponse
+	20, // 29: posts.v1.PostsService.RemovePost:output_type -> posts.v1.RemovePostResponse
+	22, // 30: posts.v1.PostsService.StickyPost:output_type -> posts.v1.StickyPostResponse
+	16, // 31: posts.v1.VotesService.CastVote:output_type -> posts.v1.CastVoteResponse
+	18, // 32: posts.v1.VotesService.GetVote:output_type -> posts.v1.GetVoteResponse
+	24, // [24:33] is the sub-list for method output_type
+	15, // [15:24] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_posts_v1_posts_proto_init() }
@@ -1288,7 +1532,7 @@ func file_posts_v1_posts_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_posts_v1_posts_proto_rawDesc), len(file_posts_v1_posts_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   15,
+			NumMessages:   19,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
