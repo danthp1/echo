@@ -312,6 +312,39 @@ func TestIsMember(t *testing.T) {
 	assert.False(t, isMember)
 }
 
+// ─── Phase 7 moderation stubs (Wave 0, RED state) ────────────────────────────
+// These tests will pass once Task 2 implements the repository methods.
+
+// TestIsModerator_ReturnsTrueForMod verifies that IsModerator returns true
+// when the user is in the community_moderators table.
+func TestIsModerator_ReturnsTrueForMod(t *testing.T) {
+	t.Fatal("not implemented — waiting for IsModerator repository method")
+}
+
+// TestIsModerator_ReturnsFalseForNonMod verifies that IsModerator returns
+// false for a user who is not in the community_moderators table.
+func TestIsModerator_ReturnsFalseForNonMod(t *testing.T) {
+	t.Fatal("not implemented — waiting for IsModerator repository method")
+}
+
+// TestBanUser_InsertsRow verifies that BanUser inserts a row into the
+// community_bans table with the correct community_id, user_id, and banned_by.
+func TestBanUser_InsertsRow(t *testing.T) {
+	t.Fatal("not implemented — waiting for BanUser repository method")
+}
+
+// TestUnbanUser_DeletesRow verifies that UnbanUser deletes the matching row
+// from community_bans, allowing the user to rejoin the community.
+func TestUnbanUser_DeletesRow(t *testing.T) {
+	t.Fatal("not implemented — waiting for UnbanUser repository method")
+}
+
+// TestUpdateCommunity_UpdatesDescription verifies that UpdateCommunity
+// persists a new description for the community and returns the updated record.
+func TestUpdateCommunity_UpdatesDescription(t *testing.T) {
+	t.Fatal("not implemented — waiting for UpdateCommunity repository method")
+}
+
 // contains is a helper for case-insensitive substring check.
 func contains(s, substr string) bool {
 	return len(s) >= len(substr) && (s == substr ||
