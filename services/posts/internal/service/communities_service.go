@@ -200,6 +200,11 @@ func (s *CommunitiesServer) BanUser(ctx context.Context, req *communitiesv1.BanU
 		return nil, status.Error(codes.PermissionDenied, "only moderators can ban users")
 	}
 
+	// CR-05: prevent moderators from banning themselves
+	if req.GetUserId() == userID {
+		return nil, status.Error(codes.InvalidArgument, "moderators cannot ban themselves")
+	}
+
 	if err := s.repo.BanUser(ctx, req.GetCommunityId(), req.GetUserId(), userID, req.GetReason()); err != nil {
 		s.logger.Error("ban user failed",
 			zap.String("community_id", req.GetCommunityId()),
