@@ -212,18 +212,20 @@ func (s *PostsServer) ListPosts(ctx context.Context, req *postsv1.ListPostsReque
 	}
 	posts = filtered
 
-	// Sticky injection: on first page (no cursor), prepend the stickied post if any
+	// Sticky injection: on first page (no cursor), fetch and deduplicate the stickied post.
+	// The actual prepend happens AFTER hasMore/limit truncation so the sticky does not
+	// inflate the page beyond the requested limit (WR-03 fix).
+	var stickyPost *repository.Post
 	if cursorValue == "" {
-		stickyPost, err := s.postRepo.GetStickyPost(ctx, req.GetCommunityId())
-		if err == nil && stickyPost != nil {
-			// Remove sticky from paginated results to avoid duplication
+		if sp, err := s.postRepo.GetStickyPost(ctx, req.GetCommunityId()); err == nil && sp != nil {
+			stickyPost = sp
 			deduped := make([]*repository.Post, 0, len(posts))
 			for _, p := range posts {
-				if p.ID != stickyPost.ID {
+				if p.ID != sp.ID {
 					deduped = append(deduped, p)
 				}
 			}
-			posts = append([]*repository.Post{stickyPost}, deduped...)
+			posts = deduped
 		}
 		// If GetStickyPost returns an error (e.g., no sticky), that is fine — continue without sticky
 	}
@@ -231,6 +233,11 @@ func (s *PostsServer) ListPosts(ctx context.Context, req *postsv1.ListPostsReque
 	hasMore := len(posts) > limit
 	if hasMore {
 		posts = posts[:limit]
+	}
+
+	// Prepend sticky after truncation so total count remains ≤ limit+1 only when sticky exists
+	if stickyPost != nil {
+		posts = append([]*repository.Post{stickyPost}, posts...)
 	}
 
 	var nextCursor string
