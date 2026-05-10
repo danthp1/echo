@@ -21,6 +21,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/minio/minio-go/v7"
+	"github.com/minio/minio-go/v7/pkg/credentials"
 	"github.com/redis/go-redis/v9"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -85,6 +87,33 @@ func main() {
 	// ── Kafka producer ────────────────────────────────────────────────────────────
 	producer := events.NewEventProducer(strings.Split(cfg.KafkaBrokers, ","), logger)
 	defer producer.Close() //nolint:errcheck
+
+	// ── MinIO client ─────────────────────────────────────────────────────────────
+	minioClient, err := minio.New(cfg.MinioEndpoint, &minio.Options{
+		Creds:  credentials.NewStaticV4(cfg.MinioAccessKey, cfg.MinioSecretKey, ""),
+		Secure: false, // HTTP in Docker Compose dev environment
+	})
+	if err != nil {
+		logger.Fatal("failed to create MinIO client", zap.String("endpoint", cfg.MinioEndpoint), zap.Error(err))
+	}
+	logger.Info("MinIO client created", zap.String("endpoint", cfg.MinioEndpoint))
+
+	// Ensure bucket exists with public-read policy for image serving
+	bucketExists, err := minioClient.BucketExists(ctx, cfg.MinioBucket)
+	if err != nil {
+		logger.Fatal("MinIO bucket check failed", zap.Error(err))
+	}
+	if !bucketExists {
+		if err := minioClient.MakeBucket(ctx, cfg.MinioBucket, minio.MakeBucketOptions{}); err != nil {
+			logger.Fatal("MinIO bucket creation failed", zap.String("bucket", cfg.MinioBucket), zap.Error(err))
+		}
+		// Public-read policy so image URLs are directly accessible
+		policy := `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":["*"]},"Action":["s3:GetObject"],"Resource":["arn:aws:s3:::` + cfg.MinioBucket + `/*"]}]}`
+		if err := minioClient.SetBucketPolicy(ctx, cfg.MinioBucket, policy); err != nil {
+			logger.Fatal("MinIO bucket policy set failed", zap.Error(err))
+		}
+		logger.Info("MinIO bucket created with public-read policy", zap.String("bucket", cfg.MinioBucket))
+	}
 
 	// ── Repositories ─────────────────────────────────────────────────────────────
 	communityRepo := repository.NewPostgresCommunityRepository(pool)
@@ -184,11 +213,17 @@ func main() {
 		logger.Fatal("failed to register /healthz handler", zap.Error(err))
 	}
 
-	// ── HTTP server ───────────────────────────────────────────────────────────────
+	// ── HTTP mux: wraps grpc-gateway + raw upload handler ────────────────────────
 	httpAddr := ":" + cfg.HTTPPort
+	httpMux := http.NewServeMux()
+	httpMux.Handle("/api/posts/upload", service.ImageUploadHandler(
+		minioClient, postRepo, communityRepo, cfg.MinioBucket, cfg.MinioEndpoint, logger,
+	))
+	httpMux.Handle("/", gwmux) // All other routes pass through to grpc-gateway
+
 	httpServer := &http.Server{
 		Addr:    httpAddr,
-		Handler: gwmux,
+		Handler: httpMux,
 	}
 
 	logger.Info("posts service ready",
