@@ -19,15 +19,17 @@ import (
 type CommentsServer struct {
 	commentsv1.UnimplementedCommentsServiceServer
 	commentRepo repository.CommentsRepository
+	postRepo    repository.PostRepository
 	producer    *events.EventProducer
 	logger      *zap.Logger
 	validate    *validator.Validate
 }
 
 // NewCommentsServer constructs a CommentsServer with all dependencies injected.
-func NewCommentsServer(commentRepo repository.CommentsRepository, producer *events.EventProducer, logger *zap.Logger) *CommentsServer {
+func NewCommentsServer(commentRepo repository.CommentsRepository, postRepo repository.PostRepository, producer *events.EventProducer, logger *zap.Logger) *CommentsServer {
 	return &CommentsServer{
 		commentRepo: commentRepo,
+		postRepo:    postRepo,
 		producer:    producer,
 		logger:      logger,
 		validate:    validator.New(),
@@ -92,13 +94,30 @@ func (s *CommentsServer) CreateComment(ctx context.Context, req *commentsv1.Crea
 		return nil, status.Error(codes.Internal, "failed to create comment")
 	}
 
-	// Publish event for downstream consumers (e.g., search indexer)
+	// Resolve post_author_id for downstream notification consumer (NOTF-01)
+	postAuthorID := ""
+	if post, err := s.postRepo.GetPost(ctx, comment.PostID); err == nil {
+		postAuthorID = post.AuthorID
+	}
+
+	// Resolve parent_comment_author_id for downstream notification consumer (NOTF-02)
+	parentCommentAuthorID := ""
+	if comment.ParentCommentID != nil {
+		if parent, err := s.commentRepo.GetComment(ctx, *comment.ParentCommentID); err == nil {
+			parentCommentAuthorID = parent.AuthorID
+		}
+	}
+
+	// Publish event for downstream consumers (e.g., search indexer, notification service)
 	s.producer.Produce(ctx, "comment.created", comment.ID, map[string]any{
-		"type":       "comment.created",
-		"comment_id": comment.ID,
-		"post_id":    comment.PostID,
-		"author_id":  comment.AuthorID,
-		"body":       comment.Body,
+		"type":                     "comment.created",
+		"comment_id":               comment.ID,
+		"post_id":                  comment.PostID,
+		"author_id":                comment.AuthorID,
+		"body":                     comment.Body,
+		"parent_comment_id":        safeDeref(comment.ParentCommentID),
+		"post_author_id":           postAuthorID,
+		"parent_comment_author_id": parentCommentAuthorID,
 	})
 
 	s.logger.Info("comment created",
@@ -330,4 +349,12 @@ func commentToProto(c *repository.Comment) *commentsv1.Comment {
 	}
 
 	return proto
+}
+
+// safeDeref dereferences a *string and returns "" if nil.
+func safeDeref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
 }

@@ -72,10 +72,77 @@ func (m *mockCommentsRepository) GetCommentKarma(ctx context.Context, userID str
 	return args.Int(0), args.Error(1)
 }
 
+// ─── Mock PostRepository ──────────────────────────────────────────────────────
+
+type mockPostRepository struct {
+	mock.Mock
+}
+
+func (m *mockPostRepository) CreatePost(ctx context.Context, communityID, authorID, title string, body, url *string, postType string) (*repository.Post, error) {
+	args := m.Called(ctx, communityID, authorID, title, body, url, postType)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*repository.Post), args.Error(1)
+}
+
+func (m *mockPostRepository) GetPost(ctx context.Context, postID string) (*repository.Post, error) {
+	args := m.Called(ctx, postID)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*repository.Post), args.Error(1)
+}
+
+func (m *mockPostRepository) UpdatePost(ctx context.Context, postID, title string, body *string) (*repository.Post, error) {
+	args := m.Called(ctx, postID, title, body)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).(*repository.Post), args.Error(1)
+}
+
+func (m *mockPostRepository) DeletePost(ctx context.Context, postID string) error {
+	args := m.Called(ctx, postID)
+	return args.Error(0)
+}
+
+func (m *mockPostRepository) GetPostCreatedAt(ctx context.Context, postID string) (time.Time, error) {
+	args := m.Called(ctx, postID)
+	return args.Get(0).(time.Time), args.Error(1)
+}
+
+func (m *mockPostRepository) ListPosts(ctx context.Context, communityID string, sort string, timeFilter string, cursorValue string, cursorID string, limit int) ([]*repository.Post, error) {
+	args := m.Called(ctx, communityID, sort, timeFilter, cursorValue, cursorID, limit)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]*repository.Post), args.Error(1)
+}
+
+func (m *mockPostRepository) ListUserPosts(ctx context.Context, userID, cursorValue, cursorID string, limit int) ([]*repository.Post, error) {
+	args := m.Called(ctx, userID, cursorValue, cursorID, limit)
+	if args.Get(0) == nil {
+		return nil, args.Error(1)
+	}
+	return args.Get(0).([]*repository.Post), args.Error(1)
+}
+
+func (m *mockPostRepository) GetPostKarma(ctx context.Context, userID string) (int, error) {
+	args := m.Called(ctx, userID)
+	return args.Int(0), args.Error(1)
+}
+
 // ─── Test helpers ─────────────────────────────────────────────────────────────
 
+// newCommentsServer creates a CommentsServer with a stub PostRepository for tests
+// that do not exercise the event enrichment path. The stub returns a dummy post
+// with AuthorID="post-author-stub" so GetPost calls in CreateComment succeed.
 func newCommentsServer(commentRepo repository.CommentsRepository) *service.CommentsServer {
-	return service.NewCommentsServer(commentRepo, newNoopProducer(), zap.NewNop())
+	postMock := new(mockPostRepository)
+	postMock.On("GetPost", mock.Anything, mock.AnythingOfType("string")).
+		Return(&repository.Post{ID: "stub-post-id", AuthorID: "post-author-stub"}, nil)
+	return service.NewCommentsServer(commentRepo, postMock, newNoopProducer(), zap.NewNop())
 }
 
 func fakeComment(id, postID, authorID string, depth int) *repository.Comment {
