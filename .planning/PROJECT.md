@@ -25,7 +25,7 @@ Eine vollständig funktionsfähige Reddit-Alternative die lokal per Docker demon
 - [ ] User kann verschachtelte Kommentare zu Posts schreiben
 - [ ] User kann Kommentare upvoten und downvoten
 - [ ] User kann Posts und Communities durchsuchen (Fulltext-Search)
-- [ ] User kann Direktnachrichten an andere User schicken
+- [x] User kann Direktnachrichten an andere User schicken — Validated in Phase 6: Messaging Service + Notifications
 - [ ] User hat ein Profil mit Post- und Kommentar-History
 - [ ] Frontend hat Midcentury-Editorial-Look (Spalten, Serif-Fonts, Magazine-Feeling)
 - [ ] Alle Services laufen lokal via Docker Compose
