@@ -18,21 +18,23 @@ import (
 // CommentsServer implements the gRPC CommentsServiceServer interface.
 type CommentsServer struct {
 	commentsv1.UnimplementedCommentsServiceServer
-	commentRepo repository.CommentsRepository
-	postRepo    repository.PostRepository
-	producer    *events.EventProducer
-	logger      *zap.Logger
-	validate    *validator.Validate
+	commentRepo   repository.CommentsRepository
+	postRepo      repository.PostRepository
+	communityRepo repository.CommunityRepository
+	producer      *events.EventProducer
+	logger        *zap.Logger
+	validate      *validator.Validate
 }
 
 // NewCommentsServer constructs a CommentsServer with all dependencies injected.
-func NewCommentsServer(commentRepo repository.CommentsRepository, postRepo repository.PostRepository, producer *events.EventProducer, logger *zap.Logger) *CommentsServer {
+func NewCommentsServer(commentRepo repository.CommentsRepository, communityRepo repository.CommunityRepository, postRepo repository.PostRepository, producer *events.EventProducer, logger *zap.Logger) *CommentsServer {
 	return &CommentsServer{
-		commentRepo: commentRepo,
-		postRepo:    postRepo,
-		producer:    producer,
-		logger:      logger,
-		validate:    validator.New(),
+		commentRepo:   commentRepo,
+		postRepo:      postRepo,
+		communityRepo: communityRepo,
+		producer:      producer,
+		logger:        logger,
+		validate:      validator.New(),
 	}
 }
 
@@ -82,6 +84,28 @@ func (s *CommentsServer) CreateComment(ctx context.Context, req *commentsv1.Crea
 
 		depth = parent.Depth + 1
 		parentCommentID = &p
+	}
+
+	// MOD-03: banned users cannot create comments (T-07-03) — look up post to get community_id
+	postForBan, err := s.postRepo.GetPost(ctx, inp.PostID)
+	if err != nil {
+		if errors.Is(err, repository.ErrPostNotFound) {
+			return nil, status.Error(codes.NotFound, "post not found")
+		}
+		s.logger.Error("get post for ban check failed", zap.String("post_id", inp.PostID), zap.Error(err))
+		return nil, status.Error(codes.Internal, "failed to get post")
+	}
+	banned, err := s.communityRepo.IsBanned(ctx, postForBan.CommunityID, userID)
+	if err != nil {
+		s.logger.Error("IsBanned check failed",
+			zap.String("community_id", postForBan.CommunityID),
+			zap.String("user_id", userID),
+			zap.Error(err),
+		)
+		return nil, status.Error(codes.Internal, "failed to check ban status")
+	}
+	if banned {
+		return nil, status.Error(codes.PermissionDenied, "you are banned from this community")
 	}
 
 	comment, err := s.commentRepo.CreateComment(ctx, inp.PostID, parentCommentID, userID, inp.Body, depth)
@@ -216,10 +240,15 @@ func appendReplies(result []*commentsv1.Comment, parentID string, repliesByParen
 // applyDeleteMaskAndConvert converts a repository Comment to a proto Comment,
 // masking deleted comment content per D-09: body=[deleted], author_id="" but
 // the comment node is kept in the list to preserve tree structure.
+// T-07-05: moderator-removed comments show body=[removed], author_id="" (same masking principle).
 func applyDeleteMaskAndConvert(c *repository.Comment) *commentsv1.Comment {
 	proto := commentToProto(c)
-	if c.IsDeleted {
-		proto.Body = "[deleted]"
+	if c.IsDeleted || c.IsRemoved {
+		if c.IsDeleted {
+			proto.Body = "[deleted]"
+		} else {
+			proto.Body = "[removed]"
+		}
 		proto.AuthorId = ""
 	}
 	return proto
@@ -347,6 +376,9 @@ func commentToProto(c *repository.Comment) *commentsv1.Comment {
 	if c.EditedAt != nil {
 		proto.EditedAt = timestamppb.New(*c.EditedAt)
 	}
+
+	// T-07-05: map moderation removal flag
+	proto.IsRemoved = c.IsRemoved
 
 	return proto
 }
