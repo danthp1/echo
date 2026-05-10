@@ -77,6 +77,20 @@ func (s *PostsServer) CreatePost(ctx context.Context, req *postsv1.CreatePostReq
 		return nil, status.Error(codes.PermissionDenied, "must be a community member to post")
 	}
 
+	// MOD-03: banned users cannot create posts (T-07-02)
+	banned, err := s.communityRepo.IsBanned(ctx, inp.CommunityID, userID)
+	if err != nil {
+		s.logger.Error("IsBanned check failed",
+			zap.String("community_id", inp.CommunityID),
+			zap.String("user_id", userID),
+			zap.Error(err),
+		)
+		return nil, status.Error(codes.Internal, "failed to check ban status")
+	}
+	if banned {
+		return nil, status.Error(codes.PermissionDenied, "you are banned from this community")
+	}
+
 	// Map proto PostType enum to DB string value
 	postTypeStr := "text"
 	if req.GetPostType() == postsv1.PostType_POST_TYPE_LINK {
@@ -187,6 +201,31 @@ func (s *PostsServer) ListPosts(ctx context.Context, req *postsv1.ListPostsReque
 	if err != nil {
 		s.logger.Error("list posts failed", zap.Error(err))
 		return nil, status.Error(codes.Internal, "failed to list posts")
+	}
+
+	// Filter out removed posts — moderator-removed content should not appear in feeds
+	filtered := make([]*repository.Post, 0, len(posts))
+	for _, p := range posts {
+		if !p.IsRemoved {
+			filtered = append(filtered, p)
+		}
+	}
+	posts = filtered
+
+	// Sticky injection: on first page (no cursor), prepend the stickied post if any
+	if cursorValue == "" {
+		stickyPost, err := s.postRepo.GetStickyPost(ctx, req.GetCommunityId())
+		if err == nil && stickyPost != nil {
+			// Remove sticky from paginated results to avoid duplication
+			deduped := make([]*repository.Post, 0, len(posts))
+			for _, p := range posts {
+				if p.ID != stickyPost.ID {
+					deduped = append(deduped, p)
+				}
+			}
+			posts = append([]*repository.Post{stickyPost}, deduped...)
+		}
+		// If GetStickyPost returns an error (e.g., no sticky), that is fine — continue without sticky
 	}
 
 	hasMore := len(posts) > limit
@@ -390,6 +429,26 @@ func postToProto(p *repository.Post) *postsv1.Post {
 		proto.PostType = postsv1.PostType_POST_TYPE_IMAGE
 	default:
 		proto.PostType = postsv1.PostType_POST_TYPE_UNSPECIFIED
+	}
+
+	// Map moderation and media fields (T-07-04: [removed] masking)
+	proto.IsRemoved = p.IsRemoved
+	proto.IsStickied = p.IsStickied
+	if p.ImageURL != nil {
+		proto.ImageUrl = *p.ImageURL
+	}
+	if p.OGTitle != nil {
+		proto.OgTitle = *p.OGTitle
+	}
+	if p.OGImage != nil {
+		proto.OgImage = *p.OGImage
+	}
+
+	// T-07-04: moderator-removed posts hide content from API consumers
+	if p.IsRemoved {
+		proto.Title = "[removed]"
+		proto.Body = ""
+		proto.Url = ""
 	}
 
 	return proto

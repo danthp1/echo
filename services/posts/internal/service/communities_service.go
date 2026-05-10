@@ -175,6 +175,120 @@ func (s *CommunitiesServer) LeaveCommunity(ctx context.Context, req *communities
 	return &communitiesv1.LeaveCommunityResponse{}, nil
 }
 
+// BanUser bans a user from a community.
+// T-07-01: only moderators may ban users.
+func (s *CommunitiesServer) BanUser(ctx context.Context, req *communitiesv1.BanUserRequest) (*communitiesv1.BanUserResponse, error) {
+	userID, err := extractUserID(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if req.GetCommunityId() == "" || req.GetUserId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "community_id and user_id are required")
+	}
+
+	isMod, err := s.repo.IsModerator(ctx, req.GetCommunityId(), userID)
+	if err != nil {
+		s.logger.Error("IsModerator check failed",
+			zap.String("community_id", req.GetCommunityId()),
+			zap.String("user_id", userID),
+			zap.Error(err),
+		)
+		return nil, status.Error(codes.Internal, "failed to check moderator status")
+	}
+	if !isMod {
+		return nil, status.Error(codes.PermissionDenied, "only moderators can ban users")
+	}
+
+	if err := s.repo.BanUser(ctx, req.GetCommunityId(), req.GetUserId(), userID, req.GetReason()); err != nil {
+		s.logger.Error("ban user failed",
+			zap.String("community_id", req.GetCommunityId()),
+			zap.String("target_user_id", req.GetUserId()),
+			zap.Error(err),
+		)
+		return nil, status.Error(codes.Internal, "failed to ban user")
+	}
+
+	return &communitiesv1.BanUserResponse{}, nil
+}
+
+// UnbanUser removes a ban on a user from a community.
+// T-07-01: only moderators may unban users.
+func (s *CommunitiesServer) UnbanUser(ctx context.Context, req *communitiesv1.UnbanUserRequest) (*communitiesv1.UnbanUserResponse, error) {
+	userID, err := extractUserID(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if req.GetCommunityId() == "" || req.GetUserId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "community_id and user_id are required")
+	}
+
+	isMod, err := s.repo.IsModerator(ctx, req.GetCommunityId(), userID)
+	if err != nil {
+		s.logger.Error("IsModerator check failed",
+			zap.String("community_id", req.GetCommunityId()),
+			zap.String("user_id", userID),
+			zap.Error(err),
+		)
+		return nil, status.Error(codes.Internal, "failed to check moderator status")
+	}
+	if !isMod {
+		return nil, status.Error(codes.PermissionDenied, "only moderators can unban users")
+	}
+
+	if err := s.repo.UnbanUser(ctx, req.GetCommunityId(), req.GetUserId()); err != nil {
+		s.logger.Error("unban user failed",
+			zap.String("community_id", req.GetCommunityId()),
+			zap.String("target_user_id", req.GetUserId()),
+			zap.Error(err),
+		)
+		return nil, status.Error(codes.Internal, "failed to unban user")
+	}
+
+	return &communitiesv1.UnbanUserResponse{}, nil
+}
+
+// UpdateCommunity updates the description of a community.
+// T-07-01: only moderators may update community details.
+func (s *CommunitiesServer) UpdateCommunity(ctx context.Context, req *communitiesv1.UpdateCommunityRequest) (*communitiesv1.UpdateCommunityResponse, error) {
+	userID, err := extractUserID(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if req.GetCommunityId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "community_id is required")
+	}
+
+	isMod, err := s.repo.IsModerator(ctx, req.GetCommunityId(), userID)
+	if err != nil {
+		s.logger.Error("IsModerator check failed",
+			zap.String("community_id", req.GetCommunityId()),
+			zap.String("user_id", userID),
+			zap.Error(err),
+		)
+		return nil, status.Error(codes.Internal, "failed to check moderator status")
+	}
+	if !isMod {
+		return nil, status.Error(codes.PermissionDenied, "only moderators can update community")
+	}
+
+	community, err := s.repo.UpdateCommunity(ctx, req.GetCommunityId(), req.GetDescription())
+	if err != nil {
+		if err == repository.ErrCommunityNotFound {
+			return nil, status.Error(codes.NotFound, "community not found")
+		}
+		s.logger.Error("update community failed",
+			zap.String("community_id", req.GetCommunityId()),
+			zap.Error(err),
+		)
+		return nil, status.Error(codes.Internal, "failed to update community")
+	}
+
+	return &communitiesv1.UpdateCommunityResponse{Community: communityToProto(community)}, nil
+}
+
 // communityToProto converts a repository Community to the proto Community message.
 func communityToProto(c *repository.Community) *communitiesv1.Community {
 	return &communitiesv1.Community{
