@@ -1,8 +1,10 @@
 package service
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"path/filepath"
 
@@ -95,12 +97,18 @@ func ImageUploadHandler(
 		}
 		defer file.Close() //nolint:errcheck
 
-		// MIME type validation — T-7-03 mitigation
-		contentType := header.Header.Get("Content-Type")
-		if !allowedImageMIME[contentType] {
+		// MIME type validation — T-7-03 mitigation.
+		// Detect the real MIME type from the first 512 bytes of the uploaded file;
+		// do NOT trust the client-supplied Content-Type header (CR-03 fix).
+		buf := make([]byte, 512)
+		n, _ := file.Read(buf)
+		detectedType := http.DetectContentType(buf[:n])
+		if !allowedImageMIME[detectedType] {
 			http.Error(w, "only image/jpeg, image/png, image/gif, image/webp are allowed", http.StatusBadRequest)
 			return
 		}
+		// Reconstruct a full reader that includes the already-read bytes.
+		fullReader := io.MultiReader(bytes.NewReader(buf[:n]), file)
 
 		// Generate unique object key
 		ext := filepath.Ext(header.Filename)
@@ -110,8 +118,8 @@ func ImageUploadHandler(
 		objectKey := uuid.NewString() + ext
 
 		// Upload to MinIO
-		_, err = minioClient.PutObject(r.Context(), bucket, objectKey, file, header.Size,
-			minio.PutObjectOptions{ContentType: contentType})
+		_, err = minioClient.PutObject(r.Context(), bucket, objectKey, fullReader, -1,
+			minio.PutObjectOptions{ContentType: detectedType})
 		if err != nil {
 			logger.Error("minio PutObject failed", zap.String("key", objectKey), zap.Error(err))
 			http.Error(w, "upload failed", http.StatusInternalServerError)
