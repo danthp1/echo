@@ -1,15 +1,11 @@
-# Traefik dynamic configuration — JWT middleware
-# Uses file provider to avoid Docker label escaping issues with map fields
-# (per D-05 override, RESEARCH.md open question 3)
-# Referenced by service routers as jwt-auth@file
+# Traefik dynamic configuration — ForwardAuth middleware
+# Replaces JWT plugin (required RSA/JWK keys, incompatible with HS256 raw secret).
+# auth-service /api/auth/validate returns 200+X-User-ID on valid token, 401 otherwise.
 
 http:
   middlewares:
     jwt-auth:
-      plugin:
-        jwt:
-          Keys:
-            - "${JWT_SECRET}"
-          JwtHeaders:
-            X-User-ID: user_id
-          Required: true
+      forwardAuth:
+        address: "http://auth-service:8080/api/auth/validate"
+        authResponseHeaders:
+          - "X-User-ID"

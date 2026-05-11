@@ -26,6 +26,7 @@ import (
 	"github.com/dthoesen/reddit-clone/services/auth/internal/migrate"
 	"github.com/dthoesen/reddit-clone/services/auth/internal/repository"
 	"github.com/dthoesen/reddit-clone/services/auth/internal/service"
+	"github.com/dthoesen/reddit-clone/services/auth/internal/token"
 )
 
 func main() {
@@ -120,6 +121,27 @@ func main() {
 		fmt.Fprint(w, "ok")
 	}); err != nil {
 		logger.Fatal("failed to register /healthz handler", zap.Error(err))
+	}
+
+	// ── /api/auth/validate — Traefik ForwardAuth endpoint ────────────────────────
+	// Returns 200 + X-User-ID header when the Bearer token is valid, 401 otherwise.
+	jwtSecret := []byte(cfg.JWTSecret)
+	if err := gwmux.HandlePath("GET", "/api/auth/validate", func(w http.ResponseWriter, r *http.Request, _ map[string]string) {
+		authHeader := r.Header.Get("Authorization")
+		if !strings.HasPrefix(authHeader, "Bearer ") {
+			http.Error(w, "missing token", http.StatusUnauthorized)
+			return
+		}
+		tokenStr := strings.TrimPrefix(authHeader, "Bearer ")
+		claims, err := token.ParseAccessToken(jwtSecret, tokenStr)
+		if err != nil {
+			http.Error(w, "invalid token", http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("X-User-ID", claims.UserID)
+		w.WriteHeader(http.StatusOK)
+	}); err != nil {
+		logger.Fatal("failed to register /api/auth/validate handler", zap.Error(err))
 	}
 
 	// ── HTTP server ───────────────────────────────────────────────────────────────

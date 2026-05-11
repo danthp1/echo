@@ -20,7 +20,7 @@ import { NextRequest, NextResponse } from 'next/server'
 const PUBLIC_PATH_PREFIXES = ['/login', '/register', '/r/', '/u/', '/search']
 
 // Page routes matched exactly
-const PUBLIC_PAGE_EXACT = new Set(['/', '/login', '/register', '/search'])
+const PUBLIC_PAGE_EXACT = new Set(['/', '/login', '/register', '/search', '/r'])
 
 // API paths matched exactly — only these specific endpoints are public, not their subtrees
 const PUBLIC_API_EXACT = new Set([

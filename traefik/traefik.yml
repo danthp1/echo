@@ -1,5 +1,4 @@
 # Traefik v3.6.15 static configuration
-# Replaces docker-compose command flags; adds experimental plugin support
 
 api:
   insecure: true
@@ -18,9 +17,3 @@ providers:
   file:
     filename: /etc/traefik/dynamic.yml
     watch: true
-
-experimental:
-  plugins:
-    jwt:
-      moduleName: "github.com/traefik-plugins/traefik-jwt-plugin"
-      version: "v0.10.0"
