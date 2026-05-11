@@ -14,6 +14,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { serverFetch, BACKEND_URL } from '@/lib/api'
 import { getSessionToken } from '@/lib/auth'
 import { postKeys } from '@/lib/query-keys'
+import { formatRelativeTime } from '@/lib/utils'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -200,7 +201,7 @@ export default async function PostDetailPage({ params, searchParams }: PageProps
               {postData.type === 'link' && postData.url && (
                 <div className="mb-4">
                   <a
-                    href={postData.url}
+                    href={isSafeUrl(postData.url) ? postData.url : '#'}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-accent underline text-body flex items-center gap-1 hover:no-underline"
@@ -307,20 +308,12 @@ export default async function PostDetailPage({ params, searchParams }: PageProps
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function formatRelativeTime(dateString: string): string {
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffSeconds = Math.floor(diffMs / 1000)
-  const diffMinutes = Math.floor(diffSeconds / 60)
-  const diffHours = Math.floor(diffMinutes / 60)
-  const diffDays = Math.floor(diffHours / 24)
-
-  if (diffDays > 365) return `${Math.floor(diffDays / 365)} years ago`
-  if (diffDays > 30) return `${Math.floor(diffDays / 30)} months ago`
-  if (diffDays > 0) return `${diffDays} day${diffDays === 1 ? '' : 's'} ago`
-  if (diffHours > 0) return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`
-  if (diffMinutes > 0)
-    return `${diffMinutes} minute${diffMinutes === 1 ? '' : 's'} ago`
-  return 'just now'
+/** CR-05: Validate URL protocol before rendering as href to prevent javascript:/data: XSS */
+function isSafeUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:'
+  } catch {
+    return false
+  }
 }

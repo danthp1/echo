@@ -25,18 +25,30 @@ export function LinkPreviewCard({
     // use raw url if invalid
   }
 
+  // CR-05: Validate URL protocol before setting as href to prevent javascript:/data: XSS
+  let safeHref: string
+  try {
+    const parsed = new URL(url)
+    safeHref = parsed.protocol === 'https:' || parsed.protocol === 'http:' ? url : '#'
+  } catch {
+    safeHref = '#'
+  }
+
+  // CR-05: Validate ogImage URL protocol before rendering as src
+  const safeOgImage = ogImage && /^https?:\/\//.test(ogImage) ? ogImage : undefined
+
   return (
     <a
-      href={url}
+      href={safeHref}
       target="_blank"
       rel="noopener noreferrer"
       className={`group flex items-center gap-3 rounded-[var(--radius)] border border-border bg-muted/40 px-3 py-2 hover:bg-muted transition-colors no-underline ${className ?? ''}`}
       onClick={(e) => e.stopPropagation()}
     >
-      {ogImage && (
+      {safeOgImage && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={ogImage}
+          src={safeOgImage}
           alt={ogTitle ?? domain}
           className="h-12 w-16 object-cover rounded-[var(--radius-sm)] flex-shrink-0"
         />
