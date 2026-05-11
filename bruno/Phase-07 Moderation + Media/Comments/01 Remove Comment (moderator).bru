@@ -1,0 +1,28 @@
+meta {
+  name: 01 Remove Comment (moderator)
+  type: http
+  seq: 1
+}
+
+patch {
+  url: {{base_url}}/api/comments/{{comment_id}}/remove
+  body: json
+  auth: none
+}
+
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+body:json {
+  {
+    "comment_id": "{{comment_id}}"
+  }
+}
+
+docs {
+  Moderator-only. Expects 200 {}.
+  Danach: Get Comment → body="[removed]", author_id="".
+  Non-moderator → 403 PermissionDenied.
+}

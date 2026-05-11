@@ -1,0 +1,36 @@
+meta {
+  name: 02 Create Image Post
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/api/posts
+  body: json
+  auth: none
+}
+
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+body:json {
+  {
+    "community_id": "{{community_id}}",
+    "title": "Image post test",
+    "url": "{{image_url}}",
+    "post_type": "POST_TYPE_IMAGE"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 || res.status === 201) {
+    bru.setVar("post_id", res.body.post?.id || "");
+  }
+}
+
+docs {
+  Erstellt einen Image-Post mit der URL aus "Upload Image".
+  Get Post danach → image_url im Post-Objekt sichtbar.
+}

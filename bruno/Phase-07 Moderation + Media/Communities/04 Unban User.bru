@@ -1,0 +1,21 @@
+meta {
+  name: 04 Unban User
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{base_url}}/api/communities/{{community_id}}/bans/{{target_user_id}}
+  body: none
+  auth: none
+}
+
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+docs {
+  Moderator-only. Removes ban for target_user_id.
+  Expects 200 {}.
+}

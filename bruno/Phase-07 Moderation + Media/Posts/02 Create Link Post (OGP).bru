@@ -1,0 +1,37 @@
+meta {
+  name: 02 Create Link Post (OGP)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/api/posts
+  body: json
+  auth: none
+}
+
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+body:json {
+  {
+    "community_id": "{{community_id}}",
+    "title": "Link post with OGP preview",
+    "url": "https://example.com",
+    "post_type": "POST_TYPE_LINK"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 || res.status === 201) {
+    bru.setVar("post_id", res.body.post?.id || "");
+  }
+}
+
+docs {
+  Creates a link post. The OGP consumer reads the post.created Kafka event,
+  fetches og:title + og:image from the URL, and updates the post record.
+  Poll "Get Post" after ~5s to see og_title / og_image populated.
+}

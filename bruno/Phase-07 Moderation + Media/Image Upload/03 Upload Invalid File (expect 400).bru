@@ -1,0 +1,26 @@
+meta {
+  name: 03 Upload Invalid File (expect 400)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/api/posts/upload
+  body: multipart-form
+  auth: none
+}
+
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+body:multipart-form {
+  image: @file(/path/to/test.txt)
+}
+
+docs {
+  Negativtest: Nicht-Bild-Datei hochladen.
+  Erwartet: 400 Bad Request ("only image/jpeg, image/png, image/gif, image/webp are allowed").
+  SVG mit Script-Tag → ebenfalls 400 (MIME sniff erkennt text/html oder text/xml).
+}

@@ -1,0 +1,29 @@
+meta {
+  name: 06 Sticky Post (moderator)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{base_url}}/api/posts/{{post_id}}/sticky
+  body: json
+  auth: none
+}
+
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+body:json {
+  {
+    "post_id": "{{post_id}}",
+    "sticky": true
+  }
+}
+
+docs {
+  Moderator-only. Setzt is_stickied=true auf dem Post.
+  Danach: List Posts (erste Seite) → stickied post ist erstes Element.
+  Unsticky: "sticky": false setzen.
+}

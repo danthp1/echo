@@ -1,0 +1,26 @@
+meta {
+  name: 01 Register User
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{auth_url}}/api/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "moderatortest",
+    "email": "mod@example.com",
+    "password": "secret123"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 || res.status === 201) {
+    bru.setVar("token", res.body.accessToken || "");
+    bru.setVar("user_id", res.body.userId || "");
+  }
+}

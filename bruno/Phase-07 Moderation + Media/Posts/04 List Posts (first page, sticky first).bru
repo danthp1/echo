@@ -1,0 +1,21 @@
+meta {
+  name: 04 List Posts (first page, sticky first)
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/api/communities/{{community_id}}/posts?sort=SORT_ORDER_NEW&limit=10
+  body: none
+  auth: none
+}
+
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+docs {
+  Stickied post erscheint als erstes Element (is_stickied=true).
+  Removed posts sind herausgefiltert (nicht in der Liste).
+}

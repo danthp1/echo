@@ -1,0 +1,25 @@
+meta {
+  name: 02 Login
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{auth_url}}/api/auth/login
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "mod@example.com",
+    "password": "secret123"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("token", res.body.accessToken || "");
+    bru.setVar("user_id", res.body.userId || "");
+  }
+}

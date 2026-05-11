@@ -1,0 +1,31 @@
+meta {
+  name: 03 Ban User
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/api/communities/{{community_id}}/bans
+  body: json
+  auth: none
+}
+
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+body:json {
+  {
+    "community_id": "{{community_id}}",
+    "user_id": "{{target_user_id}}",
+    "reason": "Spam and rule violations"
+  }
+}
+
+docs {
+  Moderator-only. Bans target_user_id from community.
+  Expects 200 {}.
+  After banning, CreatePost / CreateComment by that user → 403.
+  Self-ban (user_id == own id) → 400 InvalidArgument.
+}

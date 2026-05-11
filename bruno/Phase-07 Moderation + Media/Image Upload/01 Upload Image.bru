@@ -1,0 +1,33 @@
+meta {
+  name: 01 Upload Image
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/api/posts/upload
+  body: multipart-form
+  auth: none
+}
+
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+body:multipart-form {
+  image: @file(/path/to/test-image.jpg)
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setVar("image_url", res.body.image_url || "");
+  }
+}
+
+docs {
+  Lädt ein Bild zu MinIO hoch. Requires: docker compose up (MinIO muss laufen).
+  Response: { "image_url": "http://localhost:9000/posts-images/..." }
+  Danach: Create Post mit post_type=POST_TYPE_IMAGE und image_url aus Response.
+  Ungültiger MIME-Typ (z.B. .txt) → 400 Bad Request.
+}

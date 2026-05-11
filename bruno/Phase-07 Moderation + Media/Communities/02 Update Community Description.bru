@@ -1,0 +1,27 @@
+meta {
+  name: 02 Update Community Description
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{base_url}}/api/communities/{{community_id}}
+  body: json
+  auth: none
+}
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+body:json {
+  {
+    "community_id": "{{community_id}}",
+    "description": "Updated description by moderator"
+  }
+}
+
+docs {
+  Moderator-only. Expects 200 with updated community.
+  Non-moderator → 403 PermissionDenied.
+}

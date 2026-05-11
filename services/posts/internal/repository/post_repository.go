@@ -492,10 +492,10 @@ func (r *postgresPostRepository) StickyPost(ctx context.Context, communityID, po
 	// Set (or clear) the sticky flag on the target post.
 	const setSticky = `
 		UPDATE posts
-		SET is_stickied = $3, updated_at = now()
-		WHERE id = $2
+		SET is_stickied = $2, updated_at = now()
+		WHERE id = $1
 		RETURNING ` + postColumns
-	p, err := scanPost(tx.QueryRow(ctx, setSticky, communityID, postID, sticky))
+	p, err := scanPost(tx.QueryRow(ctx, setSticky, postID, sticky))
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrPostNotFound

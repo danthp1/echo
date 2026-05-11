@@ -1,0 +1,28 @@
+meta {
+  name: 05 Remove Post (moderator)
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{base_url}}/api/posts/{{post_id}}/remove
+  body: json
+  auth: none
+}
+
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+body:json {
+  {
+    "post_id": "{{post_id}}"
+  }
+}
+
+docs {
+  Moderator-only. Expects 200 {}.
+  Danach: Get Post → title="[removed]", body="", url="".
+  Non-moderator → 403 PermissionDenied.
+}

@@ -1,0 +1,28 @@
+meta {
+  name: 01 Create Community
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/api/communities
+  body: json
+  auth: none
+}
+
+headers {
+  X-User-ID: {{user_id}}
+}
+
+body:json {
+  {
+    "name": "testcommunity",
+    "description": "Test community for Phase 07 moderation"
+  }
+}
+
+script:post-response {
+  if (res.status === 200 || res.status === 201) {
+    bru.setVar("community_id", res.body.community?.id || "");
+  }
+}
