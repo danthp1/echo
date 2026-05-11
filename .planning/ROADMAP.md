@@ -194,9 +194,9 @@ Plans:
 **Plans**: 4 plans
 Plans:
 **Wave 1**
-- [ ] 08-01-PLAN.md — Traefik JWT middleware in Docker Compose (static config + dynamic config + service labels)
-- [ ] 08-02-PLAN.md — K8s service Deployments + Services + HPAs (auth, posts, search, messaging, frontend)
-- [ ] 08-03-PLAN.md — K8s infra StatefulSets + PVCs (PostgreSQL x4, Redis, Kafka, ES, MinIO)
+- [x] 08-01-PLAN.md — Traefik JWT middleware in Docker Compose (static config + dynamic config + service labels)
+- [x] 08-02-PLAN.md — K8s service Deployments + Services + HPAs (auth, posts, search, messaging, frontend)
+- [x] 08-03-PLAN.md — K8s infra StatefulSets + PVCs (PostgreSQL x4, Redis, Kafka, ES, MinIO)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 08-04-PLAN.md — K8s IngressRoutes + JWT Middleware CRD + NetworkPolicies + Traefik Helm values
