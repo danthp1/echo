@@ -15,6 +15,7 @@ import type { Notification } from '@/components/notifications/notification-list'
 import { apiFetch, apiPost } from '@/lib/api'
 import { formatRelativeTime } from '@/lib/utils'
 import { cn } from '@/lib/utils'
+import { userKeys } from '@/lib/query-keys'
 
 interface Conversation {
   id: string
@@ -57,6 +58,12 @@ export default function InboxPage() {
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null)
   const [messageBody, setMessageBody] = useState('')
   const [showConversationList, setShowConversationList] = useState(true)
+
+  // Fetch current user for message alignment (CR-04: was hardcoded to '')
+  const { data: meData } = useQuery({
+    queryKey: userKeys.me(),
+    queryFn: () => apiFetch<{ id: string; username: string }>('/auth/me'),
+  })
 
   // Fetch conversations
   const { data: conversationsData, isLoading: isLoadingConversations } =
@@ -127,8 +134,8 @@ export default function InboxPage() {
 
   const selectedConversation = conversations.find((c) => c.id === selectedConversationId)
 
-  // Placeholder current user — in production, get from session
-  const currentUserId = ''
+  // CR-04: Derive currentUserId from session — was hardcoded to '' causing all messages to render as "received"
+  const currentUserId = meData?.id ?? ''
 
   function handleSelectConversation(conv: Conversation) {
     setSelectedConversationId(conv.id)
