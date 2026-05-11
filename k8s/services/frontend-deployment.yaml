@@ -17,6 +17,8 @@ spec:
     spec:
       containers:
       - name: frontend
+        # WR-04: In production, pin to a versioned tag (e.g., sha-<git-sha>) and set
+        # imagePullPolicy: IfNotPresent to avoid pulling on every restart with :latest.
         image: reddit-clone/frontend:latest
         ports:
         - containerPort: 3000
@@ -24,8 +26,9 @@ spec:
         env:
         - name: BACKEND_URL
           value: "http://traefik.traefik.svc.cluster.local"
-        - name: NEXT_PUBLIC_API_URL
-          value: "http://traefik.traefik.svc.cluster.local"
+        # CR-06: NEXT_PUBLIC_API_URL removed — NEXT_PUBLIC_* vars are inlined into client-side
+        # bundles at build time and would leak the internal cluster URL to browsers.
+        # Client code uses relative paths through the BFF proxy; no public backend URL is needed.
         - name: NODE_ENV
           value: "production"
         resources:
@@ -37,13 +40,16 @@ spec:
             memory: "512Mi"
         livenessProbe:
           httpGet:
-            path: /
+            # WR-05: /api/health is a dedicated health endpoint that confirms the BFF proxy
+            # is operational. The homepage (/) renders static HTML even when BACKEND_URL is
+            # unreachable, so probing / gives a false-positive "ready" signal.
+            path: /api/health
             port: 3000
           initialDelaySeconds: 20
           periodSeconds: 10
         readinessProbe:
           httpGet:
-            path: /
+            path: /api/health
             port: 3000
           initialDelaySeconds: 10
           periodSeconds: 5
