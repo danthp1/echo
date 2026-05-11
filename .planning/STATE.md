@@ -3,11 +3,11 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Iterating on the UI
 status: planning
-stopped_at: Defining requirements
+stopped_at: Roadmap created — ready to plan Phase 10
 last_updated: "2026-05-11T13:00:00.000Z"
-last_activity: 2026-05-11 -- Milestone v1.1 started
+last_activity: 2026-05-11 -- v1.1 roadmap created (Phases 10–14)
 progress:
-  total_phases: 0
+  total_phases: 14
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -22,14 +22,14 @@ See: .planning/PROJECT.md (updated 2026-05-11)
 
 **Project code:** REDDIT
 **Core value:** Eine vollständig funktionsfähige Reddit-Alternative die lokal per Docker demonstriert und auf Kubernetes deployed werden kann — mit einem unverwechselbaren Midcentury-Print-Look der es von jedem anderen Klon unterscheidet.
-**Current focus:** Milestone v1.1 — Iterating on the UI
+**Current focus:** Milestone v1.1 — Iterating on the UI (Phase 10 next)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: Not started (roadmap complete, ready to plan Phase 10)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-05-11 — Milestone v1.1 started
+Status: Roadmap created
+Last activity: 2026-05-11 — v1.1 roadmap created (Phases 10–14)
 
 Progress: [███░░░░░░░] 33%
 
@@ -70,12 +70,15 @@ Recent decisions affecting current work:
 - Roadmap: INFRA requirements split — Docker Compose scaffold in Phase 1, K8s manifests in Phase 8
 - Roadmap: AUTH-05 (JWT gateway validation) assigned to Phase 8 (API Gateway) not Phase 2
 - Roadmap: Phases 5, 6, 7 all depend on Phase 4 but are independent of each other
+- Roadmap v1.1: Phases 11, 12, 13, 14 all depend on Phase 10 but are independent of each other — can be planned in parallel after Phase 10 completes
+- Roadmap v1.1: Phase 12 bundles Community page (UI-COMM-01–04) and Post detail (UI-POST-01–03) — natural co-location since post detail is accessed from community page
 
 ### Critical Pitfalls to Avoid (from research)
 
 - **Phase 3**: Add `PRIMARY KEY (user_id, post_id)` + `ON CONFLICT DO UPDATE` for vote idempotency; store `hot_score` as a DB column with index — never compute on read
 - **Phase 5**: Disable Elasticsearch `dynamic: true` before first index write; use `FetchMessage`/`CommitMessages` (not auto-commit) in Kafka consumers
 - **Phase 8**: Apply Kubernetes `NetworkPolicy` restricting service ingress to Traefik namespace only
+- **Phase 10**: Load Playfair Display + Hanken Grotesk from Google Fonts in layout.tsx; set CSS variables for all Soft Precision tokens in globals.css before any component work begins
 
 ### Pending Todos
 
@@ -99,6 +102,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-11T09:47:11.045Z
-Stopped at: Phase 9 context gathered
-Resume file: .planning/phases/09-next-js-frontend-design-system/09-CONTEXT.md
+Last session: 2026-05-11T13:00:00.000Z
+Stopped at: v1.1 roadmap created
+Resume file: .planning/ROADMAP.md (Phase 10 is next — use `/gsd-plan-phase 10`)

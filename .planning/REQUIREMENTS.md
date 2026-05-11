@@ -352,14 +352,42 @@ Design system overhaul and missing feature UIs. Design reference: `UI mocks/` + 
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| DS-01 – DS-08 | Phase 10 | Pending |
-| UI-AUTH-01 – UI-AUTH-02 | Phase 10 | Pending |
-| UI-FEED-01 – UI-FEED-04 | Phase 11 | Pending |
-| UI-COMM-01 – UI-COMM-04 | Phase 12 | Pending |
-| UI-PROF-01 – UI-PROF-03 | Phase 13 | Pending |
-| UI-POST-01 – UI-POST-03 | Phase 12 | Pending |
-| UI-MSG-01 – UI-MSG-03 | Phase 14 | Pending |
+| DS-01 | Phase 10 | Pending |
+| DS-02 | Phase 10 | Pending |
+| DS-03 | Phase 10 | Pending |
+| DS-04 | Phase 10 | Pending |
+| DS-05 | Phase 10 | Pending |
+| DS-06 | Phase 10 | Pending |
+| DS-07 | Phase 10 | Pending |
+| DS-08 | Phase 10 | Pending |
+| UI-AUTH-01 | Phase 10 | Pending |
+| UI-AUTH-02 | Phase 10 | Pending |
+| UI-FEED-01 | Phase 11 | Pending |
+| UI-FEED-02 | Phase 11 | Pending |
+| UI-FEED-03 | Phase 11 | Pending |
+| UI-FEED-04 | Phase 11 | Pending |
+| UI-COMM-01 | Phase 12 | Pending |
+| UI-COMM-02 | Phase 12 | Pending |
+| UI-COMM-03 | Phase 12 | Pending |
+| UI-COMM-04 | Phase 12 | Pending |
+| UI-POST-01 | Phase 12 | Pending |
+| UI-POST-02 | Phase 12 | Pending |
+| UI-POST-03 | Phase 12 | Pending |
+| UI-PROF-01 | Phase 13 | Pending |
+| UI-PROF-02 | Phase 13 | Pending |
+| UI-PROF-03 | Phase 13 | Pending |
+| UI-MSG-01 | Phase 14 | Pending |
+| UI-MSG-02 | Phase 14 | Pending |
+| UI-MSG-03 | Phase 14 | Pending |
 
 **Coverage:**
 - v1.1 requirements: 27 total
-- Unmapped: 0 ✓ (traceability updated after roadmap creation)
+- Mapped to phases: 27
+- Unmapped: 0 ✓
+
+**Phase distribution:**
+- Phase 10 (Design System + Auth Pages): DS-01–DS-08, UI-AUTH-01–UI-AUTH-02 — 10 requirements
+- Phase 11 (Home Feed): UI-FEED-01–UI-FEED-04 — 4 requirements
+- Phase 12 (Community Page + Post Detail): UI-COMM-01–UI-COMM-04, UI-POST-01–UI-POST-03 — 7 requirements
+- Phase 13 (User Profile Page): UI-PROF-01–UI-PROF-03 — 3 requirements
+- Phase 14 (Messaging Inbox): UI-MSG-01–UI-MSG-03 — 3 requirements

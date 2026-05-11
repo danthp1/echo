@@ -4,10 +4,13 @@
 
 A 9-phase build that delivers a production-grade Reddit clone on a Go microservices stack, deployed locally via Docker Compose and to Kubernetes. The build order is strictly dependency-driven: infrastructure first, then Auth (the universal blocker), then the core content loop (Posts, Comments), then discovery and communication services (Search, Messaging), then hardening (Moderation, Media), then the API gateway and Kubernetes manifests, and finally the Next.js frontend with the Midcentury Editorial design system. Each phase delivers a coherent, independently verifiable capability.
 
+**Milestone v1.1 (Phases 10–14):** Design system overhaul and missing feature UIs. All UI work targets the "Soft Precision / Editorial Echo" design system. Design reference: `UI mocks/` (6 screen PNGs + `code.html` with Tailwind config + `soft_precision/DESIGN.md` token spec). Phases 10–14 continue from where v1.0 left off.
+
 ## Phases
 
 **Phase Numbering:**
-- Integer phases (1–9): Planned milestone work
+- Integer phases (1–9): v1.0 milestone work
+- Integer phases (10–14): v1.1 milestone work
 - Decimal phases (e.g., 2.1): Urgent insertions via `/gsd-insert-phase`
 
 - [x] **Phase 1: Infrastructure Foundation** - Docker Compose scaffold, proto workspace, K8s namespace skeleton, all infra containers running (completed 2026-05-09)
@@ -19,6 +22,11 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
 - [ ] **Phase 7: Moderation + Media** - Mod actions, image upload to MinIO, OGP link preview scraping
 - [ ] **Phase 8: API Gateway + Kubernetes** - Traefik IngressRoute with JWT middleware, full K8s manifests, HPA, network policies
 - [ ] **Phase 9: Next.js Frontend + Design System** - Full UI with Midcentury Editorial design system, BFF proxy, SSR pages
+- [ ] **Phase 10: Design System + Auth Pages** - Soft Precision token overhaul, sidebar nav, branding, login/register pages rebuilt to mock
+- [ ] **Phase 11: Home Feed** - Editorial homepage layout with hero card, trending sidebar, and curated signals grid
+- [ ] **Phase 12: Community Page + Post Detail** - Community header/join/about, post detail with threaded comments and reply composer
+- [ ] **Phase 13: User Profile Page** - Profile page with avatar, karma stats, and Posts/Comments tab switcher
+- [ ] **Phase 14: Messaging Inbox** - Conversation list, chat view with message bubbles, and inline send composer
 
 ## Phase Details
 
@@ -225,12 +233,80 @@ Plans:
 - [x] 09-05-PLAN.md — User profile + search results + inbox/notifications
 **UI hint**: yes
 
+---
+
+## v1.1 Phases — Iterating on the UI
+
+Phases 10–14 deliver the "Soft Precision / Editorial Echo" design overhaul and four missing feature UIs. All phases depend on Phase 9 (the existing Next.js frontend) and work within the same `services/frontend/` Next.js codebase. Design tokens, fonts, and component primitives are established in Phase 10; all subsequent phases consume them.
+
+Design reference: `UI mocks/` — 6 screen PNGs, `code.html` (exact Tailwind config + font imports), and `soft_precision/DESIGN.md` (full token spec). The mock is design direction, not a pixel-perfect spec.
+
+### Phase 10: Design System + Auth Pages
+**Goal**: The app's visual identity is replaced with the Soft Precision system — new color tokens, typography, component primitives, sidebar navigation, and rebranding are live; login and register pages match the mock
+**Depends on**: Phase 9
+**Requirements**: DS-01, DS-02, DS-03, DS-04, DS-05, DS-06, DS-07, DS-08, UI-AUTH-01, UI-AUTH-02
+**Success Criteria** (what must be TRUE):
+  1. Every page uses the Soft Precision palette — Electric Blue `#0024c1` primary, off-white `#fbf9f8` background, and the full neutral scale from `DESIGN.md`; no legacy color values remain
+  2. All headings and display text render in Playfair Display; all body copy and UI labels render in Hanken Grotesk; both fonts load from Google Fonts
+  3. Interactive containers (buttons, inputs, cards) consistently use 16px corner radius; primary button is Electric Blue fill, secondary is outlined Electric Blue, ghost is text-only
+  4. The left sidebar navigation replaces the top navbar and shows Home, Popular, All sections, Create Post, Settings, and Help links; the app is titled "Editorial Echo"
+  5. The login page shows a centered card with the Editorial Echo logo, email + password fields, "Remember me" checkbox, "Forgot password?" link, and Sign In button; the register page shows "Join the Echo" heading, first + last name side-by-side, email, password with visibility toggle and character hint, and "Create Account →" button
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 11: Home Feed
+**Goal**: The home page presents content in the Soft Precision editorial magazine layout — a hero card, trending sidebar, and curated signals grid are all visible and populated with live data
+**Depends on**: Phase 10
+**Requirements**: UI-FEED-01, UI-FEED-02, UI-FEED-03, UI-FEED-04
+**Success Criteria** (what must be TRUE):
+  1. The home page renders a featured editorial hero card at the top — large image, category tag, read-time estimate, Playfair Display title, excerpt, and author avatar with name
+  2. A "Trending Discussion" sidebar panel displays the top posts with participant counts and "Join Thread →" links; it is visually distinct from the main feed column
+  3. A "Curated Signals" section below the hero shows a grid of smaller post cards drawn from live feed data
+  4. Every post card in the feed displays a `label-caps` category label, Playfair Display title, author name, vote count, and comment count — consistent with the DS-06 card spec
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 12: Community Page + Post Detail
+**Goal**: Users can visit any community and read any post — the community header, join/leave action, about sidebar, and the full post detail with threaded comments and reply composer all work against live data
+**Depends on**: Phase 10
+**Requirements**: UI-COMM-01, UI-COMM-02, UI-COMM-03, UI-COMM-04, UI-POST-01, UI-POST-02, UI-POST-03
+**Success Criteria** (what must be TRUE):
+  1. The community page header shows a banner image, community avatar, name, member count, and post count fetched from the API
+  2. The Join/Leave toggle button reflects the current user's membership state and updates immediately on click (optimistic update); unauthenticated users see a prompt to log in
+  3. The About sidebar displays the community description, creation date, and moderator list
+  4. Community post cards use the DS editorial card style with inline upvote/downvote vote controls and a visible score
+  5. The post detail page renders the full post body in an editorial reading layout (constrained max-width prose, generous line-height); the threaded comment tree shows vote controls per node; a logged-in user can submit an inline reply to any comment or the post root
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 13: User Profile Page
+**Goal**: Any user's profile page is fully functional — avatar, karma stats, Follow and Message buttons, and a Posts/Comments tab switcher all work with live data
+**Depends on**: Phase 10
+**Requirements**: UI-PROF-01, UI-PROF-02, UI-PROF-03
+**Success Criteria** (what must be TRUE):
+  1. The profile page shows the user's avatar, `u/handle`, bio, Post Karma counter, and Comment Karma counter sourced from the profiles API
+  2. Follow and Message action buttons are visible; the Message button navigates to the messaging inbox pre-addressed to that user
+  3. The Posts tab and Comments tab switcher works — clicking Posts shows a paginated editorial card grid of the user's posts; clicking Comments shows their comment history; the Saved tab is visible but labelled as not yet implemented
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 14: Messaging Inbox
+**Goal**: The messaging page presents a fully functional two-panel inbox — conversation list on the left, chat view on the right, with send capability
+**Depends on**: Phase 10
+**Requirements**: UI-MSG-01, UI-MSG-02, UI-MSG-03
+**Success Criteria** (what must be TRUE):
+  1. The left panel shows a list of conversations with avatar, name, message preview, and timestamp; a search input filters conversations by name
+  2. Clicking a conversation loads the chat view on the right — own messages appear right-aligned in Electric Blue bubbles; received messages appear left-aligned in gray bubbles; timestamps are shown per message
+  3. A logged-in user can type a message in the bottom composer and send it; the message appears immediately in the chat view (optimistic update)
+**Plans**: TBD
+**UI hint**: yes
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14
 
-Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other — they can be planned in parallel after Phase 4 completes.
+Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other — they can be planned in parallel after Phase 4 completes. Phases 11, 12, 13, and 14 depend on Phase 10 but are independent of each other — they can be planned in parallel after Phase 10 completes.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -243,3 +319,8 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | 7. Moderation + Media | 4/5 | Gap closure planned | - |
 | 8. API Gateway + Kubernetes | 0/4 | Planning complete | - |
 | 9. Next.js Frontend + Design System | 0/5 | Planning complete | - |
+| 10. Design System + Auth Pages | 0/TBD | Not started | - |
+| 11. Home Feed | 0/TBD | Not started | - |
+| 12. Community Page + Post Detail | 0/TBD | Not started | - |
+| 13. User Profile Page | 0/TBD | Not started | - |
+| 14. Messaging Inbox | 0/TBD | Not started | - |
