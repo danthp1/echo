@@ -5,23 +5,22 @@
 
 set -euo pipefail
 
-POSTGRES_POSTS_PORT=5433
-POSTGRES_AUTH_PORT=5436
+AUTH_CONTAINER=postgres-auth
+POSTS_CONTAINER=postgres-posts
 PG_USER=postgres
-PG_PASS=postgres
 
 echo "==> Seeding auth_db (users)..."
-PGPASSWORD=$PG_PASS psql -h localhost -p $POSTGRES_AUTH_PORT -U $PG_USER -d auth_db <<'SQL'
+docker exec -i "$AUTH_CONTAINER" psql -U "$PG_USER" -d auth_db <<'SQL'
 INSERT INTO users (id, email, username, password_hash, created_at, updated_at)
 VALUES
-  ('00000000-0000-0000-0000-000000000001', 'alice@example.com',   'alice',   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', now(), now()),
-  ('00000000-0000-0000-0000-000000000002', 'bob@example.com',     'bob',     '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', now(), now()),
-  ('00000000-0000-0000-0000-000000000003', 'charlie@example.com', 'charlie', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', now(), now())
+  ('00000000-0000-0000-0000-000000000001', 'alice@example.com',   'alice',   '$2a$10$Rmfa1qynMoE80XqPVtvhsuz2l5Cqmw4dUeptjMzCWmE.Qk48VL3am', now(), now()),
+  ('00000000-0000-0000-0000-000000000002', 'bob@example.com',     'bob',     '$2a$10$Rmfa1qynMoE80XqPVtvhsuz2l5Cqmw4dUeptjMzCWmE.Qk48VL3am', now(), now()),
+  ('00000000-0000-0000-0000-000000000003', 'charlie@example.com', 'charlie', '$2a$10$Rmfa1qynMoE80XqPVtvhsuz2l5Cqmw4dUeptjMzCWmE.Qk48VL3am', now(), now())
 ON CONFLICT (email) DO NOTHING;
 SQL
 
 echo "==> Seeding posts_db (communities, members, posts)..."
-PGPASSWORD=$PG_PASS psql -h localhost -p $POSTGRES_POSTS_PORT -U $PG_USER -d posts_db <<'SQL'
+docker exec -i "$POSTS_CONTAINER" psql -U "$PG_USER" -d posts_db <<'SQL'
 -- Communities
 INSERT INTO communities (id, name, slug, description, creator_id, member_count, created_at, updated_at)
 VALUES

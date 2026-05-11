@@ -13,6 +13,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"net"
@@ -222,6 +223,36 @@ func main() {
 		fmt.Fprint(w, "ok")
 	}); err != nil {
 		logger.Fatal("failed to register /healthz handler", zap.Error(err))
+	}
+
+	// ── GET /api/communities — list all communities (no proto equivalent) ─────────
+	if err := gwmux.HandlePath("GET", "/api/communities", func(w http.ResponseWriter, r *http.Request, _ map[string]string) {
+		type communityItem struct {
+			ID          string `json:"id"`
+			Name        string `json:"name"`
+			Slug        string `json:"slug"`
+			Description string `json:"description"`
+			MemberCount int    `json:"memberCount"`
+		}
+		rows, err := pool.Query(r.Context(),
+			`SELECT id, name, slug, description, member_count FROM communities ORDER BY member_count DESC, name ASC`)
+		if err != nil {
+			http.Error(w, "query failed", http.StatusInternalServerError)
+			return
+		}
+		defer rows.Close()
+		communities := make([]communityItem, 0)
+		for rows.Next() {
+			var c communityItem
+			if err := rows.Scan(&c.ID, &c.Name, &c.Slug, &c.Description, &c.MemberCount); err != nil {
+				continue
+			}
+			communities = append(communities, c)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(communities) //nolint:errcheck
+	}); err != nil {
+		logger.Fatal("failed to register GET /api/communities handler", zap.Error(err))
 	}
 
 	// ── HTTP mux: wraps grpc-gateway + raw upload handler ────────────────────────
