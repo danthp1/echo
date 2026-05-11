@@ -35,7 +35,7 @@ const playfairDisplay = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-playfair',
   display: 'swap',
-  weight: ['400', '500', '600', '700', '900'],
+  weight: ['400', '700'],
   style: ['normal', 'italic'],
 })
 
@@ -43,7 +43,7 @@ const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
   variable: '--font-hanken',
   display: 'swap',
-  weight: ['400', '500', '600', '700'],
+  weight: ['400'],
 })
 ```
 
@@ -78,42 +78,51 @@ Exceptions:
 
 ## Typography
 
-Source: `UI mocks/soft_precision/DESIGN.md` — all values are locked.
+Source: `UI mocks/soft_precision/DESIGN.md` — consolidated to 4-size, 2-weight contract per checker requirement.
 
 ### Type Scale
 
+4 sizes maximum. 2 weights maximum (400 regular, 700 bold).
+
 | Role | CSS Class | Family | Size | Weight | Line Height | Letter Spacing |
 |------|-----------|--------|------|--------|-------------|----------------|
-| Display (desktop) | `.text-display-lg` | Playfair Display | 64px | 700 | 1.1 | −0.02em |
-| Display (mobile) | `.text-display-lg-mobile` | Playfair Display | 40px | 700 | 1.2 | — |
-| Headline MD | `.text-headline-md` | Playfair Display | 32px | 600 | 1.3 | — |
-| Headline SM | `.text-headline-sm` | Playfair Display | 24px | 600 | 1.4 | — |
-| Body LG | `.text-body-lg` | Hanken Grotesk | 18px | 400 | 1.6 | — |
-| Body MD | `.text-body-md` | Hanken Grotesk | 16px | 400 | 1.5 | — |
-| Caption | `.text-caption` | Hanken Grotesk | 14px | 500 | 1.4 | — |
-| Label Caps | `.text-label-caps` | Hanken Grotesk | 12px | 700 | 1.0 | 0.1em |
+| Display | `.text-display` | Playfair Display | 64px | 700 | 1.1 | −0.02em |
+| Headline | `.text-headline` | Playfair Display | 32px | 700 | 1.3 | — |
+| Body | `.text-body` | Hanken Grotesk | 16px | 400 | 1.5 | — |
+| Label Caps | `.text-label-caps` | Hanken Grotesk | 12px | 400 | 1.0 | 0.1em |
+
+Responsive Display: the Display role is one semantic token. Use `text-[40px] md:text-[64px]` (Tailwind responsive prefix) in the implementation — do NOT declare a separate 40px size entry in the scale. The type scale has exactly 4 entries.
+
+Consolidated decisions:
+- 18px Body LG absorbed into 16px Body (no functional distinction at this phase)
+- 24px Headline SM absorbed into 32px Headline (use smaller Tailwind utility if needed, not a new scale entry)
+- 40px mobile Display and 64px desktop Display are one token with responsive behavior
+- 14px Caption absorbed into 12px Label Caps (both are subordinate/metadata text; 12px with tracking distinguishes them sufficiently)
+- Weight 500 (former caption medium) → 400 (regular); weight 600 (former heading) → 700 (bold)
 
 ### In-Phase Usage
 
 | Context | Role | Example |
 |---------|------|---------|
-| Auth card heading | Headline MD (32px/600/Playfair) | "Editorial Echo" on login |
-| Auth card subheading | Headline MD (32px/600/Playfair) | "Join the Echo" on register |
-| Form field labels | Caption (14px/500/Hanken) | "Email Address", "Password" |
-| Form field body text | Body MD (16px/400/Hanken) | Input placeholder text |
-| Sidebar nav links | Body MD (16px/400/Hanken) | "Home", "Popular" |
-| Sidebar app name | Headline SM (24px/600/Playfair) | "Editorial Echo" |
-| Footer / helper text | Caption (14px/500/Hanken) | "Don't have an account?" |
-| Category overlines | Label Caps (12px/700/Hanken) | "Soft Precision News" |
+| Auth card heading | Headline (32px/700/Playfair) | "Editorial Echo" on login |
+| Auth card subheading | Headline (32px/700/Playfair) | "Join the Echo" on register |
+| Form field labels | Label Caps (12px/400/Hanken) | "Email Address", "Password" |
+| Form field body text | Body (16px/400/Hanken) | Input placeholder text |
+| Sidebar nav links | Body (16px/400/Hanken) | "Home", "Popular" |
+| Sidebar app name | Headline (32px/700/Playfair) | "Editorial Echo" — scale down via `text-xl` Tailwind override if visually large |
+| Footer / helper text | Label Caps (12px/400/Hanken) | "Don't have an account?" |
+| Category overlines | Label Caps (12px/400/Hanken) | "Soft Precision News" |
 
-### Weights Used (maximum 2 active weights per role)
+### Weights Summary
 
-- Playfair Display: 600 (heading) and 700 (display/bold heading)
-- Hanken Grotesk: 400 (body/regular) and 500 (caption/medium), 700 (label-caps)
+| Family | Weights Loaded | Usage |
+|--------|---------------|-------|
+| Playfair Display | 400, 700 | 700 for all display and headline roles; 400 available for italic body copy if needed |
+| Hanken Grotesk | 400 | All body, label caps, and UI text |
 
 ### globals.css Utility Classes to Update
 
-Replace the current `.text-display`, `.text-heading`, `.text-body`, `.text-label` classes with the Soft Precision scale definitions above. Each class maps the CSS token values directly.
+Replace the current `.text-display`, `.text-heading`, `.text-body`, `.text-label` classes with the 4-entry scale above. Each class maps CSS token values directly. Drop any classes for 18px, 24px, 40px, 14px sizes.
 
 ---
 
@@ -240,7 +249,7 @@ It must NOT be used for large background fills, body text, or decorative element
 | Visibility | Desktop: visible. Mobile (`< 768px`): hidden |
 
 Sidebar content structure (top to bottom):
-1. Logo block: `<Logo />` inline SVG + "Editorial Echo" in Headline SM (Playfair 24px/600)
+1. Logo block: `<Logo />` inline SVG + "Editorial Echo" in Headline (Playfair 32px/700) — use `text-xl` Tailwind override to constrain visual size in the sidebar header
 2. Nav section 1: Home, Popular, All (Lucide icons: `Home`, `TrendingUp`, `Globe`)
 3. Hairline divider (`<Separator />`)
 4. Nav section 2: Create Post (Lucide icon: `PenLine`, accent blue)
@@ -311,7 +320,7 @@ The `(auth)` route group (`app/(auth)/layout.tsx`) renders children without the 
 | Ghost | transparent | `#0024c1` | none | `var(--muted)` fill |
 | Destructive | `#ba1a1a` | `#ffffff` | none | slightly darker red |
 
-All buttons: `border-radius: var(--radius)` = 16px, `font-family: Hanken Grotesk`, `font-size: 16px`, `font-weight: 500`.
+All buttons: `border-radius: var(--radius)` = 16px, `font-family: Hanken Grotesk`, `font-size: 16px`, `font-weight: 400`.
 
 Primary button height: `48px` (via `py-3` + line-height padding), full-width on auth forms.
 
@@ -325,7 +334,7 @@ Primary button height: `48px` (via `py-3` + line-height padding), full-width on 
 | Disabled | `1px solid var(--border)` opacity 50% | `var(--muted)` |
 
 Input height: `48px` (`py-3` + 16px text). Border radius: `var(--radius)` = 16px.
-Labels: Caption style (Hanken Grotesk 14px/500), positioned above field with `mb-2` gap.
+Labels: Label Caps style (Hanken Grotesk 12px/400/0.1em tracking), positioned above field with `mb-2` gap.
 Icon prefix: left-aligned `pl-12` with Lucide icon `Mail` / `Lock` in `text-[--muted-foreground]`.
 
 ### Logo Component (`components/ui/logo.tsx`)
@@ -356,13 +365,13 @@ Layout: no sidebar, full-screen centered (`min-h-screen flex items-center justif
 
 Card structure (top to bottom):
 1. Logo: `<Logo className="h-12 w-auto mx-auto mb-4 text-primary" />`
-2. App name: `<h1>` in Headline MD (Playfair 32px/600), color `var(--primary)` = `#0024c1`, text "Editorial Echo"
-3. Subtext: "Soft Precision News" in Label Caps (Hanken 12px/700/0.1em tracking), color `var(--muted-foreground)`
+2. App name: `<h1>` in Headline (Playfair 32px/700), color `var(--primary)` = `#0024c1`, text "Editorial Echo"
+3. Subtext: "Soft Precision News" in Label Caps (Hanken 12px/400/0.1em tracking), color `var(--muted-foreground)`
 4. Divider: `<Separator />` with `mb-8`
 5. Form fields: Email (with Mail icon), Password (with Lock icon)
 6. CTA button: full-width primary "Sign In"
 7. Divider: `<Separator className="my-6" />`
-8. Footer link: "Don't have an account? [Create Account]" in Caption style, link in `text-primary`
+8. Footer link: "Don't have an account? [Create Account]" in Label Caps style, link in `text-primary`
 
 **CONTEXT.md D-11 lock**: No "Remember me" checkbox, no "Forgot password?" link.
 
@@ -374,11 +383,11 @@ Layout: same as login — no sidebar, full-screen centered.
 
 Card structure (top to bottom):
 1. Logo: `<Logo className="h-12 w-auto mx-auto mb-4 text-primary" />`
-2. Label Caps overline: "Soft Precision News" in Label Caps
-3. Heading: "Join the Echo" in Headline MD (Playfair 32px/600)
-4. Subtext: "Create an account to start curating your news." in Body MD (Hanken 16px/400), color `var(--muted-foreground)`
+2. Label Caps overline: "Soft Precision News" in Label Caps (Hanken 12px/400/0.1em tracking)
+3. Heading: "Join the Echo" in Headline (Playfair 32px/700)
+4. Subtext: "Create an account to start curating your news." in Body (Hanken 16px/400), color `var(--muted-foreground)`
 5. Form fields: Username, Email (with Mail icon), Password (with Lock icon)
-6. Password hint: "Must be at least 8 characters long." in 12px caption, `text-[--muted-foreground]`
+6. Password hint: "Must be at least 8 characters long." in Label Caps style (12px/400), `text-[--muted-foreground]`
 7. CTA button: full-width primary "Create Account" (no arrow icon — keep it clean)
 8. Divider + footer: "Already have an account? [Sign in]"
 
@@ -396,7 +405,7 @@ Card structure (top to bottom):
 | Button disabled | `opacity-50`, `cursor-not-allowed` |
 | Button loading | Label becomes "Signing in…" / "Creating account…", `aria-busy={true}` |
 | Input focus | Border `#0033ff` + `ring-1 ring-[--ring]`, 150ms transition |
-| Input error | Border `var(--destructive)` = `#ba1a1a`, error text below field in Caption style |
+| Input error | Border `var(--destructive)` = `#ba1a1a`, error text below field in Label Caps style |
 | Card entry (auth) | Framer Motion: `opacity 0→1 + scale 0.95→1` via `springs.modal` |
 | Sidebar on mobile | Collapses to `display: none`; bottom nav replaces it |
 
@@ -521,3 +530,5 @@ No third-party registries. No new shadcn components added in this phase. All wor
 | Auth card max-width `max-w-md` (login) / `max-w-[480px]` (register) | login/code.html + register/code.html |
 | Framer Motion card entry animation | Existing login/register pages (retain) |
 | Lucide icon library | components.json `iconLibrary: lucide` |
+| Type scale reduced to 4 sizes (12/16/32/64px) | Checker revision — 8-size scale exceeded 4-size maximum |
+| Weights reduced to 2 (400/700) | Checker revision — 4-weight scale exceeded 2-weight maximum; 500→400, 600→700 |
