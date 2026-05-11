@@ -20,7 +20,7 @@ export function ProfileHeader({ username, createdAt, displayName }: ProfileHeade
     <div className="mb-6">
       <div className="flex items-center gap-4 mb-4">
         {/* Avatar with initials — no image upload in v1 */}
-        <Avatar className="h-16 w-16 text-lg">
+        <Avatar className="h-20 w-20 text-lg">
           <AvatarFallback className="bg-muted text-muted-foreground font-display font-bold">
             {initials}
           </AvatarFallback>
@@ -31,6 +31,12 @@ export function ProfileHeader({ username, createdAt, displayName }: ProfileHeade
           <h1 className="text-heading font-display font-bold text-foreground leading-tight">
             u/{username}
           </h1>
+          {/* Display name / subtitle — "Curator of..." style */}
+          {displayName && (
+            <p className="text-body text-muted-foreground italic mt-0.5">
+              {displayName}
+            </p>
+          )}
           {/* Member since */}
           <p className="text-label text-muted-foreground mt-1">
             Member since {formatRelativeTime(createdAt)}

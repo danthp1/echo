@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { ImageUploader } from '@/components/media/image-uploader'
+import { EditorialRule } from '@/components/ui/editorial-rule'
 import { apiPost } from '@/lib/api'
 import { springs } from '@/lib/springs'
 import {
@@ -168,7 +169,8 @@ export default function SubmitPage({ params }: PageProps) {
           </nav>
 
           {/* Page heading */}
-          <h1 className="text-heading font-display font-bold text-foreground mb-[var(--space-xl)]">
+          <EditorialRule label="New Post" />
+          <h1 className="text-headline font-display font-bold text-foreground mb-[var(--space-xl)]">
             Create a Post
           </h1>
 

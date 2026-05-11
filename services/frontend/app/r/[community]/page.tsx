@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation'
 import { FeedList } from '@/components/feed/feed-list'
 import { SortBar } from '@/components/feed/sort-bar'
 import { CommunitySidebar } from '@/components/community/community-sidebar'
+import { Separator } from '@/components/ui/separator'
+import { EditorialRule } from '@/components/ui/editorial-rule'
 import type { Community, PostsPage } from '@/lib/types'
 import { BACKEND_URL } from '@/lib/api'
 // WR-01: Removed local BACKEND_URL declaration — was falling back to 'http://localhost:8080'
@@ -74,7 +76,7 @@ export default async function CommunityPage({ params, searchParams }: PageProps)
         <div className="lg:col-span-8 space-y-[var(--space-lg)]">
           {/* Community header */}
           <header>
-            <h1 className="text-display font-display font-bold text-foreground mb-1">
+            <h1 className="text-display font-display font-bold text-foreground mb-2">
               r/{community}
             </h1>
             {communityData.description && (
@@ -83,6 +85,11 @@ export default async function CommunityPage({ params, searchParams }: PageProps)
               </p>
             )}
           </header>
+
+          <Separator />
+
+          {/* Editorial rule before feed */}
+          <EditorialRule label="Feed" />
 
           {/* Sort bar */}
           <SortBar

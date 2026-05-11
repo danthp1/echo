@@ -6,6 +6,7 @@ import { PostCard } from '@/components/feed/post-card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { EditorialRule } from '@/components/ui/editorial-rule'
 import type { Post } from '@/lib/types'
 
 interface SearchPageProps {
@@ -60,6 +61,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       >
         {/* Results area: 8 cols */}
         <div className="lg:col-span-8">
+          {/* Editorial rule header */}
+          <EditorialRule label="Search" />
+
           {/* Header */}
           <div className="mb-6">
             {q ? (
