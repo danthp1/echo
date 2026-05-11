@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { use, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -51,18 +51,11 @@ interface PageProps {
 }
 
 export default function SubmitPage({ params }: PageProps) {
-  // Next.js 15+ async params — use React.use() or handle in a sync way
-  // For client components we extract from URL
-  const [community, setCommunity] = useState<string>('')
+  // CR-03: Use React.use() to unwrap the async params Promise synchronously in client components.
+  // This replaces the broken window.location.pathname hack that failed on SSR and violated
+  // React's rules (calling setCommunity during render caused potential infinite loops).
+  const { community } = use(params)
   const router = useRouter()
-
-  // Extract community from URL path since we can't use async params in 'use client'
-  if (!community && typeof window !== 'undefined') {
-    const match = window.location.pathname.match(/\/r\/([^/]+)\/submit/)
-    if (match?.[1]) {
-      setCommunity(match[1])
-    }
-  }
 
   const [postType, setPostType] = useState<'text' | 'link' | 'image'>('text')
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null)
@@ -155,8 +148,6 @@ export default function SubmitPage({ params }: PageProps) {
     }
   }
 
-  const communityDisplay = community || '[community]'
-
   return (
     <ToastProvider>
       <main className="min-h-screen py-[var(--space-2xl)]">
@@ -167,10 +158,10 @@ export default function SubmitPage({ params }: PageProps) {
             className="flex items-center gap-1 text-label text-muted-foreground mb-[var(--space-lg)]"
           >
             <Link
-              href={`/r/${communityDisplay}`}
+              href={`/r/${community}`}
               className="hover:text-foreground transition-colors"
             >
-              r/{communityDisplay}
+              r/{community}
             </Link>
             <ChevronRight className="h-3 w-3" aria-hidden="true" />
             <span className="text-foreground">Submit</span>
