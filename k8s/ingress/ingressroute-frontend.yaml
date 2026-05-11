@@ -1,7 +1,27 @@
+---
+# WR-02: Added websecure (HTTPS) entrypoint and HTTP→HTTPS redirect middleware.
+# Without TLS, the session cookie's secure flag prevents it from being set in production,
+# silently breaking authentication even though the cookie handler is correct.
+#
+# Prerequisites:
+# - A Traefik certResolver named 'letsencrypt' must be configured in static config
+#   (or swap for your cert resolver name, e.g., 'le-staging' for testing)
+# - The redirect-to-https middleware must exist in the same namespace (see below)
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-to-https
+  namespace: reddit-clone
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: frontend
+  name: frontend-http
   namespace: reddit-clone
 spec:
   entryPoints:
@@ -10,6 +30,26 @@ spec:
   - match: PathPrefix(`/`)
     kind: Rule
     priority: 1
+    middlewares:
+    - name: redirect-to-https
     services:
     - name: frontend
       port: 3000
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: frontend
+  namespace: reddit-clone
+spec:
+  entryPoints:
+    - websecure
+  routes:
+  - match: PathPrefix(`/`)
+    kind: Rule
+    priority: 1
+    services:
+    - name: frontend
+      port: 3000
+  tls:
+    certResolver: letsencrypt
