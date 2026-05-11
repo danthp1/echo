@@ -44,6 +44,13 @@ export function VoteStrip({
     (initialVote as 1 | -1 | 0) ?? 0
   )
 
+  // WR-08: Track the last server-confirmed score/vote via refs.
+  // Using state for rollback causes stale-closure bugs under rapid successive votes:
+  // the second mutation's onError rolls back to the first mutation's optimistic state
+  // rather than the true server state. Refs always read the latest committed value.
+  const serverScore = React.useRef(initialScore)
+  const serverVote = React.useRef<1 | -1 | 0>((initialVote as 1 | -1 | 0) ?? 0)
+
   // Invalidate the right query key after vote
   const getQueryKey = React.useCallback(() => {
     if (targetType === 'post') return postKeys.detail(targetId)
@@ -57,27 +64,34 @@ export function VoteStrip({
       })
     },
     onMutate: async (direction) => {
-      // Optimistic update
+      // Optimistic update — calculate delta from the server-confirmed baseline (WR-08)
       await queryClient.cancelQueries({ queryKey: getQueryKey() })
-      const previousScore = optimisticScore
-      const previousVote = optimisticVote
 
-      // Calculate new score
-      const scoreDelta = direction - optimisticVote
-      setOptimisticScore((prev) => prev + scoreDelta)
+      // Calculate new score relative to the last server-confirmed score
+      const scoreDelta = direction - serverVote.current
+      setOptimisticScore(serverScore.current + scoreDelta)
       setOptimisticVote(direction)
 
-      return { previousScore, previousVote }
+      return { previousScore: serverScore.current, previousVote: serverVote.current }
     },
     onError: (_err, _direction, context) => {
-      // Rollback on error
+      // Rollback to last server-confirmed state (WR-08: not the stale closure snapshot)
       if (context) {
         setOptimisticScore(context.previousScore)
         setOptimisticVote(context.previousVote)
       }
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: getQueryKey() })
+    onSettled: (_data, _error) => {
+      // Update server baseline from query cache after settlement
+      queryClient.invalidateQueries({ queryKey: getQueryKey() }).then(() => {
+        // Refresh refs from the updated cache if the mutation succeeded
+        if (_data) {
+          serverScore.current = _data.score
+          serverVote.current = _data.user_vote
+          setOptimisticScore(_data.score)
+          setOptimisticVote(_data.user_vote)
+        }
+      })
     },
   })
 
