@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: search-service
+  namespace: reddit-clone
+  labels:
+    app: search-service
+spec:
+  selector:
+    app: search-service
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+  - name: grpc
+    port: 50053
+    targetPort: 50053

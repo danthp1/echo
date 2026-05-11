@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: search-service
+  namespace: reddit-clone
+  labels:
+    app: search-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: search-service
+  template:
+    metadata:
+      labels:
+        app: search-service
+    spec:
+      containers:
+      - name: search-service
+        image: reddit-clone/search-service:latest
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50053
+          name: grpc
+        env:
+        - name: ES_ADDR
+          value: "http://elasticsearch.reddit-infra.svc.cluster.local:9200"
+        - name: KAFKA_BROKERS
+          value: "kafka.reddit-infra.svc.cluster.local:19092"
+        - name: GRPC_PORT
+          value: "50053"
+        - name: HTTP_PORT
+          value: "8080"
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5

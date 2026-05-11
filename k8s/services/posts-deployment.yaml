@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: posts-service
+  namespace: reddit-clone
+  labels:
+    app: posts-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: posts-service
+  template:
+    metadata:
+      labels:
+        app: posts-service
+    spec:
+      containers:
+      - name: posts-service
+        image: reddit-clone/posts-service:latest
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50052
+          name: grpc
+        env:
+        - name: DB_URL
+          valueFrom:
+            secretKeyRef:
+              name: posts-db-secret
+              key: DB_URL
+        - name: REDIS_ADDR
+          value: "redis.reddit-infra.svc.cluster.local:6379"
+        - name: KAFKA_BROKERS
+          value: "kafka.reddit-infra.svc.cluster.local:19092"
+        - name: GRPC_PORT
+          value: "50052"
+        - name: HTTP_PORT
+          value: "8080"
+        - name: AUTH_GRPC_ADDR
+          value: "auth-service.reddit-clone.svc.cluster.local:50051"
+        - name: MINIO_ENDPOINT
+          value: "minio.reddit-infra.svc.cluster.local:9000"
+        - name: MINIO_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: minio-secret
+              key: MINIO_ACCESS_KEY
+        - name: MINIO_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: minio-secret
+              key: MINIO_SECRET_KEY
+        - name: MINIO_BUCKET
+          value: "posts-images"
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5

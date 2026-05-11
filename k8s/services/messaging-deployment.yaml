@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: messaging-service
+  namespace: reddit-clone
+  labels:
+    app: messaging-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: messaging-service
+  template:
+    metadata:
+      labels:
+        app: messaging-service
+    spec:
+      containers:
+      - name: messaging-service
+        image: reddit-clone/messaging-service:latest
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 50054
+          name: grpc
+        env:
+        - name: DB_URL
+          valueFrom:
+            secretKeyRef:
+              name: messaging-db-secret
+              key: DB_URL
+        - name: REDIS_ADDR
+          value: "redis.reddit-infra.svc.cluster.local:6379"
+        - name: KAFKA_BROKERS
+          value: "kafka.reddit-infra.svc.cluster.local:19092"
+        - name: GRPC_PORT
+          value: "50054"
+        - name: HTTP_PORT
+          value: "8080"
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "256Mi"
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
