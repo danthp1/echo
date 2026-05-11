@@ -1,10 +1,14 @@
 ---
 phase: 10-design-system-auth-pages
-reviewed: 2026-05-11T00:00:00Z
+reviewed: 2026-05-11T12:00:00Z
 depth: standard
-files_reviewed: 9
+files_reviewed: 13
 files_reviewed_list:
   - services/frontend/components/ui/logo.tsx
+  - services/frontend/public/logoecho.svg
+  - services/frontend/components/layout/__tests__/sidebar.test.tsx
+  - services/frontend/app/(auth)/login/__tests__/login.test.tsx
+  - services/frontend/app/(auth)/register/__tests__/register.test.tsx
   - services/frontend/app/globals.css
   - services/frontend/components/layout/sidebar.tsx
   - services/frontend/components/layout/bottom-nav.tsx
@@ -12,25 +16,25 @@ files_reviewed_list:
   - services/frontend/app/(auth)/layout.tsx
   - services/frontend/app/(auth)/login/page.tsx
   - services/frontend/app/(auth)/register/page.tsx
-  - services/frontend/lib/auth-client.ts
+  - services/frontend/components/ui/button.tsx
 findings:
-  critical: 3
-  warning: 5
-  info: 4
-  total: 12
+  critical: 5
+  warning: 6
+  info: 5
+  total: 16
 status: issues_found
 ---
 
 # Phase 10: Code Review Report
 
-**Reviewed:** 2026-05-11T00:00:00Z
+**Reviewed:** 2026-05-11T12:00:00Z
 **Depth:** standard
-**Files Reviewed:** 9
+**Files Reviewed:** 13
 **Status:** issues_found
 
 ## Summary
 
-This phase delivers the design system foundation (CSS tokens, typography, Tailwind v4 theme), layout shell (root layout, sidebar, bottom nav), auth page pair (login/register), and the client-side auth utility. The visual and structural work is largely solid. Three blockers require fixing before this code ships: an open redirect bypass in the login page, a logout call that silently discards errors and leaves the session cookie alive, and a password-strength mismatch that misleads users. Five warnings cover a React Query anti-pattern, missing ARIA attributes, an `aria-label` / `sr-only` redundancy, duplicate CSS class definitions, and an unguarded `decodeURIComponent` call. Four info items cover minor quality concerns.
+This phase delivers the design system foundation (CSS tokens, typography, Tailwind v4 theme), the layout shell (root layout, sidebar, bottom nav), the auth page pair (login/register), the Logo component, the Button component, the static SVG asset, and test suites for sidebar and auth pages. The structural and visual work is largely sound. Five blockers must be resolved before shipping: an open redirect bypass in the login page, a logout that silently discards network errors leaving the session cookie alive, a password-strength mismatch that misleads users, a `Button` ghost variant using a background color as a text color rendering near-invisible text, and a `Sidebar` test suite that will crash at runtime due to a missing React Query provider. Six warnings cover a React Query cache invalidation gap, missing ARIA linkage between inputs and errors, a bottom-nav `sr-only` label hiding text from sighted users, duplicate CSS class definitions, a stacking-context gap in the auth layout, and a `logout()` unhandled-promise call site. Five info items cover minor quality and naming concerns.
 
 ---
 
@@ -38,9 +42,9 @@ This phase delivers the design system foundation (CSS tokens, typography, Tailwi
 
 ### CR-01: Open Redirect — `decodeURIComponent` Applied Before Protocol Check
 
-**File:** `services/frontend/app/(auth)/login/page.tsx:62-64`
+**File:** `services/frontend/app/(auth)/login/page.tsx:61-66`
 
-**Issue:** The `from` parameter is validated with `startsWith('/')` and `!includes('://')` _before_ calling `decodeURIComponent`. An attacker can bypass this check by encoding the colon: `?from=%2F%2Fevil.com%2Fpath` passes `startsWith('/')` and does not contain `://` as a raw string. After `decodeURIComponent` it becomes `//evil.com/path`, which browsers treat as a protocol-relative URL. `router.push('//evil.com/path')` will navigate off-site. The validation and decode order must be swapped — decode first, then validate.
+**Issue:** The `from` parameter is validated with `startsWith('/')` and `!includes('://')` _before_ calling `decodeURIComponent`. An attacker can bypass this check by encoding the colon: `?from=%2F%2Fevil.com%2Fpath` passes `startsWith('/')` (the raw string begins with `%2F`) and does not contain `://` as a literal sequence. After `decodeURIComponent` it becomes `//evil.com/path`, which browsers treat as a protocol-relative URL. `router.push('//evil.com/path')` navigates off-site. The validation and decode order must be swapped — decode first, then validate.
 
 **Fix:**
 ```ts
@@ -50,7 +54,7 @@ const decoded = rawFrom ? decodeURIComponent(rawFrom) : null
 const redirectTo =
   decoded &&
   decoded.startsWith('/') &&
-  !decoded.startsWith('//') &&  // block protocol-relative URLs
+  !decoded.startsWith('//') &&   // block protocol-relative URLs
   !decoded.includes('://')
     ? decoded
     : '/'
@@ -63,11 +67,7 @@ router.push(redirectTo)
 
 **File:** `services/frontend/lib/auth-client.ts:33-35`
 
-**Issue:** `logout()` fires a POST to `/api/auth/logout` with no error handling and no `await` on the result. If the network request fails or the server returns a non-2xx response, the function returns normally and the caller (sidebar Sign Out button) receives no signal. The UI shows the user as signed out while the HttpOnly session cookie remains valid on the server. This means the user's session is not actually terminated — a subsequent tab still has an authenticated session.
-
-Two compounding problems:
-1. The function `await`s the fetch (correct) but never checks `response.ok`.
-2. The call site in `sidebar.tsx:90` is `onClick={() => logout()}` — the returned Promise is not awaited, so even a thrown error is an unhandled promise rejection.
+**Issue:** `logout()` fires a POST to `/api/auth/logout` but never checks `response.ok`. If the server returns a non-2xx response the function returns normally and the call site in `sidebar.tsx:90` receives no error signal. The UI shows the user as signed out while the HttpOnly session cookie remains valid on the server — the user's session is not actually terminated. A concurrent tab will continue to have an authenticated session. The call site compounds the problem: `onClick={() => logout()}` does not await the async function, so even a thrown error becomes an unhandled promise rejection.
 
 **Fix:**
 ```ts
@@ -79,67 +79,105 @@ export async function logout(): Promise<void> {
   }
 }
 
-// sidebar.tsx — handle the promise
+// sidebar.tsx — handle the promise and navigate on success
 onClick={async () => {
   try {
     await logout()
     router.push('/login')
     router.refresh()
   } catch {
-    // surface error to the user (toast, etc.)
+    // surface to user via toast or inline error
   }
 }}
 ```
 
 ---
 
-### CR-03: Password Hint Contradicts Schema — Users Accept Weak Passwords
+### CR-03: Password Hint Contradicts Schema — Users Submit Passwords Below Stated Minimum
 
 **File:** `services/frontend/app/(auth)/register/page.tsx:147-149`
 
-**Issue:** The hint text reads "Must be at least 8 characters long." but the zod schema at line 27 enforces `min(6, ...)`. A user who reads the hint, enters an 8-character password, then updates the UI to 7 characters will see no error — the form submits, but the message told them the minimum is 8. The inverse is equally broken: a user typing exactly 6 or 7 characters gets no client-side error, yet the hint says they are below the required length. The frontend and the displayed requirement are out of sync.
-
-Either raise the schema minimum to 8 (the correct security floor — NIST 800-63B recommends ≥8) or change the hint to "at least 6 characters." The schema should be the source of truth.
+**Issue:** The hint text at line 148 reads "Must be at least 8 characters long." but the zod schema at line 27 enforces `min(6, ...)`. A user typing 6 or 7 characters sees no validation error (the schema accepts them) yet the hint claims their password is too short. Conversely, a user who carefully reads the hint and enters 8 characters may later shorten to 7 in an edit — the form submits fine while the displayed requirement says it should fail. The frontend lies to the user about the security requirement.
 
 **Fix:**
 ```ts
-// register/page.tsx — raise schema to match UX promise
+// register/page.tsx — raise schema to match the UX promise
 password: z.string().min(8, 'Password must be at least 8 characters.'),
 
-// and remove the static hint paragraph (line 147-149)
-// so the dynamic zod error message is the single source of truth
+// Remove the static hint paragraph (lines 147-149) entirely.
+// The dynamic zod error message becomes the single source of truth.
+```
+
+---
+
+### CR-04: Button `ghost` Variant Uses Background Color Token as Text Color
+
+**File:** `services/frontend/components/ui/button.tsx:19`
+
+**Issue:** The `ghost` variant is defined as `'hover:bg-accent/10 hover:text-accent'`. The `--accent` token is `#dfe0ff` (light lavender — a near-white background fill). Using it as a foreground text color renders nearly invisible text on the light-mode background (`--background: #fbf9f8`). The correct token for text on an accent-colored surface is `accent-foreground` (`--accent-foreground: #000d60`, a dark navy). Any ghost button in the current UI (including the "Sign Out" button in the sidebar) will show unreadable hover text.
+
+**Fix:**
+```ts
+ghost: 'hover:bg-accent/10 hover:text-accent-foreground',
+```
+
+---
+
+### CR-05: Sidebar Test Suite Crashes — Missing React Query Provider
+
+**File:** `services/frontend/components/layout/__tests__/sidebar.test.tsx:6-9`
+
+**Issue:** `<Sidebar />` is a `'use client'` component that calls `useQuery` from `@tanstack/react-query` at line 47 of `sidebar.tsx`. Rendering `<Sidebar />` without a wrapping `QueryClientProvider` throws: "No QueryClient set, use QueryClientProvider to set one." All three tests in this file will fail at runtime with this error rather than exercising any assertions. The tests as written give false confidence — they appear to cover navigation rendering but will never reach the assertions.
+
+**Fix:**
+```tsx
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+function renderWithQueryClient(ui: React.ReactElement) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return render(
+    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+  )
+}
+
+describe('Sidebar', () => {
+  it('renders Home nav link', () => {
+    renderWithQueryClient(<Sidebar />)
+    expect(screen.getByRole('link', { name: /home/i })).toBeInTheDocument()
+  })
+  // ... repeat for other tests
+})
 ```
 
 ---
 
 ## Warnings
 
-### WR-01: React Query `queryFn` Wraps an Already-Promise-Returning Function Unnecessarily — and Stale Auth Data Persists
+### WR-01: React Query Auth Cache Not Invalidated on Logout — Stale User Persists in UI
 
 **File:** `services/frontend/components/layout/sidebar.tsx:47-51`
 
-**Issue:** `queryFn: () => getCurrentUser()` wraps the call in an arrow function, but `getCurrentUser` is already an `async` function that returns `Promise<User | null>`. This is harmless on its own, but the real issue is the absence of a `staleTime` or `gcTime` override. The global stale time from `providers.tsx` is 60 seconds. This means after a logout, the sidebar will show stale user data (old username, Sign Out button) for up to 60 seconds before the query re-fetches. Because `logout()` in `auth-client.ts` does not call `queryClient.invalidateQueries(['auth', 'me'])`, the cache is never explicitly invalidated.
+**Issue:** The auth query uses the global stale time (likely 60 seconds per a typical providers config). After a successful logout, nothing invalidates the `['auth', 'me']` query cache. The sidebar will continue to show the old username and "Sign Out" button for up to 60 seconds. The `queryFn` also wraps `getCurrentUser` in an unnecessary arrow function — `getCurrentUser` is already `async` and can be passed directly.
 
 **Fix:**
 ```ts
-// sidebar.tsx — set staleTime to 0 for auth queries so they always re-fetch
+// sidebar.tsx — pass queryFn directly and set staleTime
+const queryClient = useQueryClient()
+
 const { data: user } = useQuery({
   queryKey: ['auth', 'me'],
-  queryFn: getCurrentUser,   // pass directly, no wrapper needed
+  queryFn: getCurrentUser,
   retry: false,
   staleTime: 0,
 })
 
-// auth-client.ts logout — invalidate the query after successful logout
-// (requires queryClient to be accessible; easiest via the hook in the caller)
-// In sidebar.tsx:
-const queryClient = useQueryClient()
-onClick={async () => {
-  await logout()
-  queryClient.setQueryData(['auth', 'me'], null)
-  router.push('/login')
-  router.refresh()
-}}
+// In the logout handler:
+await logout()
+queryClient.setQueryData(['auth', 'me'], null)
+router.push('/login')
+router.refresh()
 ```
 
 ---
@@ -148,29 +186,28 @@ onClick={async () => {
 
 **File:** `services/frontend/components/layout/bottom-nav.tsx:47`
 
-**Issue:** Each nav item wraps the label in `<span className="sr-only">` (screen-reader only), meaning sighted users see only the icon with no text. For accessibility and usability the label should be visible. The `aria-label` on the `<Link>` at line 38 already provides the label to assistive technology — the `sr-only` span is then both redundant (duplicate aria label) and harmful (hides the label from sighted users). The intent appears to be icon+label visible navigation (matching sidebar), but the current implementation hides all labels.
+**Issue:** Each nav item wraps its label in `<span className="sr-only">`, making text invisible to sighted users. The `aria-label` on the `<Link>` at line 38 already provides the label to assistive technology — the `sr-only` span is both redundant (duplicates the aria-label) and harmful (hides the label from sighted users). The sidebar shows icon plus visible text; the bottom nav shows only icons, creating an inconsistent navigation pattern.
 
 **Fix:**
 ```tsx
-// Remove sr-only; the span should be visible text
+// Remove sr-only; render visible label text
 <Icon className="h-5 w-5" aria-hidden="true" />
 <span className="text-xs">{label}</span>
 
-// Remove the duplicate aria-label on the Link — the visible text is sufficient
+// Remove the now-redundant aria-label from the Link
 <Link key={href} href={href} className={...}>
 ```
 
 ---
 
-### WR-03: `aria-invalid` Not Paired With `aria-describedby` — Screen Readers Cannot Find the Error
+### WR-03: `aria-invalid` Not Paired With `aria-describedby` — Screen Readers Cannot Locate Error Text
 
 **File:** `services/frontend/app/(auth)/login/page.tsx:88, 105` and `services/frontend/app/(auth)/register/page.tsx:109, 127, 144`
 
-**Issue:** The inputs set `aria-invalid={!!errors.field}` when there is an error, which correctly signals an invalid state to assistive technology. However, the error message paragraphs have no `id` and the inputs have no `aria-describedby` pointing to them. A screen reader announces "this field is invalid" but cannot programmatically locate the error message text. The user must navigate manually to find what is wrong.
+**Issue:** Inputs set `aria-invalid={!!errors.field}` when validation fails, correctly signaling an invalid state. However, the error `<p>` elements have no `id` and the inputs have no `aria-describedby`. A screen reader announces "this field is invalid" but has no programmatic path to find the error message text. The user must navigate manually to locate what is wrong.
 
 **Fix:**
 ```tsx
-// For each field, add id to error paragraph and aria-describedby to input:
 <Input
   id="email"
   type="email"
@@ -191,63 +228,76 @@ onClick={async () => {
 
 **File:** `services/frontend/app/globals.css:109-121`
 
-**Issue:** `.text-headline` (lines 109-114) and `.text-heading` (lines 115-120) are defined with identical property sets: `font-family: var(--font-display)`, `font-size: 32px`, `font-weight: 700`, `line-height: 1.3`. Two divergent names that map to the same styles will create maintenance confusion — developers will not know which to use and future changes will need to be made in two places. This is a correctness risk: one definition will be updated while the other drifts.
+**Issue:** `.text-headline` (lines 109-114) and `.text-heading` (lines 115-120) are defined with identical property sets: `font-family: var(--font-display)`, `font-size: 32px`, `font-weight: 700`, `line-height: 1.3`. Two divergent names that map to identical styles create maintenance confusion — future changes to one will silently leave the other stale, causing visual drift across components using different class names.
 
-**Fix:** Remove one definition. If both names are needed for semantic clarity (e.g., page-level heading vs editorial headline), give them distinct values. Otherwise eliminate `.text-heading` and update any usages to `.text-headline`.
+**Fix:** Remove one definition. If both semantic names are needed (page-level heading vs editorial headline), give them distinct values. Otherwise eliminate `.text-heading` and update usages to `.text-headline`.
 
 ---
 
-### WR-05: Auth Layout Applies `z-50` Over Everything Including Dialogs and Toasts
+### WR-05: Auth Layout `z-50` Does Not Reliably Cover Sidebar on Initial Render
 
 **File:** `services/frontend/app/(auth)/layout.tsx:7`
 
-**Issue:** The auth layout wrapper is `fixed inset-0 z-50 bg-background`. `z-50` is the top of the standard Tailwind z-index scale. If any dialog, toast, or dropdown is rendered inside the `(auth)` route group, it will stack _below_ this wrapper or fight for z-index supremacy (since they also use high z-index values). More critically, the auth pages sit inside the root layout which already renders `<Sidebar className="hidden md:flex" />` — the sidebar is `z-40`. On desktop, if a user navigates to `/login` directly (no `hidden md:flex` suppression logic), the sidebar renders under the auth overlay. This is likely intentional — but the `z-50` full-screen fixed overlay also means `back` navigation from auth pages will briefly show the auth overlay stacked above the next route's content during the transition.
+**Issue:** The auth layout wrapper uses `fixed inset-0 z-50 bg-background`. The root layout unconditionally renders `<Sidebar className="hidden md:flex" />` — visible on desktop (`md:` breakpoint removes `hidden`). The sidebar uses `z-40`. On desktop, the `z-50` auth overlay should correctly cover the `z-40` sidebar. However, if any component in the app (dialogs, toasts, dropdowns) uses a z-index above 50 (common in UI libraries), those components will render above the auth overlay. A more defensive value is `z-[100]`.
 
-**Fix:** Either move auth pages fully outside the root layout (separate root layout file without sidebar/bottom-nav), or use a route group that does not inherit the shell layout — the current `(auth)/layout.tsx` approach is the right mechanism, but the root layout unconditionally renders `<Sidebar>` and `<BottomNav>` which will briefly flash underneath the auth overlay on slow renders. A cleaner approach:
+More critically: the root layout renders `<Sidebar>` and `<BottomNav>` for all routes including auth routes. These components fire their own data fetches (React Query auth call) before the `z-50` overlay paints. On slow connections the sidebar briefly appears before the overlay.
+
+**Fix:**
 ```tsx
-// app/(auth)/layout.tsx — suppress the root shell elements
-// Either place (auth) outside the root layout subtree,
-// or change z-50 to z-[100] so it reliably covers any stacking context.
-// The lowest-risk fix is raising the z-index:
+// app/(auth)/layout.tsx
 <div className="fixed inset-0 z-[100] bg-background overflow-y-auto">
+  {children}
+</div>
 ```
+
+For the sidebar flash: ensure `<Sidebar>` is suppressed on auth routes (or move auth routes outside the root layout that renders the shell).
+
+---
+
+### WR-06: Static SVG Asset Has Hardcoded Color — Diverges from Design Token
+
+**File:** `services/frontend/public/logoecho.svg:2-5`
+
+**Issue:** Every path in `logoecho.svg` uses hardcoded `fill="#0057D2"`. The design token `--primary` is `#0024c1` (a darker blue). The TSX `Logo` component correctly uses `fill="currentColor"` and inherits `text-primary` from its parent, rendering the correct token color. Any direct use of the static `.svg` file (e.g., in `<Image src="/logoecho.svg">`, email templates, favicon generation, OG images) will render the wrong blue. The two assets are out of sync by design intent.
+
+**Fix:** Either update `logoecho.svg` to use `#0024c1` to match the design token, or add a comment explaining that `logoecho.svg` is the source asset and the TSX component is authoritative for the UI. The static SVG should not be served to users if the color is wrong.
 
 ---
 
 ## Info
 
-### IN-01: `logout()` in Sidebar Called Without Awaiting — Lint Warning Risk
+### IN-01: `logout()` Call Site Is a Floating Promise
 
 **File:** `services/frontend/components/layout/sidebar.tsx:90-92`
 
-**Issue:** `onClick={() => logout()}` does not `await` the async function. This creates a floating promise. Most linters with `@typescript-eslint/no-floating-promises` will flag this. The return value (and any thrown error) is silently discarded. Addressed structurally in CR-02, but the call site pattern itself should be corrected independently.
+**Issue:** `onClick={() => logout()}` does not `await` the async function. This creates a floating promise. `@typescript-eslint/no-floating-promises` will flag this. The error and navigation behavior is addressed in CR-02; this finding notes the call-site pattern independently.
 
-**Fix:** Use an async handler:
+**Fix:**
 ```tsx
 onClick={async () => { await logout() }}
 ```
 
 ---
 
-### IN-02: `font-display` Utility Class Referenced Without Being a Tailwind Token
+### IN-02: `font-display` Tailwind Utility Relies on `@theme inline` — Verify Build Output
 
 **File:** `services/frontend/components/layout/sidebar.tsx:65` and `services/frontend/app/(auth)/login/page.tsx:144`
 
-**Issue:** `className="font-display"` is used in both files. The `@theme inline` block in `globals.css` defines `--font-display` under `--font-display` (line 92), which maps to the Tailwind utility `font-display`. This is correct for Tailwind v4. However, the `globals.css` @theme block at line 93 names the key `--font-sans` (not `--font-body`), yet sidebar.tsx references `font-sans` in no visible class — the issue is that no `font-serif` or custom display alias is declared via the standard Tailwind `fontFamily` key path. Confirm this renders with the Playfair font in the actual Tailwind v4 build — if `--font-display` is only defined in `:root` CSS variables and not via `@theme`, the utility `font-display` may not be generated.
+**Issue:** `className="font-display"` is used in both files. The `globals.css` `@theme inline` block at line 92 defines `--font-display: var(--font-playfair), 'Georgia', serif`, which in Tailwind v4 CSS-first config generates the `font-display` utility. This should work. However, if the `@theme inline` block is not parsed before the components are compiled, the utility will be missing from the generated CSS and these elements will silently fall through to `font-sans`. This should be verified against the production build output.
 
-**Fix:** Verify in the built CSS that `font-display` utility exists. The `@theme inline` block does include `--font-display: var(--font-playfair), 'Georgia', serif` at line 92, which in Tailwind v4 CSS-first mode generates `font-display` — this should work, but warrants a build verification.
+**Fix:** Confirm `font-display` appears in the generated CSS. No code change needed if it does.
 
 ---
 
-### IN-03: `Logo` Component Has No Accessible Title or `role` When Used Non-Decoratively
+### IN-03: `Logo` Component Has No Accessible Title When Used Non-Decoratively
 
 **File:** `services/frontend/components/ui/logo.tsx:13`
 
-**Issue:** The SVG uses `aria-hidden="true"` which is correct when the logo is purely decorative (adjacent text labels it). In `sidebar.tsx:63-66` the logo is inside a `<Link href="/">` that has the adjacent text "Editorial Echo" — `aria-hidden` is correct here. However, in `login/page.tsx:143` and `register/page.tsx:78`, the logo appears in a branding block _without_ an adjacent text label directly on the same element (the `<h1>` is a sibling, not a parent). The link itself is absent — the logo is a standalone branding element. With `aria-hidden="true"` it contributes nothing to the a11y tree, which means screen reader users on the auth pages receive no brand signal at all from the logo. This is a minor but real omission.
+**Issue:** The SVG uses `aria-hidden="true"`. In `sidebar.tsx` the logo is inside a `<Link>` with adjacent text "Editorial Echo" — `aria-hidden` is correct. On the auth pages (`login/page.tsx:143`, `register/page.tsx:78`), the logo appears as a standalone branding element without a wrapping link or an accessible text label that shares the same element. Screen reader users on auth pages receive no brand identity signal from the logo.
 
-**Fix:** On auth pages, either wrap in a visually-hidden caption or pass an optional `title` prop to the SVG:
+**Fix:**
 ```tsx
-// In logo.tsx, support optional title:
+// logo.tsx — support optional title for non-decorative contexts
 interface LogoProps {
   className?: string
   title?: string
@@ -263,12 +313,30 @@ export function Logo({ className, title }: LogoProps) {
 
 **File:** `services/frontend/app/globals.css:129-143`
 
-**Issue:** `.text-label-caps` (lines 129-135) and `.text-label` (lines 136-142) are identical: both set `font-size: 12px`, `font-weight: 400`, `line-height: 1.0`, `letter-spacing: 0.1em`. The name `text-label-caps` implies uppercase styling (`text-transform: uppercase`) but does not apply it — uppercase is left to the consumer via Tailwind's `uppercase` utility. This means the two classes are functionally identical, and the naming promises a distinction (caps vs no caps) that does not exist in the CSS. Future maintainers will not understand the intended difference and may apply `text-label` where `text-label-caps` is expected without visual change, silently drifting the codebase.
+**Issue:** `.text-label-caps` (lines 129-135) and `.text-label` (lines 136-142) are identical: `font-size: 12px`, `font-weight: 400`, `line-height: 1.0`, `letter-spacing: 0.1em`. The name `text-label-caps` implies uppercase (`text-transform: uppercase`) but does not apply it — uppercase is delegated to the consumer via Tailwind's `uppercase` utility. The two classes are functionally identical, and the naming implies a distinction that does not exist in the CSS. Future maintainers will not understand the intended difference and may use them interchangeably, silently drifting the codebase.
 
-**Fix:** Either add `text-transform: uppercase` to `.text-label-caps` to make the name accurate, or collapse the two classes into one `.text-label` and use Tailwind's `uppercase` utility at the call site when needed.
+**Fix:** Either add `text-transform: uppercase` to `.text-label-caps` to make the name accurate, or collapse the two classes into one `.text-label` and use Tailwind's `uppercase` utility at call sites.
 
 ---
 
-_Reviewed: 2026-05-11T00:00:00Z_
+### IN-05: Hanken Grotesk Loaded at Weight 400 Only — `font-medium` and `font-bold` Will Fall Back
+
+**File:** `services/frontend/app/layout.tsx:16-21`
+
+**Issue:** `Hanken_Grotesk` is configured with `weight: ['400']` only. Multiple components use `font-medium` (weight 500) and `font-bold` (weight 700) with the sans-serif font (e.g., button labels, nav active states). For those weights, the browser will not find the loaded font face and will synthesize bold/medium from the 400-weight font (fake bold), or fall back to `system-ui`. The Playfair Display loads both 400 and 700 correctly.
+
+**Fix:**
+```ts
+const hankenGrotesk = Hanken_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-hanken',
+  display: 'swap',
+  weight: ['400', '500', '700'],
+})
+```
+
+---
+
+_Reviewed: 2026-05-11T12:00:00Z_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
