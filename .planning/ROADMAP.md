@@ -22,7 +22,7 @@ A 9-phase build that delivers a production-grade Reddit clone on a Go microservi
 - [ ] **Phase 7: Moderation + Media** - Mod actions, image upload to MinIO, OGP link preview scraping
 - [ ] **Phase 8: API Gateway + Kubernetes** - Traefik IngressRoute with JWT middleware, full K8s manifests, HPA, network policies
 - [ ] **Phase 9: Next.js Frontend + Design System** - Full UI with Midcentury Editorial design system, BFF proxy, SSR pages
-- [ ] **Phase 10: Design System + Auth Pages** - Soft Precision token overhaul, sidebar nav, branding, login/register pages rebuilt to mock
+- [x] **Phase 10: Design System + Auth Pages** - Soft Precision token overhaul, sidebar nav, branding, login/register pages rebuilt to mock (completed 2026-05-11)
 - [ ] **Phase 11: Home Feed** - Editorial homepage layout with hero card, trending sidebar, and curated signals grid
 - [ ] **Phase 12: Community Page + Post Detail** - Community header/join/about, post detail with threaded comments and reply composer
 - [ ] **Phase 13: User Profile Page** - Profile page with avatar, karma stats, and Posts/Comments tab switcher
@@ -261,7 +261,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [x] 10-03-PLAN.md — Auth pages (layout + login + register JSX rebuild)
-- [ ] 10-04-PLAN.md — Build verification + legacy string sweep
+- [x] 10-04-PLAN.md — Build verification + legacy string sweep
 **UI hint**: yes
 
 ### Phase 11: Home Feed
@@ -329,7 +329,7 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | 7. Moderation + Media | 4/5 | Gap closure planned | - |
 | 8. API Gateway + Kubernetes | 0/4 | Planning complete | - |
 | 9. Next.js Frontend + Design System | 0/5 | Planning complete | - |
-| 10. Design System + Auth Pages | 3/4 | In Progress|  |
+| 10. Design System + Auth Pages | 4/4 | Complete   | 2026-05-11 |
 | 11. Home Feed | 0/TBD | Not started | - |
 | 12. Community Page + Post Detail | 0/TBD | Not started | - |
 | 13. User Profile Page | 0/TBD | Not started | - |
