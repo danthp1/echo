@@ -1,26 +1,28 @@
 import type { Metadata } from 'next'
-import { Playfair_Display, Inter } from 'next/font/google'
+import { Playfair_Display, Hanken_Grotesk } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/providers'
-import { NavBar } from '@/components/layout/navbar'
+import { Sidebar } from '@/components/layout/sidebar'
+import { BottomNav } from '@/components/layout/bottom-nav'
 
 const playfairDisplay = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-playfair',
   display: 'swap',
-  weight: ['400', '500', '600', '700', '900'],
+  weight: ['400', '700'],
   style: ['normal', 'italic'],
 })
 
-const inter = Inter({
+const hankenGrotesk = Hanken_Grotesk({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-hanken',
   display: 'swap',
+  weight: ['400'],
 })
 
 export const metadata: Metadata = {
-  title: 'Reddit Clone',
-  description: 'Midcentury Editorial Reddit Clone',
+  title: 'Editorial Echo',
+  description: 'Soft Precision News — a curated editorial community',
 }
 
 export default function RootLayout({
@@ -31,12 +33,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfairDisplay.variable} ${inter.variable}`}
+      className={`${playfairDisplay.variable} ${hankenGrotesk.variable}`}
     >
       <body className="bg-background text-foreground font-sans antialiased">
         <Providers>
-          <NavBar />
-          {children}
+          <Sidebar className="hidden md:flex" />
+          <BottomNav className="md:hidden" />
+          <main className="md:pl-[var(--sidebar-width)] pb-[var(--bottom-nav-height)] md:pb-0">
+            {children}
+          </main>
         </Providers>
       </body>
     </html>
