@@ -281,4 +281,85 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-05-08*
-*Last updated: 2026-05-08 after roadmap creation — traceability corrected to match 9-phase architecture build order*
+*Last updated: 2026-05-11 — v1.1 requirements added (DS, UI-AUTH, UI-FEED, UI-COMM, UI-PROF, UI-POST, UI-MSG)*
+
+---
+
+## v1.1 Requirements — Iterating on the UI
+
+Design system overhaul and missing feature UIs. Design reference: `UI mocks/` + `soft_precision/DESIGN.md`.
+
+### Design System (DS)
+
+- [ ] **DS-01**: App uses "Soft Precision" color palette — Electric Blue `#0024c1` primary, off-white `#fbf9f8` background, full neutral scale as specified in `UI mocks/soft_precision/DESIGN.md`
+- [ ] **DS-02**: App uses Playfair Display (headings/display) + Hanken Grotesk (body/UI) as the sole type pairing
+- [ ] **DS-03**: All interactive containers (buttons, inputs, cards) use 16px corner radius as default
+- [ ] **DS-04**: Primary button is Electric Blue fill + white text; secondary is outlined Electric Blue; ghost is text-only
+- [ ] **DS-05**: Input fields have 1px border, focus state transitions to Electric Blue, label positioned above field
+- [ ] **DS-06**: Cards use 1px hairline border, flat depth with subtle tonal surface shift (no heavy box shadows)
+- [ ] **DS-07**: Left sidebar navigation replaces top navbar (Home, Popular, All sections + Create Post + Settings/Help)
+- [ ] **DS-08**: App is rebranded to "Editorial Echo" / "Soft Precision News"
+
+### Auth Pages (UI-AUTH)
+
+- [ ] **UI-AUTH-01**: Login page shows centered card with logo, "Editorial Echo" title, email + password fields, "Remember me" checkbox, "Forgot password?" link, and Sign In button
+- [ ] **UI-AUTH-02**: Register page shows logo at top, "Join the Echo" heading, first name + last name side-by-side, email field, password with visibility toggle and "Must be at least 8 characters" hint, and "Create Account →" button
+
+### Home Feed (UI-FEED)
+
+- [ ] **UI-FEED-01**: Home page shows a featured editorial hero card (large image, category tag, read-time, Playfair Display title, excerpt, author avatar + name)
+- [ ] **UI-FEED-02**: Home page has a trending discussion sidebar panel (top posts with participant count and "Join Thread →" link)
+- [ ] **UI-FEED-03**: Home page has a "Curated Signals" secondary section (grid of smaller post cards below the hero)
+- [ ] **UI-FEED-04**: Feed post cards display category label in `label-caps` style, Playfair Display title, author, vote count, and comment count
+
+### Community Page (UI-COMM)
+
+- [ ] **UI-COMM-01**: Community page has a header with banner image, community avatar, name, member count, and post count
+- [ ] **UI-COMM-02**: Community page has a Join/Leave toggle button that reflects current membership state
+- [ ] **UI-COMM-03**: Community page shows an About sidebar with description, creation date, and moderator list
+- [ ] **UI-COMM-04**: Community post list uses the DS editorial card style with inline vote controls (upvote/downvote + score)
+
+### User Profile (UI-PROF)
+
+- [ ] **UI-PROF-01**: Profile page shows user avatar, `u/handle`, bio, Post Karma and Comment Karma counters, and Follow + Message action buttons
+- [ ] **UI-PROF-02**: Profile page has Posts and Comments tab switcher (Saved tab visible but marked out of scope / not implemented)
+- [ ] **UI-PROF-03**: Posts tab displays the user's posts as an editorial card grid with mixed featured and compact card sizes
+
+### Post + Comment Flow (UI-POST)
+
+- [ ] **UI-POST-01**: Post detail page renders the full post body below the title in an editorial reading layout (max-width prose, generous line-height)
+- [ ] **UI-POST-02**: Post detail page shows a threaded comment tree with vote controls (upvote/downvote) per comment node
+- [ ] **UI-POST-03**: Logged-in user can submit a reply to any comment or post root via an inline reply composer
+
+### Messaging Inbox (UI-MSG)
+
+- [ ] **UI-MSG-01**: Messaging page has a left panel with conversation list (avatar, name, message preview, timestamp) and a search conversations input
+- [ ] **UI-MSG-02**: Messaging page has a right chat view with message bubbles (own messages right-aligned in Electric Blue, received left-aligned in gray) and timestamps
+- [ ] **UI-MSG-03**: Logged-in user can type and send a new message via a bottom composer (text input + send button)
+
+---
+
+### Out of Scope for v1.1
+
+| Feature | Reason |
+|---------|--------|
+| Saved posts tab (Profile) | No backend; deferred to v2 |
+| Real-time message updates (WebSocket) | Page refresh acceptable; WebSocket is a future addition |
+| Community creation UI | Existing form adequate; not in mocks |
+| Search page redesign | Not covered by mocks in this milestone |
+
+### Traceability (v1.1)
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| DS-01 – DS-08 | Phase 10 | Pending |
+| UI-AUTH-01 – UI-AUTH-02 | Phase 10 | Pending |
+| UI-FEED-01 – UI-FEED-04 | Phase 11 | Pending |
+| UI-COMM-01 – UI-COMM-04 | Phase 12 | Pending |
+| UI-PROF-01 – UI-PROF-03 | Phase 13 | Pending |
+| UI-POST-01 – UI-POST-03 | Phase 12 | Pending |
+| UI-MSG-01 – UI-MSG-03 | Phase 14 | Pending |
+
+**Coverage:**
+- v1.1 requirements: 27 total
+- Unmapped: 0 ✓ (traceability updated after roadmap creation)
