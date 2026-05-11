@@ -6,7 +6,7 @@ import { feedListVariants, feedItemVariants } from '@/lib/springs'
 import { PostCardHero } from '@/components/feed/post-card-hero'
 import { PostCard } from '@/components/feed/post-card'
 import type { Post } from '@/lib/types'
-import { apiGet } from '@/lib/api'
+import { apiFetch } from '@/lib/api'
 
 interface FeedListProps {
   posts: Post[]
@@ -38,7 +38,7 @@ export function FeedList({
     try {
       const params = new URLSearchParams({ community, sort })
       if (cursor) params.set('cursor', cursor)
-      const data = await apiGet<{ posts: Post[]; cursor?: string; hasMore: boolean }>(
+      const data = await apiFetch<{ posts: Post[]; cursor?: string; hasMore: boolean }>(
         `/posts?${params.toString()}`
       )
       setPosts((prev) => [...prev, ...data.posts])

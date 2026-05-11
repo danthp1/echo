@@ -4,7 +4,7 @@
  */
 
 export type PostType = 'text' | 'link' | 'image'
-export type VoteDirection = 'up' | 'down' | null
+export type VoteDirection = 1 | -1 | 0 | null
 
 export interface Post {
   id: string
@@ -46,5 +46,5 @@ export interface PostsPage {
 export interface VoteMutationVars {
   targetId: string
   targetType: 'post' | 'comment'
-  direction: 'up' | 'down'
+  direction: 1 | -1 | 0
 }
