@@ -11,12 +11,17 @@ const BACKEND_URL = process.env.BACKEND_URL ?? 'http://traefik'
  * - T-09-01: sameSite: 'lax' prevents CSRF cross-origin form posts.
  */
 export async function POST(request: Request) {
-  const body = await request.json()
+  // CR-02: Extract only known fields — do not forward arbitrary client-supplied JSON fields
+  const raw = await request.json()
+  const { email, password } = raw
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
+  }
 
   const backendRes = await fetch(`${BACKEND_URL}/api/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ email, password }),
   })
 
   if (!backendRes.ok) {
