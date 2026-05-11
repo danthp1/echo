@@ -218,9 +218,9 @@ Plans:
 **Wave 1**
 - [x] 09-01-PLAN.md — Project scaffold + design system tokens + test infrastructure + Wave 0 stubs
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 09-02-PLAN.md — Auth BFF proxy + login/register pages + middleware + Docker/K8s integration
-- [ ] 09-03-PLAN.md — Community feed with hero card + voting + sort + pagination + post submission
-- [ ] 09-04-PLAN.md — Post detail + editorial markdown body + threaded comments
+- [x] 09-02-PLAN.md — Auth BFF proxy + login/register pages + middleware + Docker/K8s integration
+- [x] 09-03-PLAN.md — Community feed with hero card + voting + sort + pagination + post submission
+- [x] 09-04-PLAN.md — Post detail + editorial markdown body + threaded comments
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 09-05-PLAN.md — User profile + search results + inbox/notifications
 **UI hint**: yes
