@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { VoteStrip } from '@/components/vote/vote-strip'
 import { RemovedPlaceholder } from '@/components/moderation/removed-placeholder'
 import { CommentForm } from '@/components/comments/comment-form'
-import { cn } from '@/lib/utils'
+import { cn, formatRelativeTime } from '@/lib/utils'
 import type { Comment } from '@/components/comments/comment-thread'
 
 type CommentNodeProps = {
@@ -128,22 +128,4 @@ export function CommentNode({ comment, postId, depth }: CommentNodeProps) {
       )}
     </div>
   )
-}
-
-function formatRelativeTime(dateString: string): string {
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffSeconds = Math.floor(diffMs / 1000)
-  const diffMinutes = Math.floor(diffSeconds / 60)
-  const diffHours = Math.floor(diffMinutes / 60)
-  const diffDays = Math.floor(diffHours / 24)
-
-  if (diffDays > 365) return `${Math.floor(diffDays / 365)} years ago`
-  if (diffDays > 30) return `${Math.floor(diffDays / 30)} months ago`
-  if (diffDays > 0) return `${diffDays} day${diffDays === 1 ? '' : 's'} ago`
-  if (diffHours > 0) return `${diffHours} hour${diffHours === 1 ? '' : 's'} ago`
-  if (diffMinutes > 0)
-    return `${diffMinutes} minute${diffMinutes === 1 ? '' : 's'} ago`
-  return 'just now'
 }
