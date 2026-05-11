@@ -22,8 +22,12 @@ spec:
         - containerPort: 3000
           name: http
         env:
+        - name: BACKEND_URL
+          value: "http://traefik.traefik.svc.cluster.local"
         - name: NEXT_PUBLIC_API_URL
           value: "http://traefik.traefik.svc.cluster.local"
+        - name: NODE_ENV
+          value: "production"
         resources:
           requests:
             cpu: "200m"

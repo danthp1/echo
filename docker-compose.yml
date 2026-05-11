@@ -347,6 +347,33 @@ services:
       - "traefik.http.routers.messaging.middlewares=jwt-auth@file"
       - "traefik.http.services.messaging.loadbalancer.server.port=8080"
 
+  # --- Frontend Service --------------------------------------------------------
+  frontend:
+    build:
+      context: .
+      dockerfile: services/frontend/Dockerfile
+    container_name: frontend
+    environment:
+      BACKEND_URL: "http://traefik"
+      NODE_ENV: "production"
+    ports:
+      - "3000:3000"
+    depends_on:
+      traefik:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3000/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.frontend.entrypoints=web"
+      - "traefik.http.routers.frontend.priority=1"
+      - "traefik.http.services.frontend.loadbalancer.server.port=3000"
+
 # ─── Named Volumes ─────────────────────────────────────────────────────────────
 # Persistent data survives docker compose down and restarts.
 # Kafka uses ephemeral /tmp/kraft-combined-logs — no named volume for dev.

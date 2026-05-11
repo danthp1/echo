@@ -3,7 +3,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
@@ -20,7 +20,10 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>
 
-export default function LoginPage() {
+/**
+ * Inner form component — uses useSearchParams (must be wrapped in Suspense).
+ */
+function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [serverError, setServerError] = useState<string | null>(null)
@@ -69,6 +72,64 @@ export default function LoginPage() {
   }
 
   return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
+      {/* Email */}
+      <div className="space-y-1.5">
+        <Label htmlFor="email" className="text-label uppercase tracking-wider">
+          Email
+        </Label>
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          {...register('email')}
+          aria-invalid={!!errors.email}
+        />
+        {errors.email && (
+          <p className="text-label text-destructive">{errors.email.message}</p>
+        )}
+      </div>
+
+      {/* Password */}
+      <div className="space-y-1.5">
+        <Label htmlFor="password" className="text-label uppercase tracking-wider">
+          Password
+        </Label>
+        <Input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="••••••••"
+          {...register('password')}
+          aria-invalid={!!errors.password}
+        />
+        {errors.password && (
+          <p className="text-label text-destructive">{errors.password.message}</p>
+        )}
+      </div>
+
+      {/* Server error */}
+      {serverError && (
+        <p className="text-label text-destructive text-center" role="alert">
+          {serverError}
+        </p>
+      )}
+
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={isPending}
+        aria-busy={isPending}
+      >
+        {isPending ? 'Signing in…' : 'Sign In'}
+      </Button>
+    </form>
+  )
+}
+
+export default function LoginPage() {
+  return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
       {/* Masthead */}
       <div className="text-center mb-8">
@@ -88,59 +149,10 @@ export default function LoginPage() {
         transition={springs.modal}
         className="w-full max-w-[400px] bg-card border border-border rounded-[var(--radius-lg)] p-8 shadow-sm"
       >
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
-          {/* Email */}
-          <div className="space-y-1.5">
-            <Label htmlFor="email" className="text-label uppercase tracking-wider">
-              Email
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              {...register('email')}
-              aria-invalid={!!errors.email}
-            />
-            {errors.email && (
-              <p className="text-label text-destructive">{errors.email.message}</p>
-            )}
-          </div>
-
-          {/* Password */}
-          <div className="space-y-1.5">
-            <Label htmlFor="password" className="text-label uppercase tracking-wider">
-              Password
-            </Label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="••••••••"
-              {...register('password')}
-              aria-invalid={!!errors.password}
-            />
-            {errors.password && (
-              <p className="text-label text-destructive">{errors.password.message}</p>
-            )}
-          </div>
-
-          {/* Server error */}
-          {serverError && (
-            <p className="text-label text-destructive text-center" role="alert">
-              {serverError}
-            </p>
-          )}
-
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={isPending}
-            aria-busy={isPending}
-          >
-            {isPending ? 'Signing in…' : 'Sign In'}
-          </Button>
-        </form>
+        {/* Suspense is required because LoginForm uses useSearchParams */}
+        <Suspense fallback={<div className="h-48" />}>
+          <LoginForm />
+        </Suspense>
 
         <Separator className="my-6" />
 
