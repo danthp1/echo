@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-05-08)
 Phase: 09
 Plan: Not started
 Status: Milestone complete
-Last activity: 2026-05-11
+Last activity: 2026-05-11 - Completed quick task 260511-jxv: Fix auth Route Handlers access_token field name mismatch
 
 Progress: [███░░░░░░░] 33%
 
@@ -84,6 +84,12 @@ None yet.
 ### Blockers/Concerns
 
 None yet.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260511-jxv | Fix auth Route Handlers: access_token field name mismatch and missing user object | 2026-05-11 | 6d9bf79 | [260511-jxv-fix-auth-route-handlers-access-token-fie](.planning/quick/260511-jxv-fix-auth-route-handlers-access-token-fie/) |
 
 ## Deferred Items
 
