@@ -33,10 +33,10 @@ export async function POST(request: Request) {
   }
 
   const data = await backendRes.json()
-  const { access_token, user } = data
+  const { accessToken, userId } = data
 
   const cookieStore = await cookies()
-  cookieStore.set('session', access_token, {
+  cookieStore.set('session', accessToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
@@ -44,6 +44,6 @@ export async function POST(request: Request) {
     path: '/',
   })
 
-  // T-09-02: Never return access_token — return only sanitized user object
-  return NextResponse.json({ user })
+  // T-09-02: Never return accessToken — return only sanitized user object
+  return NextResponse.json({ user: { id: userId } })
 }
