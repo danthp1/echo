@@ -102,7 +102,7 @@ Auth session management is handled entirely by the Next.js BFF: a wildcard Route
 |---------|---------|---------|-------------|
 | `@tanstack/react-query` | 5.100.9 | Client-side data fetching + optimistic updates | All Client Components that need reactive data (voting, unread counts) [VERIFIED: npm registry] |
 | `react-hook-form` | 7.75.0 | Form state management | Login, register, post creation, message forms [VERIFIED: npm registry] |
-| `zod` | 4.4.3 | Schema validation | Form validation + API response shape verification in Route Handlers [VERIFIED: npm registry] |
+| `zod` | 3.25.3 | Schema validation | Form validation + API response shape verification in Route Handlers [VERIFIED: npm registry] |
 | `@tailwindcss/typography` | 0.5.19 | Prose styling for markdown bodies | Required for DESIGN-05; editorial paragraph spacing [VERIFIED: npm registry] |
 | `@tailwindcss/postcss` | 4.3.0 | Tailwind v4 PostCSS plugin | Replaces legacy `tailwindcss` PostCSS plugin from v3 [VERIFIED: npm registry] |
 | `react-markdown` | 10.1.0 | Render markdown in post bodies | Most-maintained React markdown renderer; compatible with remark/rehype plugins [VERIFIED: npm registry] |
@@ -122,7 +122,7 @@ Auth session management is handled entirely by the Next.js BFF: a wildcard Route
 npm install next@16.2.6 react@19.2.6 react-dom@19.2.6 typescript@6.0.3
 npm install tailwindcss@4.3.0 @tailwindcss/postcss@4.3.0 @tailwindcss/typography@0.5.19
 npm install framer-motion@12.38.0
-npm install @tanstack/react-query@5.100.9 react-hook-form@7.75.0 zod@4.4.3
+npm install @tanstack/react-query@5.100.9 react-hook-form@7.75.0 zod@3.25.3
 npm install react-markdown@10.1.0 remark-gfm@4.0.1
 # shadcn/ui initialized via CLI (not npm install):
 npx shadcn@latest init -t next
