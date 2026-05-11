@@ -5,8 +5,9 @@ import { FeedList } from '@/components/feed/feed-list'
 import { SortBar } from '@/components/feed/sort-bar'
 import { CommunitySidebar } from '@/components/community/community-sidebar'
 import type { Community, PostsPage } from '@/lib/types'
-
-const BACKEND_URL = process.env.BACKEND_URL ?? 'http://localhost:8080'
+import { BACKEND_URL } from '@/lib/api'
+// WR-01: Removed local BACKEND_URL declaration — was falling back to 'http://localhost:8080'
+// which diverges from the module-level default 'http://traefik:80' used everywhere else.
 
 interface PageProps {
   params: Promise<{ community: string }>
