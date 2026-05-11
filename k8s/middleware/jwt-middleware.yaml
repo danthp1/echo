@@ -1,0 +1,20 @@
+# Traefik JWT Middleware — validates HS256 tokens and injects X-User-ID header
+# Lives in traefik namespace; referenced by IngressRoutes in reddit-clone namespace
+# Requires: allowCrossNamespace: true in Helm values
+#
+# Note on JWT_SECRET reference: The traefik-jwt-plugin uses the environment variable
+# expansion format ${JWT_SECRET}. The env var is mounted on the Traefik pod via the
+# Helm values.yaml env: block (secretKeyRef to jwt-secret in traefik namespace).
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: jwt-auth
+  namespace: traefik
+spec:
+  plugin:
+    jwt:
+      Keys:
+        - "${JWT_SECRET}"
+      JwtHeaders:
+        X-User-ID: user_id
+      Required: true

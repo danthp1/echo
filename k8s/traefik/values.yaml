@@ -1,0 +1,32 @@
+# Traefik Helm chart values for Reddit Clone K8s deployment
+# Install: helm upgrade --install traefik traefik/traefik -n traefik --create-namespace -f k8s/traefik/values.yaml
+
+experimental:
+  plugins:
+    jwt:
+      moduleName: "github.com/traefik-plugins/traefik-jwt-plugin"
+      version: "v0.10.0"
+
+providers:
+  kubernetesCRD:
+    enabled: true
+    allowCrossNamespace: true
+
+ports:
+  web:
+    exposedPort: 80
+
+ingressRoute:
+  dashboard:
+    enabled: false
+
+deployment:
+  replicas: 1
+
+# Mount JWT secret as env var on Traefik pod
+env:
+  - name: JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: jwt-secret
+        key: JWT_SECRET
