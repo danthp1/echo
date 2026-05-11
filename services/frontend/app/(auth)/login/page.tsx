@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
+import { Logo } from '@/components/ui/logo'
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address.'),
@@ -130,39 +131,35 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
-      {/* Masthead */}
-      <div className="text-center mb-8">
-        <h1 className="text-display font-display text-foreground tracking-tight">
-          The Daily Discourse
-        </h1>
-        <Separator className="my-4 max-w-[200px] mx-auto" />
-        <p className="text-label text-muted-foreground uppercase tracking-widest">
-          Member Sign In
-        </p>
-      </div>
-
-      {/* Login card */}
+    <div className="min-h-screen flex flex-col items-center justify-center px-4">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={springs.modal}
-        className="w-full max-w-[400px] bg-card border border-border rounded-[var(--radius-lg)] p-8 shadow-sm"
+        className="w-full max-w-md bg-card border border-border rounded-[var(--radius)] p-8 md:p-12 shadow-[0px_10px_30px_rgba(0,51,255,0.04)]"
       >
-        {/* Suspense is required because LoginForm uses useSearchParams */}
+        {/* Logo + brand header */}
+        <div className="text-center mb-8">
+          <Logo className="h-12 w-auto mx-auto mb-4 text-primary" />
+          <h1 className="text-headline font-display text-primary mb-1">Editorial Echo</h1>
+          <p className="text-label-caps text-muted-foreground uppercase tracking-widest">
+            Soft Precision News
+          </p>
+        </div>
+
+        <Separator className="mb-8" />
+
+        {/* Form — Suspense required for useSearchParams */}
         <Suspense fallback={<div className="h-48" />}>
           <LoginForm />
         </Suspense>
 
         <Separator className="my-6" />
 
-        <p className="text-label text-center text-muted-foreground">
+        <p className="text-label-caps text-center text-muted-foreground">
           Don&apos;t have an account?{' '}
-          <Link
-            href="/register"
-            className="text-foreground underline underline-offset-2 hover:text-accent transition-colors"
-          >
-            Create one
+          <Link href="/register" className="text-primary hover:underline font-medium">
+            Create Account
           </Link>
         </p>
       </motion.div>
