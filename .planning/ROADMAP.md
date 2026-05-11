@@ -222,7 +222,7 @@ Plans:
 - [x] 09-03-PLAN.md — Community feed with hero card + voting + sort + pagination + post submission
 - [x] 09-04-PLAN.md — Post detail + editorial markdown body + threaded comments
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 09-05-PLAN.md — User profile + search results + inbox/notifications
+- [x] 09-05-PLAN.md — User profile + search results + inbox/notifications
 **UI hint**: yes
 
 ## Progress
