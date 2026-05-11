@@ -12,6 +12,7 @@ COPY go.mod go.sum ./
 COPY services/search/go.mod services/search/go.sum ./services/search/
 COPY services/auth/go.mod services/auth/go.sum ./services/auth/
 COPY services/posts/go.mod services/posts/go.sum ./services/posts/
+COPY services/messaging/go.mod services/messaging/go.sum ./services/messaging/
 
 # Copy generated proto stubs (required by services/search imports)
 COPY gen/ ./gen/
