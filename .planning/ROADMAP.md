@@ -329,7 +329,7 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | 7. Moderation + Media | 4/5 | Gap closure planned | - |
 | 8. API Gateway + Kubernetes | 0/4 | Planning complete | - |
 | 9. Next.js Frontend + Design System | 0/5 | Planning complete | - |
-| 10. Design System + Auth Pages | 4/4 | Complete   | 2026-05-11 |
+| 10. Design System + Auth Pages | 5/5 | Complete   | 2026-05-11 |
 | 11. Home Feed | 0/TBD | Not started | - |
 | 12. Community Page + Post Detail | 0/TBD | Not started | - |
 | 13. User Profile Page | 0/TBD | Not started | - |
