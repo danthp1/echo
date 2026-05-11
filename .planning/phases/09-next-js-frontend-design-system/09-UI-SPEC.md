@@ -1,7 +1,8 @@
 ---
 phase: 9
 slug: next-js-frontend-design-system
-status: draft
+status: approved
+reviewed_at: 2026-05-11
 shadcn_initialized: false
 preset: neutral
 created: 2026-05-11
@@ -85,16 +86,16 @@ Declared values (multiples of 4 only):
 
 Tailwind v4 `@theme` declarations. All sizes in `rem` with `px` reference.
 
+Exactly 4 sizes and 2 weights are declared system-wide.
+
 | Role | CSS Class | Size | Weight | Line Height | Font | Usage |
 |------|-----------|------|--------|-------------|------|-------|
-| Display | `.text-display` | 48px / 3rem | 700 (Bold) | 1.1 | Playfair Display | Hero post headline, cover story title |
-| Heading 1 | `.text-h1` | 32px / 2rem | 700 (Bold) | 1.2 | Playfair Display | Post detail page title, page-level headings |
-| Heading 2 | `.text-h2` | 24px / 1.5rem | 600 (SemiBold) | 1.25 | Playfair Display | Community name, section headings |
-| Heading 3 / Card Title | `.text-h3` | 20px / 1.25rem | 600 (SemiBold) | 1.3 | Playfair Display | Feed card headlines, post titles in grid |
-| Body | `.text-body` | 16px / 1rem | 400 (Regular) | 1.6 | Inter | Post body text, comment text |
-| Body Small | `.text-body-sm` | 14px / 0.875rem | 400 (Regular) | 1.5 | Inter | Bylines, timestamps, meta text, vote counts |
-| Label / UI | `.text-label` | 13px / 0.8125rem | 500 (Medium) | 1.4 | Inter | Navigation items, button labels, form labels |
-| Caption | `.text-caption` | 12px / 0.75rem | 400 (Regular) | 1.4 | Inter | Image captions, fine print, legal copy |
+| Display | `.text-display` | 48px / 3rem | 700 (Bold) | 1.1 | Playfair Display | Hero post headline, cover story title, masthead |
+| Heading | `.text-heading` | 20px / 1.25rem | 700 (Bold) | 1.3 | Playfair Display | All H1/H2/H3 — differentiated by color (`--foreground` vs `--muted-foreground`) not by size |
+| Body | `.text-body` | 16px / 1rem | 400 (Regular) | 1.6 | Inter | Post body text, comment text, descriptions |
+| Label | `.text-label` | 13px / 0.8125rem | 400 (Regular) | 1.4 | Inter | Navigation items, button labels, form labels, captions, timestamps, bylines, meta |
+
+**Hierarchy within heading level:** Use `--muted-foreground` color (not a different size or weight) to demote H2/H3 relative to H1. Use `--foreground` for primary headings.
 
 **Font stacks declared in `@theme`:**
 ```css
@@ -102,9 +103,12 @@ Tailwind v4 `@theme` declarations. All sizes in `rem` with `px` reference.
 --font-body: 'Inter', 'system-ui', sans-serif;
 ```
 
-**Weight palette (exactly 2 weights per font):**
-- Playfair Display: 600 (SemiBold) + 700 (Bold)
-- Inter: 400 (Regular) + 500 (Medium)
+**Weight palette (exactly 2 weights across the entire system):**
+- Regular: 400 (Inter body text, Inter labels, captions, meta)
+- Bold: 700 (Playfair Display headings and display, Inter labels that need emphasis)
+
+Where the previous spec used 500 (Medium): use 400 (Regular).
+Where the previous spec used 600 (SemiBold): use 700 (Bold).
 
 **`@tailwindcss/typography` prose class overrides** (applied to post body markdown):
 - Paragraph spacing: `mb-6` (1.5rem)
@@ -237,27 +241,27 @@ All shadcn components are installed via `npx shadcn@latest add {name}` — only 
 
 These are bespoke editorial components unique to the Midcentury design system:
 
-| Component | Path | Description |
-|-----------|------|-------------|
-| `PostCard` | `components/feed/post-card.tsx` | Standard feed card: headline (h3), deck, byline, vote strip |
-| `PostCardHero` | `components/feed/post-card-hero.tsx` | Cover story card: full-width, display headline, full-width image, larger vote strip |
-| `PostBody` | `components/post/post-body.tsx` | Markdown renderer with `@tailwindcss/typography` prose class + pull quote + drop cap |
-| `CommentThread` | `components/comments/comment-thread.tsx` | Recursive comment tree: indent + rule line per depth level (max depth 8) |
-| `CommentNode` | `components/comments/comment-node.tsx` | Single comment: author, text, vote strip, reply form |
-| `VoteStrip` | `components/vote/vote-strip.tsx` | Upvote/downvote buttons + score. Optimistic update logic. |
-| `SortBar` | `components/feed/sort-bar.tsx` | Hot / New / Top tabs with time range selector |
-| `CommunitySidebar` | `components/community/community-sidebar.tsx` | Description, member count, join button, mod list |
-| `NavBar` | `components/layout/navbar.tsx` | Site header: logo, search, user menu, notification badge, DM badge |
-| `SearchBar` | `components/search/search-bar.tsx` | Full-text search input with community autocomplete dropdown |
-| `NotificationBell` | `components/notifications/notification-bell.tsx` | Bell icon with unread count badge |
-| `InboxConversation` | `components/inbox/inbox-conversation.tsx` | DM conversation view |
-| `ProfileHeader` | `components/profile/profile-header.tsx` | Username, karma stats, join date, avatar initials |
-| `LoginWall` | `components/auth/login-wall.tsx` | Prompt dialog for unauthenticated vote/comment/post clicks |
-| `ImageUploader` | `components/media/image-uploader.tsx` | Drag-and-drop or click upload for image posts |
-| `LinkPreviewCard` | `components/media/link-preview-card.tsx` | OGP preview: thumbnail + og:title in feed card |
-| `RemovedPlaceholder` | `components/moderation/removed-placeholder.tsx` | `[removed]` or `[deleted]` tombstone with editorial styling |
-| `DarkModeToggle` | `components/layout/dark-mode-toggle.tsx` | Sun/moon icon toggle, persists in localStorage |
-| `EditorialRule` | `components/ui/editorial-rule.tsx` | Horizontal rule: thin 1px `--border` line with optional centered label (e.g., "Comments") |
+| Component | Path | Description | Accessibility Notes |
+|-----------|------|-------------|---------------------|
+| `PostCard` | `components/feed/post-card.tsx` | Standard feed card: headline (h3), deck, byline, vote strip | — |
+| `PostCardHero` | `components/feed/post-card-hero.tsx` | Cover story card: full-width, display headline, full-width image, larger vote strip | — |
+| `PostBody` | `components/post/post-body.tsx` | Markdown renderer with `@tailwindcss/typography` prose class + pull quote + drop cap | — |
+| `CommentThread` | `components/comments/comment-thread.tsx` | Recursive comment tree: indent + rule line per depth level (max depth 8) | — |
+| `CommentNode` | `components/comments/comment-node.tsx` | Single comment: author, text, vote strip, reply form | — |
+| `VoteStrip` | `components/vote/vote-strip.tsx` | Upvote/downvote buttons + score. Optimistic update logic. | `aria-label="Upvote"` / `aria-label="Downvote"`, `aria-pressed` state |
+| `SortBar` | `components/feed/sort-bar.tsx` | Hot / New / Top tabs with time range selector | — |
+| `CommunitySidebar` | `components/community/community-sidebar.tsx` | Description, member count, join button, mod list | — |
+| `NavBar` | `components/layout/navbar.tsx` | Site header: logo, search, user menu, notification badge, DM badge | — |
+| `SearchBar` | `components/search/search-bar.tsx` | Full-text search input with community autocomplete dropdown | — |
+| `NotificationBell` | `components/notifications/notification-bell.tsx` | Bell icon with unread count badge | `aria-label="Notifications"` — required on the icon button element |
+| `InboxConversation` | `components/inbox/inbox-conversation.tsx` | DM conversation view | — |
+| `ProfileHeader` | `components/profile/profile-header.tsx` | Username, karma stats, join date, avatar initials | — |
+| `LoginWall` | `components/auth/login-wall.tsx` | Prompt dialog for unauthenticated vote/comment/post clicks | — |
+| `ImageUploader` | `components/media/image-uploader.tsx` | Drag-and-drop or click upload for image posts | — |
+| `LinkPreviewCard` | `components/media/link-preview-card.tsx` | OGP preview: thumbnail + og:title in feed card | — |
+| `RemovedPlaceholder` | `components/moderation/removed-placeholder.tsx` | `[removed]` or `[deleted]` tombstone with editorial styling | — |
+| `DarkModeToggle` | `components/layout/dark-mode-toggle.tsx` | Sun/moon icon toggle, persists in localStorage | `aria-label="Toggle dark mode"` — required on the icon button element |
+| `EditorialRule` | `components/ui/editorial-rule.tsx` | Horizontal rule: thin 1px `--border` line with optional centered label (e.g., "Comments") | — |
 
 ---
 
@@ -300,7 +304,7 @@ These are bespoke editorial components unique to the Midcentury design system:
 **Layout:** Single content column (max 752px) with sidebar (296px) on desktop.
 **Content stack:**
 1. `Breadcrumb`: r/[community] > Post Title (truncated)
-2. Post title: h1 Playfair Bold 32px
+2. Post title: h1 Playfair Bold 20px (heading size)
 3. Byline row: author · community · timestamp · "edited" if applicable
 4. `PostBody`: prose markdown with drop cap on first paragraph
 5. `VoteStrip` below post body
@@ -315,7 +319,7 @@ These are bespoke editorial components unique to the Midcentury design system:
 ### User Profile (`/u/[username]`)
 
 **Layout:** Full-width header banner + single content column + sidebar (karma stats card).
-**Header:** Username in Playfair SemiBold 32px, member since date, avatar initials circle (no image upload in v1).
+**Header:** Username in Playfair Bold 20px (heading size), member since date, avatar initials circle (no image upload in v1).
 **Karma stats sidebar card:** Post karma + Comment karma, styled as magazine pull-stat.
 **Tabs:** Posts | Comments (TanStack Query powered, cursor pagination).
 
@@ -408,7 +412,7 @@ On click: appends next page of results below current list. The button is replace
 
 | Element | Copy |
 |---------|------|
-| Primary CTA — Post creation | "Submit Post" |
+| Primary CTA — Post creation | "Publish Post" |
 | Primary CTA — Comment | "Post Comment" |
 | Primary CTA — Register | "Create Account" |
 | Primary CTA — Login | "Sign In" |
@@ -422,7 +426,7 @@ On click: appends next page of results below current list. The button is replace
 | Empty state — User comments tab | Heading: "No comments yet." / Body: "Comments u/[username] leaves will appear here." |
 | Error state — API failure | "Something went wrong. Please refresh and try again." |
 | Error state — Vote failed | "Vote failed. Please try again." |
-| Error state — Post submit failed | "Couldn't submit your post. Check your connection and try again." |
+| Error state — Post submit failed | "Couldn't publish your post. Check your connection and try again." |
 | Error state — Login failed | "Email or password is incorrect." |
 | Error state — Register email taken | "An account with that email already exists." |
 | Removed content placeholder | "[removed] — This content was removed by a moderator." |
@@ -430,8 +434,8 @@ On click: appends next page of results below current list. The button is replace
 | Banned user notice | "You are banned from r/[community]. You cannot post or comment here." |
 | Destructive — Delete post confirmation | "Delete this post?" / Confirm: "Yes, delete it" / Cancel: "Keep post" |
 | Destructive — Delete comment confirmation | "Delete this comment?" / Confirm: "Yes, delete it" / Cancel: "Keep comment" |
-| Destructive — Remove post (mod) | "Remove this post from r/[community]?" / Confirm: "Remove post" / Cancel: "Cancel" |
-| Destructive — Ban user (mod) | "Ban u/[username] from r/[community]?" / Confirm: "Ban user" / Cancel: "Cancel" |
+| Destructive — Remove post (mod) | "Remove this post from r/[community]?" / Confirm: "Remove post" / Cancel: "Keep Post" |
+| Destructive — Ban user (mod) | "Ban u/[username] from r/[community]?" / Confirm: "Ban user" / Cancel: "Don't Ban" |
 | Destructive — Leave community | "Leave r/[community]?" / Confirm: "Leave" / Cancel: "Stay" |
 | Edited indicator | "edited" — lowercase, muted foreground, appended after timestamp |
 | Karma unit | "point" (singular) / "points" (plural) — no abbreviation |
@@ -453,6 +457,8 @@ On click: appends next page of results below current list. The button is replace
 
 - All interactive elements have focus ring using `--ring` (accent color, 2px offset)
 - Vote buttons include `aria-label="Upvote"` / `aria-label="Downvote"` and `aria-pressed` for current state
+- `NotificationBell` icon button: `aria-label="Notifications"` — declared on the button element in `notification-bell.tsx`
+- `DarkModeToggle` icon button: `aria-label="Toggle dark mode"` — declared on the button element in `dark-mode-toggle.tsx`
 - Comment depth communicated via `aria-level` on heading elements within `CommentNode`
 - Images use `alt` attribute — OGP thumbnails use og:title as alt text
 - Minimum touch target: 44px height on all interactive elements (WCAG 2.5.5)
