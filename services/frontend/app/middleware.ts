@@ -8,27 +8,32 @@ import { NextRequest, NextResponse } from 'next/server'
  *
  * Security (T-09-05): Redirect target is always /login — no open redirect.
  * The `from` query param is validated to be a relative path (starts with '/', no '://').
+ *
+ * Security (CR-01): API paths use exact matching (not prefix) to prevent path-prefix
+ * collision attacks where /api/users/me/settings would be treated as public because
+ * it starts with /api/users.
  */
-const PUBLIC_PATHS = [
-  '/',
-  '/login',
-  '/register',
-  '/r/', // Community pages are publicly viewable
-  '/u/', // User profiles are publicly viewable
-  '/search',
+
+// Paths matched by prefix (truly public subtrees)
+const PUBLIC_PATH_PREFIXES = ['/', '/login', '/register', '/r/', '/u/', '/search']
+
+// API paths matched exactly — only these specific endpoints are public, not their subtrees
+const PUBLIC_API_EXACT = new Set([
   '/api/auth/login',
   '/api/auth/register',
   '/api/auth/logout',
   '/api/search',
   '/api/users',
   '/api/communities',
-]
+])
 
 export function middleware(request: NextRequest) {
   const token = request.cookies.get('session')?.value
   const path = request.nextUrl.pathname
 
-  const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p))
+  const isPublic =
+    PUBLIC_PATH_PREFIXES.some((p) => path.startsWith(p)) ||
+    PUBLIC_API_EXACT.has(path)
 
   if (!isPublic && !token) {
     // T-09-05: Open redirect mitigation — only pass relative paths as `from` param.
