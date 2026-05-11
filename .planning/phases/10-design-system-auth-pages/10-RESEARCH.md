@@ -860,22 +860,25 @@ This phase introduces no new API endpoints, no new authentication flows, and no 
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Typography class backward compatibility**
    - What we know: Existing pages (home, post detail, community) reference `.text-heading` and `.text-label` CSS classes; Phase 10 renames these to `.text-headline` and `.text-label-caps`.
    - What's unclear: Whether those pages should get the new Soft Precision typography sizes NOW or wait for Phase 11/12.
    - Recommendation: Add both old and new class names as identical rules in globals.css (backward-compatible aliasing). Old names point to new Soft Precision values. This avoids a multi-file search-replace in Phase 10 while ensuring the new scale is ready for Phase 11.
+   - **RESOLVED:** Plan 10-01, Task 1 — globals.css token replacement defines both `.text-headline` (new) and `.text-heading` (alias) so existing pages remain unaffected through Phase 11.
 
 2. **Auth layout sidebar DOM strategy**
    - What we know: The `(auth)/layout.tsx` cannot prevent the root layout's `<Sidebar>` from being in the DOM.
    - What's unclear: Whether a z-index overlay approach is sufficient vs. moving sidebar into a new `(app)/layout.tsx` group.
    - Recommendation: Use the simpler z-index approach first. The auth card's wrapping div uses `position: fixed; inset: 0; z-50; flex items-center justify-center` to cover the entire viewport including the sidebar. If this creates visual artifacts (sidebar peeking), the planner should switch to an `app/(app)/layout.tsx` group approach.
+   - **RESOLVED:** Plan 10-03, Task 1 — `app/(auth)/layout.tsx` wraps children in `position: fixed; inset: 0; z-50` full-screen div, visually covering the sidebar on all auth routes.
 
 3. **DarkModeToggle placement after NavBar removal**
    - What we know: `DarkModeToggle` was in the NavBar. The sidebar spec does not explicitly include a dark mode toggle.
    - What's unclear: Where the toggle moves — to sidebar bottom? To a floating button?
    - Recommendation: Place `<DarkModeToggle>` in the sidebar bottom section alongside the user auth block (between Settings/Help and the user avatar/logout area). This is consistent with typical app sidebar patterns and does not require a new decision.
+   - **RESOLVED:** Plan 10-02, Task 1 — `<DarkModeToggle>` is placed in the sidebar bottom section between the Help nav link and the user auth block.
 
 ---
 
