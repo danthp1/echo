@@ -1,0 +1,15 @@
+# Traefik dynamic configuration — JWT middleware
+# Uses file provider to avoid Docker label escaping issues with map fields
+# (per D-05 override, RESEARCH.md open question 3)
+# Referenced by service routers as jwt-auth@file
+
+http:
+  middlewares:
+    jwt-auth:
+      plugin:
+        jwt:
+          Keys:
+            - "${JWT_SECRET}"
+          JwtHeaders:
+            X-User-ID: user_id
+          Required: true
