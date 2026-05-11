@@ -1,0 +1,18 @@
+# User profile read routes — public, no JWT required (D-01)
+# /api/users/:id profile reads must be accessible without authentication
+# Higher priority (20) than posts-protected (10) to prevent JWT enforcement on user profile reads
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: users-public
+  namespace: reddit-clone
+spec:
+  entryPoints:
+    - web
+  routes:
+  - match: PathPrefix(`/api/users`)
+    kind: Rule
+    priority: 20
+    services:
+    - name: posts-service
+      port: 8080

@@ -1,0 +1,16 @@
+# Search service routes — public, no JWT required (D-01)
+# /api/search/* is accessible without authentication
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: search-public
+  namespace: reddit-clone
+spec:
+  entryPoints:
+    - web
+  routes:
+  - match: PathPrefix(`/api/search`)
+    kind: Rule
+    services:
+    - name: search-service
+      port: 8080

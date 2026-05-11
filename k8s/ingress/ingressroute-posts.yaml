@@ -1,0 +1,21 @@
+# Posts service routes — JWT required (does NOT include /api/users — see ingressroute-users-public.yaml)
+# Covers: posts, communities, votes, comments, moderation, images (Phase 7 additions per D-03)
+# Lower priority (10) than users-public (20) — /api/users is handled by the public IngressRoute
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: posts-protected
+  namespace: reddit-clone
+spec:
+  entryPoints:
+    - web
+  routes:
+  - match: PathPrefix(`/api/posts`) || PathPrefix(`/api/communities`) || PathPrefix(`/api/votes`) || PathPrefix(`/api/comments`) || PathPrefix(`/api/moderation`) || PathPrefix(`/api/images`)
+    kind: Rule
+    priority: 10
+    middlewares:
+    - name: jwt-auth
+      namespace: traefik
+    services:
+    - name: posts-service
+      port: 8080

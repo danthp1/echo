@@ -1,0 +1,19 @@
+# Messaging service routes — JWT required
+# Covers: messages and notifications
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: messaging-protected
+  namespace: reddit-clone
+spec:
+  entryPoints:
+    - web
+  routes:
+  - match: PathPrefix(`/api/messages`) || PathPrefix(`/api/notifications`)
+    kind: Rule
+    middlewares:
+    - name: jwt-auth
+      namespace: traefik
+    services:
+    - name: messaging-service
+      port: 8080

@@ -1,0 +1,36 @@
+# Auth service public routes — no JWT required
+# Login and register must be accessible without authentication
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: auth-public
+  namespace: reddit-clone
+spec:
+  entryPoints:
+    - web
+  routes:
+  - match: PathPrefix(`/api/auth/login`) || PathPrefix(`/api/auth/register`)
+    kind: Rule
+    services:
+    - name: auth-service
+      port: 8080
+---
+# Auth service protected routes — JWT required
+# Logout, refresh, and other auth endpoints need valid token
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: auth-protected
+  namespace: reddit-clone
+spec:
+  entryPoints:
+    - web
+  routes:
+  - match: PathPrefix(`/api/auth`)
+    kind: Rule
+    middlewares:
+    - name: jwt-auth
+      namespace: traefik
+    services:
+    - name: auth-service
+      port: 8080
