@@ -15,7 +15,12 @@ import { NextRequest, NextResponse } from 'next/server'
  */
 
 // Paths matched by prefix (truly public subtrees)
-const PUBLIC_PATH_PREFIXES = ['/', '/login', '/register', '/r/', '/u/', '/search']
+// Note: '/' is NOT included here — it would match every path.
+// The homepage exact match is handled via PUBLIC_PAGE_EXACT below.
+const PUBLIC_PATH_PREFIXES = ['/login', '/register', '/r/', '/u/', '/search']
+
+// Page routes matched exactly
+const PUBLIC_PAGE_EXACT = new Set(['/', '/login', '/register', '/search'])
 
 // API paths matched exactly — only these specific endpoints are public, not their subtrees
 const PUBLIC_API_EXACT = new Set([
@@ -32,6 +37,7 @@ export function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname
 
   const isPublic =
+    PUBLIC_PAGE_EXACT.has(path) ||
     PUBLIC_PATH_PREFIXES.some((p) => path.startsWith(p)) ||
     PUBLIC_API_EXACT.has(path)
 

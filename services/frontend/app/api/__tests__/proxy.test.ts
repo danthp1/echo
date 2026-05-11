@@ -165,7 +165,8 @@ describe('AUTH-04: BFF Proxy + Auth Route Handlers', () => {
   })
 
   describe('Middleware exact vs prefix matching (CR-01)', () => {
-    const PUBLIC_PATH_PREFIXES = ['/', '/login', '/register', '/r/', '/u/', '/search']
+    const PUBLIC_PATH_PREFIXES = ['/login', '/register', '/r/', '/u/', '/search']
+    const PUBLIC_PAGE_EXACT = new Set(['/', '/login', '/register', '/search'])
     const PUBLIC_API_EXACT = new Set([
       '/api/auth/login',
       '/api/auth/register',
@@ -177,6 +178,7 @@ describe('AUTH-04: BFF Proxy + Auth Route Handlers', () => {
 
     function isPublic(path: string): boolean {
       return (
+        PUBLIC_PAGE_EXACT.has(path) ||
         PUBLIC_PATH_PREFIXES.some((p) => path.startsWith(p)) ||
         PUBLIC_API_EXACT.has(path)
       )
