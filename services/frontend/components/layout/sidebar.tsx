@@ -8,7 +8,7 @@ import { Logo } from '@/components/ui/logo'
 import { Separator } from '@/components/ui/separator'
 import { DarkModeToggle } from '@/components/layout/dark-mode-toggle'
 import { Button } from '@/components/ui/button'
-import { getCurrentUser, logout } from '@/lib/auth'
+import { getCurrentUser, logout } from '@/lib/auth-client'
 import { cn } from '@/lib/utils'
 
 const NAV_LINKS = [
