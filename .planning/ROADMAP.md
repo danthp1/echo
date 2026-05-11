@@ -251,7 +251,17 @@ Design reference: `UI mocks/` — 6 screen PNGs, `code.html` (exact Tailwind con
   3. Interactive containers (buttons, inputs, cards) consistently use 16px corner radius; primary button is Electric Blue fill, secondary is outlined Electric Blue, ghost is text-only
   4. The left sidebar navigation replaces the top navbar and shows Home, Popular, All sections, Create Post, Settings, and Help links; the app is titled "Editorial Echo"
   5. The login page shows a centered card with the Editorial Echo logo, email + password fields, "Remember me" checkbox, "Forgot password?" link, and Sign In button; the register page shows "Join the Echo" heading, first + last name side-by-side, email, password with visibility toggle and character hint, and "Create Account →" button
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+**Wave 1**
+- [ ] 10-01-PLAN.md — CSS token overhaul (Soft Precision palette + typography + radius + logo component)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 10-02-PLAN.md — Sidebar navigation + BottomNav + font swap + metadata rebrand
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 10-03-PLAN.md — Auth pages (layout + login + register JSX rebuild)
+- [ ] 10-04-PLAN.md — Build verification + legacy string sweep
 **UI hint**: yes
 
 ### Phase 11: Home Feed
@@ -319,7 +329,7 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | 7. Moderation + Media | 4/5 | Gap closure planned | - |
 | 8. API Gateway + Kubernetes | 0/4 | Planning complete | - |
 | 9. Next.js Frontend + Design System | 0/5 | Planning complete | - |
-| 10. Design System + Auth Pages | 0/TBD | Not started | - |
+| 10. Design System + Auth Pages | 0/4 | Planning complete | - |
 | 11. Home Feed | 0/TBD | Not started | - |
 | 12. Community Page + Post Detail | 0/TBD | Not started | - |
 | 13. User Profile Page | 0/TBD | Not started | - |
