@@ -9,12 +9,14 @@ import { VoteStrip } from '@/components/vote/vote-strip'
 import { EditorialRule } from '@/components/ui/editorial-rule'
 import { CommentThread } from '@/components/comments/comment-thread'
 import { CommentForm } from '@/components/comments/comment-form'
+import { CommunitySidebar } from '@/components/community/community-sidebar'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { serverFetch, BACKEND_URL } from '@/lib/api'
 import { getSessionToken } from '@/lib/auth'
 import { postKeys } from '@/lib/query-keys'
 import { formatRelativeTime } from '@/lib/utils'
+import type { Community } from '@/lib/types'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -83,18 +85,20 @@ export default async function PostDetailPage({ params, searchParams }: PageProps
   const { sort = 'best' } = await searchParams
   const token = await getSessionToken()
 
-  // Fetch post and comments in parallel
-  const [post, comments] = await Promise.allSettled([
+  // Fetch post, comments, and community in parallel
+  const [post, comments, communityResult] = await Promise.allSettled([
     serverFetch<Post>(`/api/posts/${postId}`, token),
     serverFetch<Comment[]>(
       `/api/comments?post_id=${postId}&sort=${sort}`,
       token
     ),
+    serverFetch<Community>(`/api/communities/${community}`, token),
   ])
 
   const postData = post.status === 'fulfilled' ? post.value : null
   const commentsData =
     comments.status === 'fulfilled' ? (comments.value ?? []) : []
+  const communityData = communityResult.status === 'fulfilled' ? communityResult.value : null
 
   if (!postData) {
     notFound()
@@ -286,21 +290,13 @@ export default async function PostDetailPage({ params, searchParams }: PageProps
         </article>
 
         {/* ── Sidebar (desktop only) ────────────────────────────────── */}
-        <aside
-          className="hidden lg:block flex-shrink-0"
-          style={{ width: 'var(--sidebar-width)' }}
-        >
-          <div className="sticky top-20">
-            <div className="bg-card border border-border rounded-sm p-4">
-              <h2 className="text-label font-bold text-foreground mb-2 uppercase tracking-wide">
-                About r/{community}
-              </h2>
-              <p className="text-label text-muted-foreground">
-                Community sidebar will be loaded in a future update.
-              </p>
+        {communityData && (
+          <aside className="hidden lg:block flex-shrink-0" style={{ width: 'var(--sidebar-width)' }}>
+            <div className="sticky top-20">
+              <CommunitySidebar community={communityData} />
             </div>
-          </div>
-        </aside>
+          </aside>
+        )}
       </div>
     </main>
   )
