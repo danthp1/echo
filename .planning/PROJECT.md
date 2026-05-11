@@ -89,4 +89,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-09 — Phase 5 complete (Search Service — Elasticsearch indexer, Kafka consumer, gRPC Search/Autocomplete handlers)*
+*Last updated: 2026-05-11 — Phase 8 complete (API Gateway + Kubernetes — Traefik JWT middleware, K8s service/infra manifests, IngressRoutes, NetworkPolicies)*
