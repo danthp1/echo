@@ -211,9 +211,6 @@ services:
       JWT_SECRET: "dev-secret-change-in-production"
       GRPC_PORT: "50051"
       HTTP_PORT: "8080"
-    ports:
-      - "50051:50051"
-      - "8081:8080"
     depends_on:
       postgres-auth:
         condition: service_healthy
@@ -256,9 +253,6 @@ services:
       MINIO_ACCESS_KEY: "minioadmin"
       MINIO_SECRET_KEY: "minioadmin"
       MINIO_BUCKET: "posts-images"
-    ports:
-      - "50052:50052"
-      - "8082:8080"
     depends_on:
       postgres-posts:
         condition: service_healthy
@@ -304,9 +298,6 @@ services:
       KAFKA_BROKERS: "kafka:19092"
       GRPC_PORT: "50053"
       HTTP_PORT: "8080"
-    ports:
-      - "50053:50053"
-      - "8083:8080"
     depends_on:
       elasticsearch:
         condition: service_healthy
@@ -336,9 +327,6 @@ services:
       KAFKA_BROKERS: "kafka:19092"
       GRPC_PORT: "50054"
       HTTP_PORT: "8080"
-    ports:
-      - "50054:50054"
-      - "8084:8080"
     depends_on:
       postgres-messages:
         condition: service_healthy
