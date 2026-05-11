@@ -3,45 +3,38 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ── Midcentury Editorial Palette — Light Mode (TIME/Life Magazine) ─────── */
+/* -- Soft Precision Palette -- Light Mode -- */
 :root {
-  /* Paper ground */
-  --background: oklch(0.98 0.012 85);
-  /* Card surfaces */
-  --card: oklch(0.96 0.010 80);
-  --card-foreground: oklch(0.14 0.010 30);
-  /* Raised surfaces (dialogs, dropdowns) */
-  --popover: oklch(0.99 0.008 85);
-  --popover-foreground: oklch(0.14 0.010 30);
-  /* Ink Black — primary text */
-  --foreground: oklch(0.14 0.010 30);
-  --muted-foreground: oklch(0.50 0.015 50);
-  /* Editorial Red — accent (reserved for specific use cases only) */
-  --accent: oklch(0.52 0.18 25);
-  --accent-foreground: oklch(0.98 0 0);
-  /* Border and input */
-  --border: oklch(0.86 0.010 70);
-  --input: oklch(0.88 0.010 70);
-  --ring: oklch(0.52 0.18 25);
-  /* Primary buttons (ink) */
-  --primary: oklch(0.14 0.010 30);
-  --primary-foreground: oklch(0.98 0.008 85);
-  /* Secondary */
-  --secondary: oklch(0.92 0.012 80);
-  --secondary-foreground: oklch(0.20 0.010 30);
-  /* Muted */
-  --muted: oklch(0.94 0.010 78);
-  /* Destructive */
-  --destructive: oklch(0.52 0.20 15);
-  --destructive-foreground: oklch(0.98 0 0);
-  /* Radius — near-square editorial feel */
-  --radius: 0.125rem;
+  --background: #fbf9f8;
+  --foreground: #1b1c1c;
+  --card: #ffffff;
+  --card-foreground: #1b1c1c;
+  --popover: #ffffff;
+  --popover-foreground: #1b1c1c;
+  --primary: #0024c1;
+  --primary-foreground: #ffffff;
+  --secondary: #e2dfde;
+  --secondary-foreground: #636262;
+  --muted: #efeded;
+  --muted-foreground: #444657;
+  --accent: #dfe0ff;
+  --accent-foreground: #000d60;
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --border: #c4c5da;
+  --input: #c4c5da;
+  --ring: #0033ff;
+  --radius: 1rem;
 
-  /* ── Vote semantic tokens ─────────────────────────────────────────────── */
-  --vote-up-active: oklch(0.52 0.18 25);
-  --vote-down-active: oklch(0.35 0.04 240);
+  --vote-up-active: #0024c1;
+  --vote-down-active: #747689;
 
-  /* ── Spacing scale (multiples of 4) ──────────────────────────────────── */
+  --page-max-width: 1280px;
+  --content-width: 752px;
+  --sidebar-width: 240px;
+  --bottom-nav-height: 56px;
+  --comment-indent: 20px;
+
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
@@ -49,35 +42,29 @@
   --space-xl: 32px;
   --space-2xl: 48px;
   --space-3xl: 64px;
-
-  /* ── Layout tokens ────────────────────────────────────────────────────── */
-  --page-max-width: 1200px;
-  --content-width: 752px;
-  --sidebar-width: 296px;
-  --comment-indent: 20px;
 }
 
-/* ── Dark Mode — Evening Edition (print under lamplight) ─────────────────── */
+/* -- Soft Precision Dark Mode -- */
 .dark {
-  --background: oklch(0.13 0.012 30);
-  --card: oklch(0.17 0.012 30);
-  --card-foreground: oklch(0.94 0.012 80);
-  --popover: oklch(0.20 0.010 35);
-  --popover-foreground: oklch(0.94 0.012 80);
-  --foreground: oklch(0.94 0.012 80);
-  --muted-foreground: oklch(0.62 0.015 60);
-  --accent: oklch(0.60 0.18 25);
-  --accent-foreground: oklch(0.98 0 0);
-  --border: oklch(0.28 0.012 30);
-  --input: oklch(0.25 0.010 30);
-  --ring: oklch(0.60 0.18 25);
-  --primary: oklch(0.94 0.012 80);
-  --primary-foreground: oklch(0.13 0.012 30);
-  --secondary: oklch(0.22 0.012 32);
-  --secondary-foreground: oklch(0.90 0.010 78);
-  --muted: oklch(0.20 0.012 32);
-  --destructive: oklch(0.58 0.20 18);
-  --destructive-foreground: oklch(0.98 0 0);
+  --background: #303031;
+  --foreground: #f2f0f0;
+  --card: #3a3a3b;
+  --card-foreground: #f2f0f0;
+  --popover: #424243;
+  --popover-foreground: #f2f0f0;
+  --primary: #bcc3ff;
+  --primary-foreground: #000d60;
+  --secondary: #48484a;
+  --secondary-foreground: #f2f0f0;
+  --muted: #3d3d3e;
+  --muted-foreground: #c4c5da;
+  --accent: #1a2580;
+  --accent-foreground: #dfe0ff;
+  --destructive: #ffdad6;
+  --destructive-foreground: #93000a;
+  --border: #4a4b5a;
+  --input: #4a4b5a;
+  --ring: #bcc3ff;
 }
 
 /* ── Expose tokens to Tailwind utility classes via @theme ─────────────────── */
@@ -102,46 +89,56 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* ── Editorial fonts ──────────────────────────────────────────────────── */
   --font-display: var(--font-playfair), 'Georgia', serif;
-  --font-sans: var(--font-inter), 'system-ui', sans-serif;
+  --font-sans: var(--font-hanken), 'system-ui', sans-serif;
 
-  /* ── Editorial spacing ────────────────────────────────────────────────── */
-  --spacing-column-gap: 2rem;
-
-  /* ── Radius ───────────────────────────────────────────────────────────── */
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: calc(var(--radius));
-  --radius-lg: calc(var(--radius) + 2px);
+  --radius-sm: 0.25rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
 }
 
 /* ── Typography utility classes ───────────────────────────────────────────── */
 .text-display {
   font-family: var(--font-display);
-  font-size: 3rem; /* 48px */
+  font-size: 64px;
   font-weight: 700;
   line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
+.text-headline {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.3;
+}
 .text-heading {
   font-family: var(--font-display);
-  font-size: 1.25rem; /* 20px */
+  font-size: 32px;
   font-weight: 700;
   line-height: 1.3;
 }
 
 .text-body {
   font-family: var(--font-sans);
-  font-size: 1rem; /* 16px */
+  font-size: 16px;
   font-weight: 400;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 
+.text-label-caps {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.0;
+  letter-spacing: 0.1em;
+}
 .text-label {
   font-family: var(--font-sans);
-  font-size: 0.8125rem; /* 13px */
+  font-size: 12px;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.0;
+  letter-spacing: 0.1em;
 }
 
 /* ── Prose overrides for editorial markdown ───────────────────────────────── */
