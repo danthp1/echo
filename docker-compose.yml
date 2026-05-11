@@ -167,24 +167,24 @@ services:
 
   # ─── Traefik (API Gateway / Reverse Proxy) ─────────────────────────────────
   # Source: https://github.com/traefik/traefik/blob/v3.6/docs/content/user-guides/docker-compose/basic-example/docker-compose.yml
-  # --providers.docker.exposedbydefault=false: services opt-in to routing via labels.
-  # No service labels are defined in Phase 1 — Traefik starts without any routers.
+  # Phase 8: Migrated from CLI flags to config file for plugin support.
+  # JWT middleware defined via file provider (traefik/dynamic.yml) — avoids Docker label
+  # escaping issues with JwtHeaders map fields (RESEARCH.md open question 3).
   traefik:
     image: traefik:v3.6.15
     container_name: traefik
     command:
-      - "--api.insecure=true"
-      - "--providers.docker=true"
-      - "--providers.docker.exposedbydefault=false"
-      - "--entryPoints.web.address=:80"
-      - "--entryPoints.websecure.address=:443"
-      - "--ping"
+      - "--configFile=/etc/traefik/traefik.yml"
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-dev-secret-change-in-production}
     ports:
       - "80:80"
       - "443:443"
       - "8080:8080"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
     healthcheck:
       test: ["CMD", "traefik", "healthcheck", "--ping"]
       interval: 10s
@@ -227,8 +227,16 @@ services:
       start_period: 15s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.auth.rule=PathPrefix(`/api/auth`)"
-      - "traefik.http.routers.auth.entrypoints=web"
+      # Public auth routes — no JWT required (login and register are unauthenticated entry points)
+      - "traefik.http.routers.auth-public.rule=PathPrefix(`/api/auth/login`) || PathPrefix(`/api/auth/register`)"
+      - "traefik.http.routers.auth-public.entrypoints=web"
+      - "traefik.http.routers.auth-public.service=auth"
+      # Protected auth routes — JWT required (logout, refresh, profile updates)
+      - "traefik.http.routers.auth-protected.rule=PathPrefix(`/api/auth`)"
+      - "traefik.http.routers.auth-protected.entrypoints=web"
+      - "traefik.http.routers.auth-protected.middlewares=jwt-auth@file"
+      - "traefik.http.routers.auth-protected.service=auth"
+      # Service definition
       - "traefik.http.services.auth.loadbalancer.server.port=8080"
 
   # ─── Posts Service ─────────────────────────────────────────────────────────
@@ -268,8 +276,21 @@ services:
       start_period: 15s
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.posts.rule=PathPrefix(`/api/posts`) || PathPrefix(`/api/communities`) || PathPrefix(`/api/votes`) || PathPrefix(`/api/users`)"
+      # Public user profile reads — no JWT required (D-01: /api/users/:id is public)
+      # Priority 20 wins over posts protected router (priority 10) for /api/users paths
+      - "traefik.http.routers.users-public.rule=PathPrefix(`/api/users`)"
+      - "traefik.http.routers.users-public.entrypoints=web"
+      - "traefik.http.routers.users-public.priority=20"
+      - "traefik.http.routers.users-public.service=posts"
+      # Protected posts routes — JWT required
+      # Covers posts, communities, votes, comments (Phase 4), moderation + images (Phase 7)
+      # Does NOT include /api/users — handled by users-public router above
+      - "traefik.http.routers.posts.rule=PathPrefix(`/api/posts`) || PathPrefix(`/api/communities`) || PathPrefix(`/api/votes`) || PathPrefix(`/api/comments`) || PathPrefix(`/api/moderation`) || PathPrefix(`/api/images`)"
       - "traefik.http.routers.posts.entrypoints=web"
+      - "traefik.http.routers.posts.middlewares=jwt-auth@file"
+      - "traefik.http.routers.posts.priority=10"
+      - "traefik.http.routers.posts.service=posts"
+      # Service definition
       - "traefik.http.services.posts.loadbalancer.server.port=8080"
 
   # ─── Search Service ───────────────────────────────────────────────────────────
@@ -335,6 +356,7 @@ services:
       - "traefik.enable=true"
       - "traefik.http.routers.messaging.rule=PathPrefix(`/api/messages`) || PathPrefix(`/api/notifications`)"
       - "traefik.http.routers.messaging.entrypoints=web"
+      - "traefik.http.routers.messaging.middlewares=jwt-auth@file"
       - "traefik.http.services.messaging.loadbalancer.server.port=8080"
 
 # ─── Named Volumes ─────────────────────────────────────────────────────────────
