@@ -71,6 +71,21 @@ Eine vollständig funktionsfähige Reddit-Alternative die lokal per Docker demon
 | Kafka für Async Events | FOSS, Event-Sourcing für Vote-Counts, Notification-Propagation | — Pending |
 | Feature-basierter Service-Schnitt | Auth, Posts, Comments, Search, Messaging, Frontend — klare Grenzen, unabhängig deploybar | — Pending |
 
+## Current Milestone: v1.1 Iterating on the UI
+
+**Goal:** Overhaul the frontend to match the "Soft Precision / Editorial Echo" design system and implement four missing feature UIs.
+
+**Target features:**
+- Design system rework — replace current tokens with Soft Precision palette (Electric Blue `#0024c1`, Playfair Display + Hanken Grotesk, 16px radius, hairline borders, off-white `#fbf9f8` background)
+- Home feed — editorial magazine layout with featured post, trending sidebar, curated signals section
+- Community page — header with banner, member count, Join button, post list, About sidebar
+- Auth pages — login/register rebuilt to mock (card layout, "Editorial Echo" branding)
+- User profile page — cover photo, karma stats, Posts/Comments/Saved tabs, post grid
+- Messaging inbox — conversation list + chat view with real-time display
+- Post + comment flow — post detail page with threaded comments and voting interactions
+
+**Design reference:** `UI mocks/` — 6 screen mocks + `soft_precision/DESIGN.md` token spec. Mock is design direction, not pixel-perfect spec.
+
 ## Evolution
 
 This document evolves at phase transitions and milestone boundaries.
@@ -89,4 +104,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-11 — Phase 8 complete (API Gateway + Kubernetes — Traefik JWT middleware, K8s service/infra manifests, IngressRoutes, NetworkPolicies)*
+*Last updated: 2026-05-11 — Milestone v1.1 started: Iterating on the UI (design system overhaul + missing feature UIs)*
