@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ── Midcentury Editorial Palette — Light Mode (TIME/Life Magazine) ─────── */
+:root {
+  /* Paper ground */
+  --background: oklch(0.98 0.012 85);
+  /* Card surfaces */
+  --card: oklch(0.96 0.010 80);
+  --card-foreground: oklch(0.14 0.010 30);
+  /* Raised surfaces (dialogs, dropdowns) */
+  --popover: oklch(0.99 0.008 85);
+  --popover-foreground: oklch(0.14 0.010 30);
+  /* Ink Black — primary text */
+  --foreground: oklch(0.14 0.010 30);
+  --muted-foreground: oklch(0.50 0.015 50);
+  /* Editorial Red — accent (reserved for specific use cases only) */
+  --accent: oklch(0.52 0.18 25);
+  --accent-foreground: oklch(0.98 0 0);
+  /* Border and input */
+  --border: oklch(0.86 0.010 70);
+  --input: oklch(0.88 0.010 70);
+  --ring: oklch(0.52 0.18 25);
+  /* Primary buttons (ink) */
+  --primary: oklch(0.14 0.010 30);
+  --primary-foreground: oklch(0.98 0.008 85);
+  /* Secondary */
+  --secondary: oklch(0.92 0.012 80);
+  --secondary-foreground: oklch(0.20 0.010 30);
+  /* Muted */
+  --muted: oklch(0.94 0.010 78);
+  /* Destructive */
+  --destructive: oklch(0.52 0.20 15);
+  --destructive-foreground: oklch(0.98 0 0);
+  /* Radius — near-square editorial feel */
+  --radius: 0.125rem;
+
+  /* ── Vote semantic tokens ─────────────────────────────────────────────── */
+  --vote-up-active: oklch(0.52 0.18 25);
+  --vote-down-active: oklch(0.35 0.04 240);
+
+  /* ── Spacing scale (multiples of 4) ──────────────────────────────────── */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* ── Layout tokens ────────────────────────────────────────────────────── */
+  --page-max-width: 1200px;
+  --content-width: 752px;
+  --sidebar-width: 296px;
+  --comment-indent: 20px;
+}
+
+/* ── Dark Mode — Evening Edition (print under lamplight) ─────────────────── */
+.dark {
+  --background: oklch(0.13 0.012 30);
+  --card: oklch(0.17 0.012 30);
+  --card-foreground: oklch(0.94 0.012 80);
+  --popover: oklch(0.20 0.010 35);
+  --popover-foreground: oklch(0.94 0.012 80);
+  --foreground: oklch(0.94 0.012 80);
+  --muted-foreground: oklch(0.62 0.015 60);
+  --accent: oklch(0.60 0.18 25);
+  --accent-foreground: oklch(0.98 0 0);
+  --border: oklch(0.28 0.012 30);
+  --input: oklch(0.25 0.010 30);
+  --ring: oklch(0.60 0.18 25);
+  --primary: oklch(0.94 0.012 80);
+  --primary-foreground: oklch(0.13 0.012 30);
+  --secondary: oklch(0.22 0.012 32);
+  --secondary-foreground: oklch(0.90 0.010 78);
+  --muted: oklch(0.20 0.012 32);
+  --destructive: oklch(0.58 0.20 18);
+  --destructive-foreground: oklch(0.98 0 0);
+}
+
+/* ── Expose tokens to Tailwind utility classes via @theme ─────────────────── */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* ── Editorial fonts ──────────────────────────────────────────────────── */
+  --font-display: var(--font-playfair), 'Georgia', serif;
+  --font-sans: var(--font-inter), 'system-ui', sans-serif;
+
+  /* ── Editorial spacing ────────────────────────────────────────────────── */
+  --spacing-column-gap: 2rem;
+
+  /* ── Radius ───────────────────────────────────────────────────────────── */
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: calc(var(--radius));
+  --radius-lg: calc(var(--radius) + 2px);
+}
+
+/* ── Typography utility classes ───────────────────────────────────────────── */
+.text-display {
+  font-family: var(--font-display);
+  font-size: 3rem; /* 48px */
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.text-heading {
+  font-family: var(--font-display);
+  font-size: 1.25rem; /* 20px */
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.text-body {
+  font-family: var(--font-sans);
+  font-size: 1rem; /* 16px */
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.text-label {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem; /* 13px */
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* ── Prose overrides for editorial markdown ───────────────────────────────── */
+.prose blockquote {
+  border-left: 4px solid var(--primary);
+  font-style: italic;
+  font-size: 1.25rem;
+  font-family: var(--font-display);
+  padding-left: var(--space-xl);
+}
+
+.prose > p:first-of-type::first-letter {
+  font-size: 4rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  float: left;
+  line-height: 1;
+  margin-right: 4px;
+}
+
+/* ── Base styles ──────────────────────────────────────────────────────────── */
+* {
+  border-color: var(--border);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
