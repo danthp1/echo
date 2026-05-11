@@ -48,12 +48,34 @@ async function proxyRequest(request: NextRequest, segments: string[]) {
     body,
   })
 
+  // WR-03: Forward all safe response headers rather than only Content-Type.
+  // Discarding other headers silently broke: pagination cursors, cache-control,
+  // Location headers on 3xx redirects, and tracing/debug headers.
+  const HOP_BY_HOP = new Set([
+    'transfer-encoding',
+    'connection',
+    'keep-alive',
+    'set-cookie',
+    'proxy-authenticate',
+    'proxy-authorization',
+    'te',
+    'trailers',
+    'upgrade',
+  ])
+  const forwardHeaders = new Headers()
+  response.headers.forEach((value, key) => {
+    if (!HOP_BY_HOP.has(key.toLowerCase())) {
+      forwardHeaders.set(key, value)
+    }
+  })
+  // Ensure Content-Type is always present
+  if (!forwardHeaders.has('content-type')) {
+    forwardHeaders.set('Content-Type', 'application/json')
+  }
+
   return new NextResponse(response.body, {
     status: response.status,
-    headers: {
-      'Content-Type':
-        response.headers.get('Content-Type') ?? 'application/json',
-    },
+    headers: forwardHeaders,
   })
 }
 
