@@ -199,7 +199,7 @@ Plans:
 - [x] 08-03-PLAN.md — K8s infra StatefulSets + PVCs (PostgreSQL x4, Redis, Kafka, ES, MinIO)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 08-04-PLAN.md — K8s IngressRoutes + JWT Middleware CRD + NetworkPolicies + Traefik Helm values
+- [x] 08-04-PLAN.md — K8s IngressRoutes + JWT Middleware CRD + NetworkPolicies + Traefik Helm values
 **UI hint**: no
 
 ### Phase 9: Next.js Frontend + Design System
