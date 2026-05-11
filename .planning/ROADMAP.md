@@ -250,7 +250,7 @@ Design reference: `UI mocks/` — 6 screen PNGs, `code.html` (exact Tailwind con
   2. All headings and display text render in Playfair Display; all body copy and UI labels render in Hanken Grotesk; both fonts load from Google Fonts
   3. Interactive containers (buttons, inputs, cards) consistently use 16px corner radius; primary button is Electric Blue fill, secondary is outlined Electric Blue, ghost is text-only
   4. The left sidebar navigation replaces the top navbar and shows Home, Popular, All sections, Create Post, Settings, and Help links; the app is titled "Editorial Echo"
-  5. The login page shows a centered card with the Editorial Echo logo, email + password fields, "Remember me" checkbox, "Forgot password?" link, and Sign In button; the register page shows "Join the Echo" heading, first + last name side-by-side, email, password with visibility toggle and character hint, and "Create Account →" button
+  5. The login page shows a centered card with the Editorial Echo logo, email + password fields, and Sign In button; the register page shows "Join the Echo" heading, username field, email field, password field with "Must be at least 8 characters" hint, and "Create Account" button
 **Plans**: 4 plans
 Plans:
 **Wave 1**

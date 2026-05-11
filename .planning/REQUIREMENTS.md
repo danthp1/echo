@@ -302,8 +302,8 @@ Design system overhaul and missing feature UIs. Design reference: `UI mocks/` + 
 
 ### Auth Pages (UI-AUTH)
 
-- [ ] **UI-AUTH-01**: Login page shows centered card with logo, "Editorial Echo" title, email + password fields, "Remember me" checkbox, "Forgot password?" link, and Sign In button
-- [ ] **UI-AUTH-02**: Register page shows logo at top, "Join the Echo" heading, first name + last name side-by-side, email field, password with visibility toggle and "Must be at least 8 characters" hint, and "Create Account →" button
+- [ ] **UI-AUTH-01**: Login page shows centered card with logo, "Editorial Echo" title, email + password fields, and Sign In button
+- [ ] **UI-AUTH-02**: Register page shows logo at top, "Join the Echo" heading, username field, email field, password field with "Must be at least 8 characters" hint, and "Create Account" button
 
 ### Home Feed (UI-FEED)
 
