@@ -216,7 +216,7 @@ Plans:
 **Plans**: 5 plans
 Plans:
 **Wave 1**
-- [ ] 09-01-PLAN.md — Project scaffold + design system tokens + test infrastructure + Wave 0 stubs
+- [x] 09-01-PLAN.md — Project scaffold + design system tokens + test infrastructure + Wave 0 stubs
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 09-02-PLAN.md — Auth BFF proxy + login/register pages + middleware + Docker/K8s integration
 - [ ] 09-03-PLAN.md — Community feed with hero card + voting + sort + pagination + post submission
