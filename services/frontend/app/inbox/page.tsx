@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { EditorialRule } from '@/components/ui/editorial-rule'
 import { InboxConversation } from '@/components/inbox/inbox-conversation'
 import { NotificationList } from '@/components/notifications/notification-list'
 import type { Notification } from '@/components/notifications/notification-list'
@@ -155,7 +156,8 @@ export default function InboxPage() {
       <div
         className="max-w-[var(--page-max-width)] mx-auto px-[var(--space-md)] lg:px-[var(--space-xl)]"
       >
-        <h1 className="text-heading font-display font-bold text-foreground mb-6">
+        <EditorialRule label="Inbox" />
+        <h1 className="text-headline font-display font-bold text-foreground mb-6">
           Inbox
         </h1>
 
@@ -181,7 +183,7 @@ export default function InboxPage() {
               </div>
             ) : conversations.length === 0 ? (
               <div className="text-center py-16">
-                <Mail className="h-12 w-12 text-muted-foreground mx-auto mb-4" aria-hidden="true" />
+                <Mail className="h-12 w-12 text-primary mx-auto mb-4" aria-hidden="true" />
                 <p className="text-heading font-display font-bold text-muted-foreground mb-2">
                   Your inbox is empty.
                 </p>
@@ -192,15 +194,15 @@ export default function InboxPage() {
             ) : (
               /* Two-panel layout */
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-[var(--space-md)] min-h-[600px]">
-                {/* Left panel: conversation list (4 cols on desktop) */}
-                <div
-                  className={cn(
-                    'lg:col-span-4 border-r border-border',
-                    // Mobile: show/hide based on state
-                    !showConversationList && 'hidden lg:block'
-                  )}
-                >
-                  <div className="divide-y divide-border">
+                  {/* Left panel: conversation list with card wrapper (4 cols on desktop) */}
+                  <div
+                    className={cn(
+                      'lg:col-span-4 border-r border-border',
+                      // Mobile: show/hide based on state
+                      !showConversationList && 'hidden lg:block'
+                    )}
+                  >
+                    <div className="bg-card rounded-[var(--radius)] divide-y divide-border">
                     {conversations.map((conv) => (
                       <button
                         key={conv.id}
@@ -267,7 +269,7 @@ export default function InboxPage() {
                   {selectedConversation ? (
                     <Card className="flex-1 flex flex-col overflow-hidden bg-card">
                       <div className="px-4 py-3 border-b border-border">
-                        <h2 className="text-label font-bold text-foreground">
+                        <h2 className="text-headline font-display text-foreground">
                           Conversation with u/{selectedConversation.otherUsername}
                         </h2>
                       </div>
