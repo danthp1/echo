@@ -916,22 +916,25 @@ export function FeedList({ posts }: { posts: Post[] }) {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Login route handler vs. catch-all proxy routing**
    - What we know: The BFF catch-all at `app/api/[...proxy]/route.ts` would catch `/api/auth/login` and forward to Traefik. The backend sets the JWT but the cookie must be set by Next.js.
    - What's unclear: Should login be a special Route Handler that intercepts the backend response and sets the HttpOnly cookie, or should the catch-all proxy handle it?
    - Recommendation: Login and register should be **separate Route Handlers** (`app/api/auth/login/route.ts`, `app/api/auth/register/route.ts`) that call the backend and then set the cookie. The wildcard proxy should NOT handle auth routes — it has no way to intercept the response and set the cookie, it just pipes the response through.
+   - **RESOLVED:** Separate auth Route Handlers (`app/api/auth/login/route.ts`, `app/api/auth/register/route.ts`, `app/api/auth/logout/route.ts`) handle login/register/logout with cookie setting. The wildcard proxy handles all other `/api/*` routes. Implemented in Plan 09-02.
 
 2. **`NEXT_PUBLIC_API_URL` vs. `BACKEND_URL`**
    - What we know: The K8s manifest sets `NEXT_PUBLIC_API_URL=http://traefik.traefik.svc.cluster.local`. `NEXT_PUBLIC_` prefix exposes the value to the browser bundle.
    - What's unclear: Since the BFF proxy should be the only thing calling the backend, the `BACKEND_URL` should be a **private** server-side env var (no `NEXT_PUBLIC_` prefix) to avoid leaking internal URLs to the browser.
    - Recommendation: Rename `NEXT_PUBLIC_API_URL` to `BACKEND_URL` (or keep both — `NEXT_PUBLIC_API_URL` for any legitimate browser-side use like error messages, `BACKEND_URL` as the actual proxy target). The K8s manifest will need updating.
+   - **RESOLVED:** Use `BACKEND_URL` as the private server-side env var for the BFF proxy target. Keep `NEXT_PUBLIC_API_URL` in K8s manifest for potential browser-side use but the proxy exclusively uses `BACKEND_URL`. Docker Compose uses `BACKEND_URL: "http://traefik"`. Implemented in Plan 09-02.
 
 3. **Framer Motion version: `framer-motion` vs. `motion` package name**
    - What we know: As of Framer Motion 11+, Framer rebranded to just "motion" — the npm package `motion` is the same as `framer-motion` v12. Both are published; `framer-motion` v12.38.0 is still available.
    - What's unclear: Whether to use `import { motion } from 'framer-motion'` or `import { motion } from 'motion/react'`.
    - Recommendation: Use `framer-motion` as the package name (matches CONTEXT.md D-05 language "Framer Motion (`motion` package)") and `import { motion } from 'framer-motion'` — this is the canonical documented API per Context7 source.
+   - **RESOLVED:** Use `framer-motion@12.38.0` as the npm package name and `import { motion } from "framer-motion"` as the import path. This is the canonical documented API. Implemented in all plans.
 
 ---
 

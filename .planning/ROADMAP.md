@@ -213,15 +213,16 @@ Plans:
   3. Comment threading uses typographic hierarchy — indentation, rule lines, and type scale — not colored borders; the visual treatment matches the print-editorial aesthetic
   4. Markdown in post bodies is rendered with editorial paragraph spacing, and supports pull quote and drop cap styling
   5. Session persists across browser refreshes via HttpOnly cookie managed by Next.js Route Handler BFF proxy; voting UI is optimistic (updates immediately, reverts on error)
-**Plans**: 4 plans
+**Plans**: 5 plans
 Plans:
 **Wave 1**
-- [ ] 09-01-PLAN.md — Project scaffold + design system tokens + auth BFF proxy + Docker integration
+- [ ] 09-01-PLAN.md — Project scaffold + design system tokens + test infrastructure + Wave 0 stubs
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 09-02-PLAN.md — Community feed with hero card + voting + sort + pagination + post submission
-- [ ] 09-03-PLAN.md — Post detail + editorial markdown body + threaded comments
+- [ ] 09-02-PLAN.md — Auth BFF proxy + login/register pages + middleware + Docker/K8s integration
+- [ ] 09-03-PLAN.md — Community feed with hero card + voting + sort + pagination + post submission
+- [ ] 09-04-PLAN.md — Post detail + editorial markdown body + threaded comments
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 09-04-PLAN.md — User profile + search results + inbox/notifications
+- [ ] 09-05-PLAN.md — User profile + search results + inbox/notifications
 **UI hint**: yes
 
 ## Progress
@@ -241,4 +242,4 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | 6. Messaging Service + Notifications | 0/5 | Planning complete | - |
 | 7. Moderation + Media | 4/5 | Gap closure planned | - |
 | 8. API Gateway + Kubernetes | 0/4 | Planning complete | - |
-| 9. Next.js Frontend + Design System | 0/4 | Planning complete | - |
+| 9. Next.js Frontend + Design System | 0/5 | Planning complete | - |
