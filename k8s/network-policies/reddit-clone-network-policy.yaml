@@ -1,0 +1,36 @@
+# NetworkPolicy: restrict reddit-clone namespace pod ingress
+# Only allows:
+# 1. HTTP traffic from the traefik namespace (API gateway)
+# 2. gRPC traffic between services within reddit-clone namespace (inter-service calls)
+#
+# kubernetes.io/metadata.name labels are auto-applied by Kubernetes 1.21+ for all namespaces.
+# No manual namespace labeling is required.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-traefik-ingress-only
+  namespace: reddit-clone
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  ingress:
+  # Allow HTTP from Traefik namespace (API gateway forwards to services)
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: traefik
+  # Allow inter-service gRPC within reddit-clone namespace
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: reddit-clone
+    ports:
+    - protocol: TCP
+      port: 50051
+    - protocol: TCP
+      port: 50052
+    - protocol: TCP
+      port: 50053
+    - protocol: TCP
+      port: 50054
