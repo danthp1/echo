@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
+import { Logo } from '@/components/ui/logo'
 
 const registerSchema = z.object({
   username: z
@@ -71,29 +72,32 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center px-4">
-      {/* Masthead */}
-      <div className="text-center mb-8">
-        <h1 className="text-display font-display text-foreground tracking-tight">
-          The Daily Discourse
-        </h1>
-        <Separator className="my-4 max-w-[200px] mx-auto" />
-        <p className="text-label text-muted-foreground uppercase tracking-widest">
-          Create Your Account
+    <div className="min-h-screen flex flex-col items-center justify-center px-4">
+      {/* Brand anchor — above card */}
+      <div className="text-center mb-10">
+        <Logo className="h-12 w-auto mx-auto mb-4 text-primary" />
+        <p className="text-label-caps text-muted-foreground uppercase tracking-widest">
+          Soft Precision News
         </p>
       </div>
 
-      {/* Register card */}
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={springs.modal}
-        className="w-full max-w-[400px] bg-card border border-border rounded-[var(--radius-lg)] p-8 shadow-sm"
+        className="w-full max-w-[480px] bg-card border border-border rounded-[var(--radius)] p-8 md:p-12 shadow-[0px_10px_30px_rgba(0,51,255,0.04)]"
       >
+        <header className="mb-8 text-center">
+          <h1 className="text-headline font-display text-foreground mb-2">Join the Echo</h1>
+          <p className="text-body text-muted-foreground">
+            Create an account to start curating your news.
+          </p>
+        </header>
+
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5">
           {/* Username */}
           <div className="space-y-1.5">
-            <Label htmlFor="username" className="text-label uppercase tracking-wider">
+            <Label htmlFor="username" className="text-label-caps uppercase tracking-wider">
               Username
             </Label>
             <Input
@@ -105,14 +109,14 @@ export default function RegisterPage() {
               aria-invalid={!!errors.username}
             />
             {errors.username && (
-              <p className="text-label text-destructive">{errors.username.message}</p>
+              <p className="text-label-caps text-destructive">{errors.username.message}</p>
             )}
           </div>
 
           {/* Email */}
           <div className="space-y-1.5">
-            <Label htmlFor="email" className="text-label uppercase tracking-wider">
-              Email
+            <Label htmlFor="email" className="text-label-caps uppercase tracking-wider">
+              Email Address
             </Label>
             <Input
               id="email"
@@ -123,13 +127,13 @@ export default function RegisterPage() {
               aria-invalid={!!errors.email}
             />
             {errors.email && (
-              <p className="text-label text-destructive">{errors.email.message}</p>
+              <p className="text-label-caps text-destructive">{errors.email.message}</p>
             )}
           </div>
 
           {/* Password */}
           <div className="space-y-1.5">
-            <Label htmlFor="password" className="text-label uppercase tracking-wider">
+            <Label htmlFor="password" className="text-label-caps uppercase tracking-wider">
               Password
             </Label>
             <Input
@@ -140,14 +144,17 @@ export default function RegisterPage() {
               {...register('password')}
               aria-invalid={!!errors.password}
             />
+            <p className="text-label-caps text-muted-foreground">
+              Must be at least 8 characters long.
+            </p>
             {errors.password && (
-              <p className="text-label text-destructive">{errors.password.message}</p>
+              <p className="text-label-caps text-destructive">{errors.password.message}</p>
             )}
           </div>
 
           {/* Server error */}
           {serverError && (
-            <p className="text-label text-destructive text-center" role="alert">
+            <p className="text-label-caps text-destructive text-center" role="alert">
               {serverError}
             </p>
           )}
@@ -158,18 +165,15 @@ export default function RegisterPage() {
             disabled={isPending}
             aria-busy={isPending}
           >
-            {isPending ? 'Creating account…' : 'Create Account'}
+            {isPending ? 'Creating account...' : 'Create Account'}
           </Button>
         </form>
 
-        <Separator className="my-6" />
+        <Separator className="my-8" />
 
-        <p className="text-label text-center text-muted-foreground">
+        <p className="text-label-caps text-center text-muted-foreground">
           Already have an account?{' '}
-          <Link
-            href="/login"
-            className="text-foreground underline underline-offset-2 hover:text-accent transition-colors"
-          >
+          <Link href="/login" className="text-primary hover:underline font-medium">
             Sign in
           </Link>
         </p>
