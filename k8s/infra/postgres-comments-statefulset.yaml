@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-comments
+  namespace: reddit-infra
+  labels:
+    app: postgres-comments
+spec:
+  serviceName: postgres-comments
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-comments
+  template:
+    metadata:
+      labels:
+        app: postgres-comments
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:17-bookworm
+        env:
+        - name: POSTGRES_DB
+          value: comments_db
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-comments-secret
+              key: POSTGRES_USER
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-comments-secret
+              key: POSTGRES_PASSWORD
+        ports:
+        - containerPort: 5432
+          name: postgres
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "256Mi"
+          limits:
+            cpu: "1000m"
+            memory: "1Gi"
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+        livenessProbe:
+          exec:
+            command: ["pg_isready", "-U", "postgres", "-d", "comments_db"]
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command: ["pg_isready", "-U", "postgres", "-d", "comments_db"]
+          initialDelaySeconds: 10
+          periodSeconds: 5
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      storageClassName: standard
+      resources:
+        requests:
+          storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-comments
+  namespace: reddit-infra
+  labels:
+    app: postgres-comments
+spec:
+  clusterIP: None
+  selector:
+    app: postgres-comments
+  ports:
+  - name: postgres
+    port: 5432
+    targetPort: 5432
