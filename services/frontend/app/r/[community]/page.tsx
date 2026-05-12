@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { FeedList } from '@/components/feed/feed-list'
 import { SortBar } from '@/components/feed/sort-bar'
 import { CommunitySidebar } from '@/components/community/community-sidebar'
@@ -38,9 +38,23 @@ export default async function CommunityPage({ params, searchParams }: PageProps)
   const { sort = 'hot', range = 'week', cursor } = await searchParams
 
   // Fetch community data
-  const communityRes = await fetchWithAuth(
-    `${BACKEND_URL}/api/communities/${community}`
-  )
+  // - Network error (ENOTFOUND traefik in local dev) → notFound()
+  // - 401 Unauthorized → redirect to login (Traefik JWT middleware protects this route)
+  // - 404 → notFound()
+  // - Other non-OK → throw (unexpected server error, shown as error page)
+  let communityRes: Response
+  try {
+    communityRes = await fetchWithAuth(
+      `${BACKEND_URL}/api/communities/${community}`
+    )
+  } catch {
+    // Backend unreachable (e.g. local dev without Docker) — treat as not found
+    notFound()
+  }
+
+  if (communityRes.status === 401) {
+    redirect(`/login?next=/r/${community}`)
+  }
 
   if (communityRes.status === 404) {
     notFound()
@@ -52,7 +66,7 @@ export default async function CommunityPage({ params, searchParams }: PageProps)
 
   const communityData: Community = await communityRes.json()
 
-  // Fetch posts
+  // Fetch posts — catch network errors gracefully
   const postsParams = new URLSearchParams({
     community,
     sort,
@@ -60,13 +74,16 @@ export default async function CommunityPage({ params, searchParams }: PageProps)
     ...(cursor && { cursor }),
   })
 
-  const postsRes = await fetchWithAuth(
-    `${BACKEND_URL}/api/posts?${postsParams.toString()}`
-  )
-
   let postsPage: PostsPage = { posts: [], hasMore: false }
-  if (postsRes.ok) {
-    postsPage = await postsRes.json()
+  try {
+    const postsRes = await fetchWithAuth(
+      `${BACKEND_URL}/api/posts?${postsParams.toString()}`
+    )
+    if (postsRes.ok) {
+      postsPage = await postsRes.json()
+    }
+  } catch {
+    // Network error — render with empty posts
   }
 
   return (

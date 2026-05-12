@@ -62,13 +62,14 @@ export default async function UserProfilePage({
   const { tab = 'posts', cursor } = await searchParams
 
   // Fetch user profile (public route — no auth needed)
+  // .catch(() => null) handles both non-OK responses and network errors (e.g. backend unreachable)
   const user = await fetch(
     `${BACKEND_URL}/api/users/${username}`,
     { cache: 'no-store' }
   ).then((res) => {
     if (!res.ok) return null
     return res.json() as Promise<UserProfile>
-  })
+  }).catch(() => null)
 
   if (!user) {
     notFound()
