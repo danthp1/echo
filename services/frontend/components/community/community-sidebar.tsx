@@ -21,7 +21,7 @@ const MAX_VISIBLE_MODS = 5
  */
 export function CommunitySidebar({ community, className }: CommunitySidebarProps) {
   const [isJoined, setIsJoined] = useState(community.isJoined ?? false)
-  const [memberCount, setMemberCount] = useState(community.memberCount)
+  const [memberCount, setMemberCount] = useState(community.memberCount ?? 0)
   const [descExpanded, setDescExpanded] = useState(false)
   const [joiningLoading, setJoiningLoading] = useState(false)
 
@@ -83,7 +83,7 @@ export function CommunitySidebar({ community, className }: CommunitySidebarProps
         <div className="flex items-center gap-1.5 text-label text-muted-foreground">
           <Users className="h-4 w-4" aria-hidden="true" />
           <span>
-            <strong className="text-foreground">{memberCount.toLocaleString()}</strong>{' '}
+            <strong className="text-foreground">{(memberCount ?? 0).toLocaleString()}</strong>{' '}
             members
           </span>
         </div>
