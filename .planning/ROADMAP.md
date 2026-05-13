@@ -279,7 +279,7 @@ Plans:
 - [x] 11-01-PLAN.md — New feed components (HomeHeroCard, TrendingDiscussionCard, HomeBentoGrid)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 11-02-PLAN.md — Page rewrites (home, popular, all) + PostCard category label
+- [x] 11-02-PLAN.md — Page rewrites (home, popular, all) + PostCard category label
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 11-03-PLAN.md — Build verification + stale branding sweep
@@ -339,7 +339,7 @@ Note: Phases 5, 6, and 7 depend on Phase 4 but are independent of each other —
 | 8. API Gateway + Kubernetes | 0/4 | Planning complete | - |
 | 9. Next.js Frontend + Design System | 0/5 | Planning complete | - |
 | 10. Design System + Auth Pages | 5/5 | Complete   | 2026-05-11 |
-| 11. Home Feed | 1/3 | In Progress|  |
+| 11. Home Feed | 2/3 | In Progress|  |
 | 12. Community Page + Post Detail | 0/TBD | Not started | - |
 | 13. User Profile Page | 0/TBD | Not started | - |
 | 14. Messaging Inbox | 0/TBD | Not started | - |
