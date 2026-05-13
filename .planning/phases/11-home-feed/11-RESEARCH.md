@@ -615,22 +615,22 @@ export default async function PopularPage() {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Plain `<img>` vs Next.js `<Image>` for hero card**
    - What we know: `next.config.ts` only allows MinIO origins (`minio:9000`, `localhost:9000`). `imageUrl` on posts can be a MinIO URL (image posts) or an OGP URL (any hostname, link posts).
    - What's unclear: Should we add `unoptimized` to `<Image>` or add a wildcard hostname to `remotePatterns`?
-   - Recommendation: Use plain `<img>` for `HomeHeroCard` and `CuratedCard` — no `remotePatterns` change needed. The existing `PostCardHero` correctly uses `<Image>` because it is only rendered in community feeds where images are confirmed MinIO. For the home page, safety of unknown OGP hostnames requires plain `<img>`.
+   - RESOLVED: Use plain `<img>` for `HomeHeroCard` and `CuratedCard` — no `remotePatterns` change needed. The existing `PostCardHero` correctly uses `<Image>` because it is only rendered in community feeds where images are confirmed MinIO. For the home page, safety of unknown OGP hostnames requires plain `<img>`.
 
 2. **`FeedList` empty state copy for Popular/All**
    - What we know: `FeedList` has hardcoded "Nothing here yet." / "Be the first to post in this community."
    - What's unclear: Should `FeedList` be modified to accept optional `emptyMessage` props, or should Popular/All pages wrap `FeedList` and pass their own empty states?
-   - Recommendation: Add `emptyHeading?: string` and `emptyBody?: string` optional props to `FeedList` with defaults. This is a small, non-breaking change. Alternative: render empty state above `FeedList` when `posts.length === 0` in the page component — avoids `FeedList` modification entirely.
+   - RESOLVED: Add `emptyHeading?: string` and `emptyBody?: string` optional props to `FeedList` with defaults. This is a small, non-breaking change that keeps page-level copy control while preserving backward compatibility.
 
 3. **`HomeBentoGrid` as Client Component — SSR implications**
    - What we know: The bento grid needs Framer Motion animations. Framer Motion requires `'use client'`. The `HomeBentoGrid` client component receives posts as props (serializable).
    - What's unclear: Does wrapping everything in a Client Component defeat the SSR benefit?
-   - Recommendation: This is acceptable — the Server Component (`app/page.tsx`) does the data fetch, and the Client Component only adds animation behavior. The HTML content is still server-rendered via React's `renderToString`. The trade-off is the same as `FeedList`.
+   - RESOLVED: This is acceptable — the Server Component (`app/page.tsx`) does the data fetch, and the Client Component only adds animation behavior. The HTML content is still server-rendered via React's `renderToString`. The trade-off is the same as `FeedList`.
 
 ---
 
