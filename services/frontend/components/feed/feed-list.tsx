@@ -14,6 +14,8 @@ interface FeedListProps {
   cursor?: string | null
   community: string
   sort: string
+  emptyHeading?: string
+  emptyBody?: string
 }
 
 /**
@@ -26,6 +28,8 @@ export function FeedList({
   cursor: initialCursor,
   community,
   sort,
+  emptyHeading = 'Nothing here yet.',
+  emptyBody = 'Be the first to post in this community.',
 }: FeedListProps) {
   const [posts, setPosts] = useState<Post[]>(initialPosts)
   const [hasMore, setHasMore] = useState(initialHasMore)
@@ -55,10 +59,10 @@ export function FeedList({
     return (
       <div className="flex flex-col items-center justify-center py-[var(--space-3xl)] text-center">
         <p className="text-heading font-display font-bold text-muted-foreground mb-2">
-          Nothing here yet.
+          {emptyHeading}
         </p>
         <p className="text-body text-muted-foreground">
-          Be the first to post in this community.
+          {emptyBody}
         </p>
       </div>
     )
