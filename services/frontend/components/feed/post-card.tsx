@@ -51,6 +51,11 @@ export function PostCard({ post, className }: PostCardProps) {
       )}
 
       <div className="p-[var(--space-md)]">
+        {/* Category label — UI-FEED-04 */}
+        <p className="text-label-caps text-muted-foreground uppercase mb-1">
+          r/{post.community}
+        </p>
+
         {/* Headline */}
         <Link href={postUrl} className="group block mb-2">
           <h3 className="text-heading font-display font-bold text-foreground group-hover:text-accent transition-colors leading-tight">
