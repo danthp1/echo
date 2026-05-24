@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>User Profile - Editorial Echo</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&amp;family=Hanken+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#3f4141",
+                        "inverse-primary": "#bcc3ff",
+                        "on-secondary-container": "#636262",
+                        "on-tertiary-container": "#cecece",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#fbf9f8",
+                        "surface-dim": "#dbdad9",
+                        "error-container": "#ffdad6",
+                        "primary": "#0024c1",
+                        "error": "#ba1a1a",
+                        "inverse-surface": "#303031",
+                        "on-error-container": "#93000a",
+                        "surface-container-high": "#e9e8e7",
+                        "secondary-container": "#e2dfde",
+                        "surface-variant": "#e4e2e2",
+                        "surface": "#fbf9f8",
+                        "outline-variant": "#c4c5da",
+                        "inverse-on-surface": "#f2f0f0",
+                        "on-primary-container": "#c5caff",
+                        "secondary": "#5f5e5e",
+                        "background": "#fbf9f8",
+                        "surface-container": "#efeded",
+                        "primary-fixed-dim": "#bcc3ff",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#000d60",
+                        "on-background": "#1b1c1c",
+                        "surface-container-highest": "#e4e2e2",
+                        "surface-container-low": "#f5f3f3",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "outline": "#747689",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-error": "#ffffff",
+                        "primary-container": "#0033ff",
+                        "on-surface": "#1b1c1c",
+                        "tertiary-container": "#565858",
+                        "secondary-fixed": "#e5e2e1",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed": "#e2e2e2",
+                        "on-secondary-fixed-variant": "#474746",
+                        "on-primary-fixed-variant": "#0029d3",
+                        "surface-tint": "#1f41ff",
+                        "on-surface-variant": "#444657",
+                        "primary-fixed": "#dfe0ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px",
+                        "brand": "16px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "64px",
+                        "gutter": "24px",
+                        "margin-mobile": "20px",
+                        "section-padding": "120px",
+                        "unit": "8px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Playfair Display", "serif"],
+                        "label-caps": ["Hanken Grotesk", "sans-serif"],
+                        "display-lg-mobile": ["Playfair Display", "serif"],
+                        "headline-sm": ["Playfair Display", "serif"],
+                        "body-md": ["Hanken Grotesk", "sans-serif"],
+                        "caption": ["Hanken Grotesk", "sans-serif"],
+                        "body-lg": ["Hanken Grotesk", "sans-serif"],
+                        "headline-md": ["Playfair Display", "serif"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "display-lg-mobile": ["40px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-sm": ["24px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "caption": ["14px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-md": ["32px", {"lineHeight": "1.3", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex">
+<!-- SideNavBar (Desktop) -->
+<nav class="hidden md:flex bg-surface-container-lowest dark:bg-surface-container-low border-r border-outline-variant dark:border-outline docked left-0 h-full w-64 rounded-r-brand flex-col p-4 z-40 fixed top-0">
+<div class="mb-8 px-4 py-2"><img alt="Editorial Echo Logo" class="h-12 w-auto object-contain mb-2" src="https://lh3.googleusercontent.com/aida/ADBb0uickyy0YAJMQroTsHK9EN_5uMwTbgcWPt_yOiS4bNDzZGaa__2iM01Y0tGHlscz1u8P4IU1qpdzCBiNwYu0NDDU3jdKOOenQZHe6VrEK71kr4iuxOLBMPpoLj6RgQDsrYy_rUnXTt3iEhVj7bQ1QPkatM7OsfGSc-cuNgmg8n8LmCHsbe1GJeuiCt6k45KaLztVgqqc2fS7m63_XVdX7Ct4QokWEHtgzB2-o2VNOeW-dFySbn0ZJ0HkGwcgzVU5smwuyJCDz_sXOKo"/></div>
+<div class="flex flex-col gap-2 flex-grow">
+<a class="text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-secondary-container dark:hover:bg-tertiary-container rounded-brand transition-all flex items-center gap-4 px-4 py-3" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="home">home</span>
+<span class="font-label-caps text-label-caps uppercase">Home</span>
+</a>
+<a class="text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-secondary-container dark:hover:bg-tertiary-container rounded-brand transition-all flex items-center gap-4 px-4 py-3" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="trending_up">trending_up</span>
+<span class="font-label-caps text-label-caps uppercase">Popular</span>
+</a>
+<a class="text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-secondary-container dark:hover:bg-tertiary-container rounded-brand transition-all flex items-center gap-4 px-4 py-3" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="language">language</span>
+<span class="font-label-caps text-label-caps uppercase">All</span>
+</a>
+</div>
+<button class="bg-primary-container text-on-primary rounded-brand py-3 px-4 font-label-caps text-label-caps uppercase w-full mb-8 hover:bg-primary transition-colors">
+            Create Post
+        </button>
+<div class="flex flex-col gap-2 mt-auto border-t border-outline-variant pt-4">
+<a class="text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-secondary-container dark:hover:bg-tertiary-container rounded-brand transition-all flex items-center gap-4 px-4 py-3" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="settings">settings</span>
+<span class="font-label-caps text-label-caps uppercase">Settings</span>
+</a>
+<a class="text-on-surface-variant dark:text-on-tertiary-fixed-variant hover:bg-secondary-container dark:hover:bg-tertiary-container rounded-brand transition-all flex items-center gap-4 px-4 py-3" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="help">help</span>
+<span class="font-label-caps text-label-caps uppercase">Help</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 w-full max-w-container-max mx-auto">
+<!-- TopNavBar (Mobile only, as per SideNav logic and standard layout) -->
+<header class="md:hidden bg-surface dark:bg-background border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-margin-mobile py-4 sticky top-0 z-30">
+<h1 class="font-display-lg text-headline-sm font-extrabold text-primary dark:text-primary-fixed">Editorial Echo</h1>
+<div class="flex gap-4">
+<button class="text-primary dark:text-primary-fixed">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="text-primary dark:text-primary-fixed">
+<span class="material-symbols-outlined" data-icon="chat_bubble">chat_bubble</span>
+</button>
+</div>
+</header>
+<div class="w-full">
+<!-- Profile Hero / Cover -->
+<div class="relative h-48 md:h-64 w-full bg-surface-variant border-b border-outline-variant overflow-hidden">
+<img alt="Profile Cover" class="w-full h-full object-cover" data-alt="Abstract architectural photography focusing on minimalist lines and geometric shapes. A sharp blue sky contrasts with clean, modern concrete structures. The image embodies a 'soft precision' aesthetic with high clarity, bright lighting, and an uncluttered composition fitting a premium editorial backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuASVVIDrbxXOpy1ajOUygsxERPiHY2WbhWHzGPOT5aJsJJ0fBnAaNptZiLoXWfttb2k64Qy1j-6xAegUbgabIp5rhe9yVeN-FkSBlLz8gW3KjSnpIGMy1XqqEgLEgn29QaeY3cMkEJoFOvwmzOfnxH9HHBicd5kSwT1MrQUlWAUnFQZk_D1-h54uN4ZVys1-X8iJXdtpiQo2r4Pis_bklPRtsLksTJhTr666SfS8cRvm0gLzDvvPg2MIHfvoPOvM_1pRV6d64YMHL-g"/>
+</div>
+<!-- Profile Info Section -->
+<div class="px-margin-mobile md:px-margin-desktop -mt-16 relative z-10">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+<!-- Avatar & Name -->
+<div class="flex flex-col gap-4">
+<div class="w-32 h-32 rounded-full border-4 border-background bg-surface overflow-hidden shadow-sm">
+<img alt="u/Modernist Profile Picture" class="w-full h-full object-cover" data-alt="A sophisticated black and white portrait of a person with a thoughtful expression. The lighting is studio-quality, emphasizing soft gradients and precise facial features. The background is a clean, neutral tone, ensuring the subject stands out in a minimalist, modern style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcpva6jPkpnmcq5IVR9gud_nnkHar3fD8NRIKK8XZCZbo4m8gcPU6I7p_yyLhJ7VLfWTldBTvoQCpuQbSOkDf3c14NzN_RuWTsAtG1SnaIKz6_mFBFd8avbSqqY6GDHgFhLjUFTCqnaZPCERqNj7G0idHUu9F1jaMzCHhvv3bwYp7rBFjsUADoHoxFi9rVoTiptQNNaVU4Ig-T8c5EvaD0x8IddEJpoaMJ9ob4MeKsQsjIuK0z4-v0RwF_8lD8gSaopGYx2ImLiEjR"/>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-background">u/Modernist</h2>
+<p class="font-body-md text-body-md text-secondary mt-1">Curator of Structure &amp; Space</p>
+</div>
+</div>
+<!-- Actions & Stats -->
+<div class="flex flex-col gap-4 md:items-end">
+<div class="flex gap-3">
+<button class="px-6 py-2 rounded-brand bg-primary-container text-on-primary font-caption text-caption hover:opacity-90 transition-opacity">Follow</button>
+<button class="px-6 py-2 rounded-brand border border-outline text-on-surface font-caption text-caption hover:bg-surface-variant transition-colors">Message</button>
+</div>
+<div class="flex gap-6 font-caption text-caption text-secondary">
+<div class=""><span class="font-bold text-on-background">12.4k</span> Post Karma</div>
+<div class=""><span class="font-bold text-on-background">8.2k</span> Comment Karma</div>
+</div>
+</div>
+</div>
+<!-- Bio -->
+<div class="max-w-2xl font-body-lg text-body-lg text-on-surface-variant mb-12 border-l border-primary pl-4">
+                    Exploring the intersection of brutalist architecture, mid-century furniture design, and modern digital interfaces. Believer in "Soft Precision."
+                </div>
+<!-- Tabs -->
+<div class="border-b border-outline-variant flex gap-8">
+<button class="pb-4 font-label-caps text-label-caps uppercase text-primary border-b-2 border-primary">Posts</button>
+<button class="pb-4 font-label-caps text-label-caps uppercase text-secondary hover:text-on-background transition-colors">Comments</button>
+<button class="pb-4 font-label-caps text-label-caps uppercase text-secondary hover:text-on-background transition-colors">Saved</button>
+</div>
+</div>
+<!-- Content Canvas -->
+<div class="px-margin-mobile md:px-margin-desktop py-8 bg-surface">
+<!-- Bento Grid Layout for Posts -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Featured Post (Spans 8 cols) -->
+<article class="md:col-span-8 border border-outline-variant rounded-brand p-8 bg-surface-container-lowest hover:border-primary transition-colors group cursor-pointer flex flex-col justify-between min-h-[400px]">
+<div class="flex justify-between items-start mb-6">
+<span class="font-label-caps text-label-caps text-primary px-3 py-1 bg-primary-fixed rounded-full">Pinned Design Essay</span>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors" data-icon="arrow_outward">arrow_outward</span>
+</div>
+<div class="mb-6 flex-grow">
+<h3 class="font-headline-md text-headline-md mb-4 group-hover:text-primary transition-colors">The Case for 1px Scaffolding in Modern Interfaces</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-3">Why heavy borders drag down visual hierarchy, and how adopting hairline dividers creates an airy, editorial feel without sacrificing structure.</p>
+</div>
+<div class="flex items-center gap-4 text-secondary font-caption text-caption border-t border-outline-variant pt-4">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" data-icon="thumb_up">thumb_up</span> 1.2k</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" data-icon="chat_bubble_outline">chat_bubble_outline</span> 342</span>
+<span class="">r/DesignTheory • 2d ago</span>
+</div>
+</article>
+<!-- Secondary Post (Spans 4 cols, image heavy) -->
+<article class="md:col-span-4 border border-outline-variant rounded-brand overflow-hidden bg-surface-container-lowest group cursor-pointer relative h-full min-h-[400px]">
+<img alt="Mid-Century Modern Interior" class="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-700" data-alt="A clean, minimalist mid-century modern living room. Featuring a sleek leather chair, a minimal wooden side table, and a large window letting in bright, soft natural light. The color palette is composed of warm neutrals, stark whites, and a pop of electric blue from a decorative object." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBipOTALupL0iZ-wjjG0BplSxl6eTYtHSn6_YfpEioipUPPJnsxjtuBykbEjlQlnOurcxYHe3NtgxeGlKCQOzcPpQc5yhaKaJT80BxMy3h92-w2SQjnXQyqSnHnQCUCUUTE8QI5yJQ7rZ5AtqnraxswTZQKjh_wjW264uqjLMrkhQ5kZ4UejfnSbrlaR5n1sg7WR24uFwlT55AyyqinQCE88IiYsPpwh4rAYPxyA6_Kdnyvk_T6ueazLnQ5TEbHF8MXHNVpQG8AsyuD"/>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/40 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-6 w-full text-on-tertiary">
+<h3 class="font-headline-sm text-headline-sm mb-2">Chair 69 Analysis</h3>
+<p class="font-caption text-caption text-surface-container-high opacity-80 mb-4">r/MidCentury • 5d ago</p>
+<div class="flex items-center gap-4 font-caption text-caption">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" data-icon="thumb_up">thumb_up</span> 856</span>
+</div>
+</div>
+</article>
+<!-- Standard Post (Spans 6 cols) -->
+<article class="md:col-span-6 border border-outline-variant rounded-brand p-6 bg-surface-container-lowest hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="flex items-center gap-2 mb-3 text-secondary font-caption text-caption">
+<span class="">r/Typography</span> • <span class="">1w ago</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm mb-3">Pairing Playfair Display with Geometric Sans-Serifs</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Finding the right balance between the heavy serif anchor and the clean modernism of Grotesk fonts...</p>
+<div class="flex items-center gap-4 text-secondary font-caption text-caption">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" data-icon="thumb_up">thumb_up</span> 420</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" data-icon="chat_bubble_outline">chat_bubble_outline</span> 56</span>
+</div>
+</article>
+<!-- Standard Post (Spans 6 cols) -->
+<article class="md:col-span-6 border border-outline-variant rounded-brand p-6 bg-surface-container-lowest hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="flex items-center gap-2 mb-3 text-secondary font-caption text-caption">
+<span class="">r/Architecture</span> • <span class="">2w ago</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm mb-3">The Return of Glassmorphism but Subtle</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">Moving away from heavy blurs towards a 'frosted' precision that respects the underlying grid.</p>
+<div class="flex items-center gap-4 text-secondary font-caption text-caption">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" data-icon="thumb_up">thumb_up</span> 2.1k</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]" data-icon="chat_bubble_outline">chat_bubble_outline</span> 189</span>
+</div>
+</article>
+</div>
+<div class="mt-12 flex justify-center">
+<button class="px-6 py-3 border border-outline-variant rounded-brand font-label-caps text-label-caps uppercase text-secondary hover:text-primary hover:border-primary transition-colors">Load More</button>
+</div>
+</div>
+</div>
+</main>
+</body></html>

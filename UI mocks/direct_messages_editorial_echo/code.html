@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Editorial Echo - Direct Messages</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&amp;family=Hanken+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#3f4141",
+                        "inverse-primary": "#bcc3ff",
+                        "on-secondary-container": "#636262",
+                        "on-tertiary-container": "#cecece",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#fbf9f8",
+                        "surface-dim": "#dbdad9",
+                        "error-container": "#ffdad6",
+                        "primary": "#0024c1",
+                        "error": "#ba1a1a",
+                        "inverse-surface": "#303031",
+                        "on-error-container": "#93000a",
+                        "surface-container-high": "#e9e8e7",
+                        "secondary-container": "#e2dfde",
+                        "surface-variant": "#e4e2e2",
+                        "surface": "#fbf9f8",
+                        "outline-variant": "#c4c5da",
+                        "inverse-on-surface": "#f2f0f0",
+                        "on-primary-container": "#c5caff",
+                        "secondary": "#5f5e5e",
+                        "background": "#fbf9f8",
+                        "surface-container": "#efeded",
+                        "primary-fixed-dim": "#bcc3ff",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#000d60",
+                        "on-background": "#1b1c1c",
+                        "surface-container-highest": "#e4e2e2",
+                        "surface-container-low": "#f5f3f3",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "outline": "#747689",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-error": "#ffffff",
+                        "primary-container": "#0033ff",
+                        "on-surface": "#1b1c1c",
+                        "tertiary-container": "#565858",
+                        "secondary-fixed": "#e5e2e1",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed": "#e2e2e2",
+                        "on-secondary-fixed-variant": "#474746",
+                        "on-primary-fixed-variant": "#0029d3",
+                        "surface-tint": "#1f41ff",
+                        "on-surface-variant": "#444657",
+                        "primary-fixed": "#dfe0ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "16px",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "64px",
+                        "gutter": "24px",
+                        "margin-mobile": "20px",
+                        "section-padding": "120px",
+                        "unit": "8px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Playfair Display"],
+                        "label-caps": ["Hanken Grotesk"],
+                        "display-lg-mobile": ["Playfair Display"],
+                        "headline-sm": ["Playfair Display"],
+                        "body-md": ["Hanken Grotesk"],
+                        "caption": ["Hanken Grotesk"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "headline-md": ["Playfair Display"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "display-lg-mobile": ["40px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-sm": ["24px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "caption": ["14px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-md": ["32px", {"lineHeight": "1.3", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex">
+<!-- SideNavBar Component -->
+<nav class="hidden md:flex flex-col bg-surface-container-lowest border-r border-outline-variant fixed left-0 top-0 h-screen w-64 rounded-r-xl p-4 z-40">
+<div class="mb-8">
+<img alt="Editorial Echo Logo" class="h-12 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ADBb0uickyy0YAJMQroTsHK9EN_5uMwTbgcWPt_yOiS4bNDzZGaa__2iM01Y0tGHlscz1u8P4IU1qpdzCBiNwYu0NDDU3jdKOOenQZHe6VrEK71kr4iuxOLBMPpoLj6RgQDsrYy_rUnXTt3iEhVj7bQ1QPkatM7OsfGSc-cuNgmg8n8LmCHsbe1GJeuiCt6k45KaLztVgqqc2fS7m63_XVdX7Ct4QokWEHtgzB2-o2VNOeW-dFySbn0ZJ0HkGwcgzVU5smwuyJCDz_sXOKo"/>
+<p class="font-body-md text-caption text-secondary mt-1">Soft Precision News</p>
+</div>
+<div class="flex-1 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:bg-secondary-container transition-all" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-label-caps text-label-caps">Home</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:bg-secondary-container transition-all" href="#">
+<span class="material-symbols-outlined">trending_up</span>
+<span class="font-label-caps text-label-caps">Popular</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl bg-primary-container text-on-primary-container scale-95 transition-transform" href="#">
+<span class="material-symbols-outlined">language</span>
+<span class="font-label-caps text-label-caps">All</span>
+</a>
+</div>
+<button class="w-full bg-primary-container text-on-primary rounded-xl py-3 font-body-md text-caption hover:bg-primary transition-colors mb-4">
+            Create Post
+        </button>
+<div class="border-t border-outline-variant pt-4 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:bg-secondary-container transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-caps text-label-caps">Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-xl text-on-surface-variant hover:bg-secondary-container transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-caps text-label-caps">Help</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 md:ml-64 h-screen flex flex-col">
+<!-- TopNavBar (Mobile Only) -->
+<header class="md:hidden flex justify-between items-center w-full px-margin-mobile py-4 bg-surface border-b border-outline-variant z-30">
+<img alt="Editorial Echo Logo" class="h-10 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ADBb0uickyy0YAJMQroTsHK9EN_5uMwTbgcWPt_yOiS4bNDzZGaa__2iM01Y0tGHlscz1u8P4IU1qpdzCBiNwYu0NDDU3jdKOOenQZHe6VrEK71kr4iuxOLBMPpoLj6RgQDsrYy_rUnXTt3iEhVj7bQ1QPkatM7OsfGSc-cuNgmg8n8LmCHsbe1GJeuiCt6k45KaLztVgqqc2fS7m63_XVdX7Ct4QokWEHtgzB2-o2VNOeW-dFySbn0ZJ0HkGwcgzVU5smwuyJCDz_sXOKo"/>
+<div class="flex gap-4 text-primary">
+<span class="material-symbols-outlined cursor-pointer hover:opacity-80 transition-opacity duration-200">notifications</span>
+<span class="material-symbols-outlined cursor-pointer hover:opacity-80 transition-opacity duration-200">chat_bubble</span>
+</div>
+</header>
+<!-- Chat Layout -->
+<div class="flex-1 flex overflow-hidden max-w-container-max w-full mx-auto">
+<!-- Conversations List Pane -->
+<div class="w-full md:w-1/3 flex flex-col border-r border-outline-variant bg-surface">
+<div class="p-4 border-b border-outline-variant">
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-4">Messages</h2>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full bg-surface-container rounded-xl pl-10 pr-4 py-2 border border-outline-variant focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none font-body-md text-caption text-on-surface placeholder-secondary" placeholder="Search conversations" type="text"/>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto">
+<!-- Conversation Item (Active) -->
+<div class="p-4 border-b border-outline-variant bg-[#E6EBFF] cursor-pointer flex gap-3 items-start">
+<div class="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-outline-variant">
+<img alt="Sarah Jenkins portrait" class="w-full h-full object-cover" data-alt="A professional portrait of a woman in her late 20s with short dark hair, wearing a white blouse against a neutral background. The lighting is soft and studio-quality, conveying a sense of approachability and modern professionalism. The image uses a light-mode aesthetic with minimal shadows and clean lines." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDp6KcNWLo0zP4UKhL5F7KgCcedx7sjRLkdnSu5LzvxNTWoJ74izKy-BnIRUr0crUQMZ8i-mdjjlpaUsiuir_4uRCq8fOR5Dz2uNTzk__x2lqR09-XZ7L460PpgnPBB5Y9gMlhMP-etaUtrmbIzN6Gf_fMdT6-FsP3hBI2-x_AR6ab91N35myzWritjFsMj-D2lPE3Ccx3XiYwqvENvjLSs9LmxoRku64tSg5tfDG1Aat8qMc809h5WDRSfK5KLMSy29BzWQwsawvZd"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<h3 class="font-body-md text-body-md font-bold text-primary truncate">Sarah Jenkins</h3>
+<span class="font-body-md text-caption text-primary shrink-0">10:42 AM</span>
+</div>
+<p class="font-body-md text-caption text-secondary truncate">The latest draft looks great, I just left a few notes on the conclusion.</p>
+</div>
+</div>
+<!-- Conversation Item -->
+<div class="p-4 border-b border-outline-variant hover:bg-surface-container-low cursor-pointer transition-colors flex gap-3 items-start">
+<div class="w-12 h-12 rounded-full overflow-hidden shrink-0 border border-outline-variant">
+<img alt="Marcus Chen portrait" class="w-full h-full object-cover" data-alt="A professional headshot of an Asian man in his 30s wearing a light grey sweater over a collared shirt. He is outdoors with a blurred urban architectural background. The image has a bright, high-key lighting setup that matches a clean, modern digital interface aesthetic. The mood is friendly and competent." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkNfjSi9nkmcVPHIUFoWFLKaSeecRwqVnb7Ky_bLk5s1DwQxnWYEZ2YQOnc5YrwW9ifyV87dn2aoaV7zR_p2JH1oGB6iGK9TkDl8BB3YwLTLPRD5sEw1WLC0E_2geEo3S1ZmLiWgeVrDvI5mrrjH20P0o2w2P0U-7dkcMXoooFIqt89Hj5d8IuyDUad0gS2YWNfBE1AlqVOgduI3Q4kfVU4cSk3pN3pwcD8jlObTEUEczUZtUYEFi_QcXALZD8f4mVeLcdboo4bmgR"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<h3 class="font-body-md text-body-md text-on-surface truncate">Marcus Chen</h3>
+<span class="font-body-md text-caption text-secondary shrink-0">Yesterday</span>
+</div>
+<p class="font-body-md text-caption text-secondary truncate">Can we sync up tomorrow about the Q3 editorial calendar?</p>
+</div>
+</div>
+<!-- Conversation Item -->
+<div class="p-4 border-b border-outline-variant hover:bg-surface-container-low cursor-pointer transition-colors flex gap-3 items-start">
+<div class="w-12 h-12 rounded-full overflow-hidden shrink-0 bg-surface-container flex items-center justify-center border border-outline-variant">
+<span class="font-display-lg text-headline-sm text-secondary">A</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<h3 class="font-body-md text-body-md text-on-surface truncate">Alex Rivera</h3>
+<span class="font-body-md text-caption text-secondary shrink-0">Tuesday</span>
+</div>
+<p class="font-body-md text-caption text-secondary truncate">Attached are the assets for the architectural piece.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Active Chat Pane -->
+<div class="hidden md:flex flex-col flex-1 bg-surface-bright relative">
+<!-- Chat Header -->
+<div class="p-4 border-b border-outline-variant bg-surface flex justify-between items-center z-10">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant">
+<img alt="Sarah Jenkins portrait" class="w-full h-full object-cover" data-alt="A professional portrait of a woman in her late 20s with short dark hair, wearing a white blouse against a neutral background. The lighting is soft and studio-quality, conveying a sense of approachability and modern professionalism. The image uses a light-mode aesthetic with minimal shadows and clean lines." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2lVeayotydRkX7dhcHjqwqWvfOPa15DAKtLx4VSdZQtWeTqDSco2ACoqvOkf4wfNqWGQ34C126LkTl5n85mL_vPBRf9MiPIMuBwCX_wib7V252yfvmk2sNXxCtJWeGW4tIw5racHijM7BpxTCed38xCcvpvCnAcmb0TlvOHhSjHQfHwrxsMIl2aLvSWcqoi9hloTpk5RzlxFCDYxsaOL4iXFZRtK1g55NLuVtQ6659581wmpO-QC9SiwqnptN60R7lBc6Ulluxp6i"/>
+</div>
+<div>
+<h2 class="font-headline-sm text-body-lg text-on-surface">Sarah Jenkins</h2>
+<p class="font-body-md text-caption text-secondary">Senior Editor</p>
+</div>
+</div>
+<div class="flex gap-4">
+<button class="text-secondary hover:text-primary transition-colors">
+<span class="material-symbols-outlined">videocam</span>
+</button>
+<button class="text-secondary hover:text-primary transition-colors">
+<span class="material-symbols-outlined">info</span>
+</button>
+</div>
+</div>
+<!-- Chat Messages -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6 flex flex-col bg-surface-bright">
+<div class="text-center font-label-caps text-label-caps text-outline my-4">Today</div>
+<!-- Received Message -->
+<div class="flex gap-3 max-w-[80%] self-start">
+<div class="w-8 h-8 rounded-full overflow-hidden shrink-0 mt-auto border border-outline-variant hidden sm:block">
+<img alt="Sarah Jenkins small portrait" class="w-full h-full object-cover" data-alt="A professional portrait of a woman in her late 20s with short dark hair, wearing a white blouse against a neutral background. The lighting is soft and studio-quality, conveying a sense of approachability and modern professionalism. The image uses a light-mode aesthetic with minimal shadows and clean lines." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFFoXFeYxWE9WMVtm2UYbcLE6zxiH9yipSl-TdA4rD6DYWPddqOyN1gP-AZ2hUuNwcolLC-SFakyKIgGSHjEwOQMeEEkU00-4lLOCOzyoE9P8rjSFsUO1-oZ7qlLM8PwlAjaVmwoUskaEHFGMU7zuRHuOBjoo92y0hpq9toelRAmNSj6g6lB3dVjl2E0Z19WwPWMxcReMk-BwAv41GuSGK-A-XzPSGXvH5jLfKezciUeBpB_s69lh-jQHmbanjRm0me8lCY7bcBZV8"/>
+</div>
+<div class="flex flex-col gap-1">
+<div class="bg-surface-container-highest text-on-surface p-4 rounded-xl rounded-bl-none border border-outline-variant shadow-sm">
+<p class="font-body-md text-body-md">Hey, did you get a chance to review the modernist architecture feature draft?</p>
+</div>
+<span class="font-body-md text-[11px] text-secondary ml-1">10:38 AM</span>
+</div>
+</div>
+<!-- Sent Message -->
+<div class="flex gap-3 max-w-[80%] self-end flex-row-reverse">
+<div class="flex flex-col gap-1 items-end">
+<div class="bg-primary-container text-on-primary p-4 rounded-xl rounded-br-none shadow-sm">
+<p class="font-body-md text-body-md">Yes, reading through it now. The pacing is excellent.</p>
+</div>
+<span class="font-body-md text-[11px] text-secondary mr-1">10:40 AM</span>
+</div>
+</div>
+<!-- Sent Message -->
+<div class="flex gap-3 max-w-[80%] self-end flex-row-reverse">
+<div class="flex flex-col gap-1 items-end">
+<div class="bg-primary-container text-on-primary p-4 rounded-xl rounded-br-none shadow-sm">
+<p class="font-body-md text-body-md">I think we might want to expand slightly on the Bauhaus influence in the third section, but otherwise it's very solid.</p>
+</div>
+<div class="flex items-center gap-1 mr-1">
+<span class="font-body-md text-[11px] text-secondary">10:41 AM</span>
+<span class="material-symbols-outlined text-[14px] text-primary" data-weight="fill" style="font-variation-settings: 'FILL' 1;">done_all</span>
+</div>
+</div>
+</div>
+<!-- Received Message -->
+<div class="flex gap-3 max-w-[80%] self-start">
+<div class="w-8 h-8 rounded-full overflow-hidden shrink-0 mt-auto border border-outline-variant hidden sm:block">
+<img alt="Sarah Jenkins small portrait" class="w-full h-full object-cover" data-alt="A professional portrait of a woman in her late 20s with short dark hair, wearing a white blouse against a neutral background. The lighting is soft and studio-quality, conveying a sense of approachability and modern professionalism. The image uses a light-mode aesthetic with minimal shadows and clean lines." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbNS0LTDhC0BlQdfKC7PUdbMl19UJ-X-4tmuuSpZw-1O2klr7XVRD0hhLUD72H6PLWre73oXbDsMCAuU7aGpEXdfKIWal8ibO5yz-w-rIie_PG0dukBPuGkTk9q0Pb8TH1dEBDwY0Nb1uJ8QRwWRhTMUtYCFfMDG3iVOHuJnMg0CUCRaXTYN2gINWTGPQ11ufuf8CP3u9faQJH3lwFws1-IVFSFoJHGtsAMmdj-tmWI2CFOkrOrHoyrw3XIT-04TQR6abjSRgmkXWx"/>
+</div>
+<div class="flex flex-col gap-1">
+<div class="bg-surface-container-highest text-on-surface p-4 rounded-xl rounded-bl-none border border-outline-variant shadow-sm">
+<p class="font-body-md text-body-md">The latest draft looks great, I just left a few notes on the conclusion.</p>
+</div>
+<span class="font-body-md text-[11px] text-secondary ml-1">10:42 AM</span>
+</div>
+</div>
+</div>
+<!-- Chat Input Area -->
+<div class="p-4 bg-surface border-t border-outline-variant z-10">
+<div class="flex items-end gap-3 bg-surface-container rounded-xl border border-outline-variant p-2 focus-within:border-primary-container focus-within:ring-1 focus-within:ring-primary-container transition-all">
+<button class="p-2 text-secondary hover:text-primary transition-colors shrink-0">
+<span class="material-symbols-outlined">add_circle</span>
+</button>
+<textarea class="w-full bg-transparent border-none focus:ring-0 resize-none font-body-md text-body-md text-on-surface placeholder-secondary py-2 max-h-32" placeholder="Type a message..." rows="1" style="min-height: 40px;"></textarea>
+<button class="p-2 text-secondary hover:text-primary transition-colors shrink-0">
+<span class="material-symbols-outlined">mood</span>
+</button>
+<button class="bg-primary-container text-on-primary rounded-xl p-2 shrink-0 hover:bg-primary transition-colors">
+<span class="material-symbols-outlined" data-weight="fill" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

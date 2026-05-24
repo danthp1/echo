@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>r/ModernDesign - Editorial Echo</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Hanken+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary": "#3f4141",
+                        "inverse-primary": "#bcc3ff",
+                        "on-secondary-container": "#636262",
+                        "on-tertiary-container": "#cecece",
+                        "tertiary-fixed-dim": "#c6c6c7",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#fbf9f8",
+                        "surface-dim": "#dbdad9",
+                        "error-container": "#ffdad6",
+                        "primary": "#0024c1",
+                        "error": "#ba1a1a",
+                        "inverse-surface": "#303031",
+                        "on-error-container": "#93000a",
+                        "surface-container-high": "#e9e8e7",
+                        "secondary-container": "#e2dfde",
+                        "surface-variant": "#e4e2e2",
+                        "surface": "#fbf9f8",
+                        "outline-variant": "#c4c5da",
+                        "inverse-on-surface": "#f2f0f0",
+                        "on-primary-container": "#c5caff",
+                        "secondary": "#5f5e5e",
+                        "background": "#fbf9f8",
+                        "surface-container": "#efeded",
+                        "primary-fixed-dim": "#bcc3ff",
+                        "on-tertiary-fixed": "#1a1c1c",
+                        "on-primary": "#ffffff",
+                        "on-primary-fixed": "#000d60",
+                        "on-background": "#1b1c1c",
+                        "surface-container-highest": "#e4e2e2",
+                        "surface-container-low": "#f5f3f3",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "outline": "#747689",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#454747",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-error": "#ffffff",
+                        "primary-container": "#0033ff",
+                        "on-surface": "#1b1c1c",
+                        "tertiary-container": "#565858",
+                        "secondary-fixed": "#e5e2e1",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed": "#e2e2e2",
+                        "on-secondary-fixed-variant": "#474746",
+                        "on-primary-fixed-variant": "#0029d3",
+                        "surface-tint": "#1f41ff",
+                        "on-surface-variant": "#444657",
+                        "primary-fixed": "#dfe0ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px",
+                        "soft": "16px"
+                    },
+                    "spacing": {
+                        "margin-desktop": "64px",
+                        "gutter": "24px",
+                        "margin-mobile": "20px",
+                        "section-padding": "120px",
+                        "unit": "8px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Playfair Display", "serif"],
+                        "label-caps": ["Hanken Grotesk", "sans-serif"],
+                        "display-lg-mobile": ["Playfair Display", "serif"],
+                        "headline-sm": ["Playfair Display", "serif"],
+                        "body-md": ["Hanken Grotesk", "sans-serif"],
+                        "caption": ["Hanken Grotesk", "sans-serif"],
+                        "body-lg": ["Hanken Grotesk", "sans-serif"],
+                        "headline-md": ["Playfair Display", "serif"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["64px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "display-lg-mobile": ["40px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "caption": ["14px", { "lineHeight": "1.4", "fontWeight": "500" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "headline-md": ["32px", { "lineHeight": "1.3", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined[data-weight="fill"] {
+            font-variation-settings: 'FILL' 1;
+        }
+        .flat-shadow {
+            box-shadow: 0px 10px 30px rgba(0, 51, 255, 0.04);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased overflow-x-hidden">
+<!-- TopNavBar (Web Only) -->
+<header class="hidden md:flex bg-surface text-primary font-display-lg text-headline-md font-headline-md docked full-width top-0 border-b border-outline-variant flat no shadows flex justify-between items-center w-full px-margin-desktop py-4 max-w-container-max mx-auto z-50 sticky">
+<div class="flex items-center gap-4"><img alt="Editorial Echo Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ADBb0uickyy0YAJMQroTsHK9EN_5uMwTbgcWPt_yOiS4bNDzZGaa__2iM01Y0tGHlscz1u8P4IU1qpdzCBiNwYu0NDDU3jdKOOenQZHe6VrEK71kr4iuxOLBMPpoLj6RgQDsrYy_rUnXTt3iEhVj7bQ1QPkatM7OsfGSc-cuNgmg8n8LmCHsbe1GJeuiCt6k45KaLztVgqqc2fS7m63_XVdX7Ct4QokWEHtgzB2-o2VNOeW-dFySbn0ZJ0HkGwcgzVU5smwuyJCDz_sXOKo"/></div>
+<div class="flex-1 max-w-md mx-8">
+<div class="relative w-full">
+<input class="w-full bg-surface-container-low border border-outline-variant text-on-surface rounded-full py-2 pl-4 pr-10 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors font-body-md text-body-md" placeholder="Search Editorial Echo..." type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+</div>
+</div>
+<div class="flex items-center gap-4 text-secondary"><img alt="Editorial Echo Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ADBb0uickyy0YAJMQroTsHK9EN_5uMwTbgcWPt_yOiS4bNDzZGaa__2iM01Y0tGHlscz1u8P4IU1qpdzCBiNwYu0NDDU3jdKOOenQZHe6VrEK71kr4iuxOLBMPpoLj6RgQDsrYy_rUnXTt3iEhVj7bQ1QPkatM7OsfGSc-cuNgmg8n8LmCHsbe1GJeuiCt6k45KaLztVgqqc2fS7m63_XVdX7Ct4QokWEHtgzB2-o2VNOeW-dFySbn0ZJ0HkGwcgzVU5smwuyJCDz_sXOKo"/></div>
+</header>
+<div class="flex min-h-screen">
+<!-- SideNavBar (Web Only) -->
+<nav class="hidden md:flex bg-surface-container-lowest text-primary font-label-caps text-label-caps docked left-0 h-full w-64 rounded-r-soft border-r border-outline-variant flat no shadows fixed left-0 top-0 h-screen flex flex-col p-4 z-40">
+<div class="flex items-center gap-3 mb-8 px-4 mt-4">
+<img alt="Editorial Echo Logo" class="h-8 w-8 object-contain rounded-soft" src="https://lh3.googleusercontent.com/aida/ADBb0uickyy0YAJMQroTsHK9EN_5uMwTbgcWPt_yOiS4bNDzZGaa__2iM01Y0tGHlscz1u8P4IU1qpdzCBiNwYu0NDDU3jdKOOenQZHe6VrEK71kr4iuxOLBMPpoLj6RgQDsrYy_rUnXTt3iEhVj7bQ1QPkatM7OsfGSc-cuNgmg8n8LmCHsbe1GJeuiCt6k45KaLztVgqqc2fS7m63_XVdX7Ct4QokWEHtgzB2-o2VNOeW-dFySbn0ZJ0HkGwcgzVU5smwuyJCDz_sXOKo"/>
+<div>
+<h1 class="font-display-lg text-headline-sm text-primary m-0 leading-none">Editorial Echo</h1>
+<p class="font-label-caps text-[10px] text-on-surface-variant mt-1 uppercase tracking-widest">Soft Precision News</p>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary font-caption text-caption font-medium py-3 rounded-soft mb-8 hover:opacity-90 transition-opacity">
+                Create Post
+            </button>
+<div class="flex-1 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-soft text-on-surface-variant hover:bg-secondary-container transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="home">home</span>
+<span class="font-label-caps text-label-caps tracking-widest uppercase">Home</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-soft text-on-surface-variant hover:bg-secondary-container transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="trending_up">trending_up</span>
+<span class="font-label-caps text-label-caps tracking-widest uppercase">Popular</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-soft bg-primary-container text-on-primary-container Active: scale-95 transition-transform group" href="#">
+<span class="material-symbols-outlined text-on-primary-container" data-icon="language" data-weight="fill">language</span>
+<span class="font-label-caps text-label-caps tracking-widest uppercase font-bold">All</span>
+</a>
+</div>
+<div class="mt-auto border-t border-outline-variant pt-4 flex flex-col gap-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-soft text-on-surface-variant hover:bg-secondary-container transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="settings">settings</span>
+<span class="font-label-caps text-label-caps tracking-widest uppercase">Settings</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-soft text-on-surface-variant hover:bg-secondary-container transition-all group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="help">help</span>
+<span class="font-label-caps text-label-caps tracking-widest uppercase">Help</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full md:ml-64 md:max-w-[calc(1280px-256px)] mx-auto">
+<!-- Community Banner (Bento Style) -->
+<section class="p-margin-mobile md:p-gutter mb-8">
+<div class="relative w-full h-[240px] md:h-[320px] rounded-soft overflow-hidden mb-6 border border-outline-variant flat-shadow">
+<img alt="Modern Architecture Banner" class="w-full h-full object-cover" data-alt="A wide-angle shot of a minimalist, modern interior space. The room features stark white walls, precise geometric angles, and a large window letting in bright, diffused daylight. A single, iconic mid-century modern chair sits in the center. The aesthetic perfectly matches a 'soft precision' editorial design with high contrast between pristine whites and subtle shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBg83x3B-SoRsrH6BvtOddQJ8XQlacxm73lgQDlXVkT4T2bMXu-cXQfGgM5OeIEEMc_0cxnfxqsBviNchlXX9fnHPxwPFTsp4hkYdrEUpB_9ikz07_hwb6PMfdkDl-HqzS0BiMRZwmsIRhrH1jziuSZit0HUGKLJK25fb9Ok83IbJcIfZOmQoXyAku42bUopI3qgONqW3OGMUKnZ4JaQftq740qyjnsKU8gepDc0T290Z2IdyGNTYMOdkHf_h-whUFActHOTjytI57v"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background/90 via-background/40 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-6 md:p-8 flex items-end gap-6">
+<div class="w-20 h-20 md:w-24 md:h-24 bg-surface rounded-full border-2 border-outline-variant p-2 flex items-center justify-center shadow-sm shrink-0 bg-white">
+<div class="w-full h-full bg-[#E6EBFF] rounded-full flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[40px] md:text-[48px]" data-weight="fill">architecture</span>
+</div>
+</div>
+<div class="pb-2">
+<h1 class="font-display-lg text-headline-md md:text-display-lg-mobile text-on-surface mb-1">r/ModernDesign</h1>
+<p class="font-body-md text-on-surface-variant max-w-2xl hidden md:block">Exploring the intersection of architectural rigor and digital softness. A curated space for mid-century aesthetics, brutalist revivals, and functional minimalism.</p>
+</div>
+</div>
+</div>
+<!-- Community Stats Bar -->
+<div class="flex flex-wrap items-center gap-4 pb-4 border-b border-outline-variant mb-gutter">
+<button class="bg-primary text-on-primary font-caption text-caption font-medium py-2 px-6 rounded-soft hover:opacity-90 transition-opacity">
+                        Join Community
+                    </button>
+<div class="h-6 w-[1px] bg-outline-variant hidden sm:block"></div>
+<div class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
+<span class="font-bold text-on-surface">124k</span> Members
+                     </div>
+<div class="h-6 w-[1px] bg-outline-variant hidden sm:block"></div>
+<div class="flex items-center gap-2 text-on-surface-variant font-caption text-caption">
+<div class="w-2 h-2 rounded-full bg-green-500"></div>
+<span class="font-bold text-on-surface">1,042</span> Online
+                     </div>
+</div>
+<div class="flex flex-col lg:flex-row gap-gutter">
+<!-- Feed Column -->
+<div class="flex-1 flex flex-col gap-gutter">
+<!-- Create Post Input (Minimal) -->
+<div class="bg-surface border border-outline-variant rounded-soft p-4 flex gap-4 items-center flat-shadow">
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant shrink-0">
+<img alt="User avatar" class="w-full h-full object-cover" data-alt="A small, high-quality portrait photo of a user avatar. The image is brightly lit against a stark white background, showing a person with a neutral expression. It aligns with a clean, modernist UI design system favoring clarity and high resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcqoJBl4mUgN_Bcr4zjH2YcqV64KJV6r-xsTeZFybFSsaoRr3U4gxSKdsiJfD9YHUeUXSYLGxHCkeACBcW7-M1BHHWMHaxOJbThV1zR8w1rjMjfoWXo6ddMEACiKtNxWacAVMXfk5EIPcKCaLXHgJOEDEiQ66v-SQAoaLjKFMuEmB60AX2kyIlPORF_tn8-DKdrJD9l8Ni61aMV-C7o4pi8UTOdc89TC5J6L952FPCt2alCjHU1zmGUZqms7kriWTVBcURBTAz4fAG"/>
+</div>
+<input class="flex-1 bg-transparent border-none text-on-surface font-body-md focus:ring-0 placeholder:text-on-surface-variant/50" placeholder="Share a modernist find..." type="text"/>
+<button class="text-on-surface-variant hover:text-primary transition-colors p-2">
+<span class="material-symbols-outlined">image</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors p-2">
+<span class="material-symbols-outlined">link</span>
+</button>
+</div>
+<!-- Filter Tabs -->
+<div class="flex gap-2 mb-2">
+<button class="px-4 py-2 bg-secondary-container text-on-surface font-caption text-caption rounded-full flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">local_fire_department</span> Hot
+                            </button>
+<button class="px-4 py-2 text-on-surface-variant font-caption text-caption rounded-full flex items-center gap-2 hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-[18px]">new_releases</span> New
+                            </button>
+<button class="px-4 py-2 text-on-surface-variant font-caption text-caption rounded-full flex items-center gap-2 hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-[18px]">arrow_upward</span> Top
+                            </button>
+</div>
+<!-- Post 1: Editorial Card -->
+<article class="bg-surface border border-outline-variant rounded-soft p-6 flat-shadow group">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-8 h-8 rounded-full bg-surface-container-high flex items-center justify-center text-on-surface-variant font-caption text-[10px]">u/</div>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-on-surface font-medium hover:underline cursor-pointer">u/DieterRamsFan</span>
+<span class="font-caption text-[12px] text-on-surface-variant">4 hours ago • Discussion</span>
+</div>
+</div>
+<h2 class="font-display-lg text-headline-sm text-on-surface mb-3 group-hover:text-primary transition-colors cursor-pointer">The Enduring Appeal of the Braun SK 4 "Snow White's Coffin"</h2>
+<p class="font-body-md text-on-surface-variant mb-4 line-clamp-3">
+                                Why does a record player designed in 1956 still look more futuristic than most consumer electronics today? Exploring the principles of 'less, but better' and how the clear acrylic lid completely changed the paradigm of hiding machinery behind wooden cabinetry.
+                            </p>
+<div class="rounded-soft overflow-hidden border border-outline-variant mb-4 bg-surface-container-lowest h-[300px]">
+<img alt="Braun SK4 Record Player" class="w-full h-full object-cover object-center" data-alt="A stark, high-resolution photograph of a vintage Braun SK4 record player resting on a plain white surface. The device features a minimalist white metal casing, light wood side panels, and a clear acrylic lid. The lighting is bright and even, casting subtle, precise shadows that emphasize the geometric purity of the design. The overall aesthetic is clean, analytical, and highly modernist." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBQYciRabgwbvHPKFLaMJciCmsTed0h99L4zHYCOWj1Ijol5Dfb9Q_1yTiWUoQP65DGr6NigGxU-x5ZKzgVrfOkUCIrBgwUaXekz1kHAHO5AdFuyrOCneWbWgLyyIeykrP7-E9pvuYJSA1aBxeu-9iZZ3YDBQKwcIpaPzAzqF_Hom7aH2ZWQY64vqSjQUt3K4up4WK_9WpsMq3tZU5cgJYVfJFN9b0rQKGP4KwxUhVdA35vjRBrPd4zn7kqhz1UpFTgtOnrM-QIsG8r"/>
+</div>
+<div class="flex items-center gap-6 mt-4">
+<div class="flex items-center gap-1 bg-surface-container-low rounded-full px-1 border border-outline-variant">
+<button class="p-1.5 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-variant">
+<span class="material-symbols-outlined text-[20px]">arrow_upward</span>
+</button>
+<span class="font-caption text-caption text-on-surface font-bold min-w-[32px] text-center">842</span>
+<button class="p-1.5 text-on-surface-variant hover:text-error transition-colors rounded-full hover:bg-surface-variant">
+<span class="material-symbols-outlined text-[20px]">arrow_downward</span>
+</button>
+</div>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors font-caption text-caption">
+<span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+                                    128 Comments
+                                </button>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors font-caption text-caption ml-auto">
+<span class="material-symbols-outlined text-[20px]">share</span>
+                                    Share
+                                </button>
+</div>
+</article>
+<!-- Post 2: Featured Card (Text Only) -->
+<article class="bg-[#E6EBFF] border border-primary/20 rounded-soft p-6 flat-shadow group relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+<div class="flex items-center gap-3 mb-4 relative z-10">
+<div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-caption text-[10px]">u/</div>
+<div class="flex flex-col">
+<span class="font-caption text-caption text-primary font-medium hover:underline cursor-pointer">u/ModTeam</span>
+<span class="font-caption text-[12px] text-primary/70 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-weight="fill">push_pin</span> Pinned • 2 days ago
+                                    </span>
+</div>
+</div>
+<h2 class="font-display-lg text-headline-sm text-primary mb-3 cursor-pointer relative z-10">State of the Subreddit: Enforcing the "Precision" Rule</h2>
+<p class="font-body-md text-primary/80 mb-4 relative z-10">
+                                We are implementing stricter moderation on posts that conflate "contemporary" with "modernist." To maintain the high editorial standard of this community, please review the updated style guide before posting architectural photography.
+                            </p>
+<div class="flex items-center gap-6 mt-4 relative z-10">
+<div class="flex items-center gap-1 bg-white/50 rounded-full px-1 border border-primary/20">
+<button class="p-1.5 text-primary/70 hover:text-primary transition-colors rounded-full hover:bg-white/50">
+<span class="material-symbols-outlined text-[20px]">arrow_upward</span>
+</button>
+<span class="font-caption text-caption text-primary font-bold min-w-[32px] text-center">2.4k</span>
+</div>
+<button class="flex items-center gap-2 text-primary/70 hover:text-primary transition-colors font-caption text-caption">
+<span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+                                    412 Comments
+                                </button>
+</div>
+</article>
+</div>
+<!-- Sidebar (Bento Layout) -->
+<aside class="w-full lg:w-[320px] flex flex-col gap-6 shrink-0">
+<!-- About Widget -->
+<div class="bg-surface border border-outline-variant rounded-soft p-6 flat-shadow">
+<h3 class="font-label-caps text-label-caps tracking-widest uppercase text-on-surface-variant mb-4 flex items-center gap-2 border-b border-outline-variant pb-2">
+<span class="material-symbols-outlined text-[16px]">info</span> About Community
+                            </h3>
+<p class="font-body-md text-on-surface text-sm mb-4">
+                                A curated space dedicated to the principles of Modernist design, mid-century architecture, and minimalist aesthetics. We celebrate structural intent, geometric softness, and functional clarity.
+                            </p>
+<div class="flex items-center gap-2 mb-4 text-on-surface-variant text-sm font-caption">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span> Created Aug 14, 2012
+                            </div>
+<button class="w-full border border-primary text-primary font-caption text-caption font-medium py-2 rounded-soft hover:bg-primary hover:text-on-primary transition-colors">
+                                Message Mods
+                            </button>
+</div>
+<!-- Rules Widget -->
+<div class="bg-surface border border-outline-variant rounded-soft p-0 flat-shadow overflow-hidden">
+<h3 class="font-label-caps text-label-caps tracking-widest uppercase text-on-surface-variant p-4 bg-surface-container-lowest border-b border-outline-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">gavel</span> r/ModernDesign Rules
+                            </h3>
+<div class="flex flex-col">
+<details class="group border-b border-outline-variant last:border-b-0">
+<summary class="flex justify-between items-center font-caption text-caption font-medium cursor-pointer list-none p-4 hover:bg-surface-container-low transition-colors text-on-surface">
+<span class="">1. Must be Modernist</span>
+<span class="transition group-open:rotate-180">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</span>
+</summary>
+<div class="text-on-surface-variant text-sm font-body-md p-4 pt-0 bg-surface-container-lowest">
+                                        Content must strictly adhere to modernist design principles. Generic "contemporary" design or unrelated minimalism will be removed. Focus on structural clarity and intent.
+                                    </div>
+</details>
+<details class="group border-b border-outline-variant last:border-b-0">
+<summary class="flex justify-between items-center font-caption text-caption font-medium cursor-pointer list-none p-4 hover:bg-surface-container-low transition-colors text-on-surface">
+<span class="">2. High Resolution Only</span>
+<span class="transition group-open:rotate-180">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</span>
+</summary>
+<div class="text-on-surface-variant text-sm font-body-md p-4 pt-0 bg-surface-container-lowest">
+                                        All images must be high quality and well-lit. Poorly cropped, blurry, or low-resolution images distract from the design details and will be removed.
+                                    </div>
+</details>
+<details class="group border-b border-outline-variant last:border-b-0">
+<summary class="flex justify-between items-center font-caption text-caption font-medium cursor-pointer list-none p-4 hover:bg-surface-container-low transition-colors text-on-surface">
+<span class="">3. No Commercial Spam</span>
+<span class="transition group-open:rotate-180">
+<span class="material-symbols-outlined text-[20px]">expand_more</span>
+</span>
+</summary>
+<div class="text-on-surface-variant text-sm font-body-md p-4 pt-0 bg-surface-container-lowest">
+                                        Self-promotion or linking to storefronts to sell reproduction furniture is strictly prohibited unless specifically approved by moderators for a designated thread.
+                                    </div>
+</details>
+</div>
+</div>
+<!-- Related Communities (Chips/Tags Style) -->
+<div class="bg-surface border border-outline-variant rounded-soft p-6 flat-shadow">
+<h3 class="font-label-caps text-label-caps tracking-widest uppercase text-on-surface-variant mb-4 flex items-center gap-2 border-b border-outline-variant pb-2">
+<span class="material-symbols-outlined text-[16px]">account_tree</span> Related Subreddits
+                            </h3>
+<div class="flex flex-wrap gap-2">
+<a class="px-3 py-1.5 bg-surface-container-low border border-outline-variant rounded-full font-caption text-[12px] text-on-surface hover:border-primary hover:text-primary transition-colors" href="#">r/brutalism</a>
+<a class="px-3 py-1.5 bg-surface-container-low border border-outline-variant rounded-full font-caption text-[12px] text-on-surface hover:border-primary hover:text-primary transition-colors" href="#">r/Mid_Century</a>
+<a class="px-3 py-1.5 bg-surface-container-low border border-outline-variant rounded-full font-caption text-[12px] text-on-surface hover:border-primary hover:text-primary transition-colors" href="#">r/DieterRams</a>
+<a class="px-3 py-1.5 bg-surface-container-low border border-outline-variant rounded-full font-caption text-[12px] text-on-surface hover:border-primary hover:text-primary transition-colors" href="#">r/typography</a>
+</div>
+</div>
+</aside>
+</div>
+</section>
+</main>
+</div>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 w-full bg-surface border-t border-outline-variant z-50 px-4 py-2 flex justify-between items-center pb-safe">
+<a class="flex flex-col items-center gap-1 text-on-surface-variant p-2 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="home">home</span>
+<span class="font-label-caps text-[10px] uppercase">Home</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant p-2 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="search">search</span>
+<span class="font-label-caps text-[10px] uppercase">Search</span>
+</a>
+<div class="relative -top-5">
+<button class="w-12 h-12 bg-primary rounded-full flex items-center justify-center text-on-primary shadow-lg border-4 border-surface">
+<span class="material-symbols-outlined" data-weight="fill">add</span>
+</button>
+</div>
+<a class="flex flex-col items-center gap-1 text-primary p-2 group" href="#">
+<span class="material-symbols-outlined text-primary" data-icon="language" data-weight="fill">language</span>
+<span class="font-label-caps text-[10px] uppercase font-bold">All</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant p-2 group" href="#">
+<div class="w-6 h-6 rounded-full overflow-hidden border border-outline-variant">
+<img alt="Profile" class="w-full h-full object-cover" data-alt="A small, high-quality portrait photo of a user avatar. The image is brightly lit against a stark white background, showing a person with a neutral expression. It aligns with a clean, modernist UI design system favoring clarity and high resolution." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAs-7OV0Taj4VUbD54IRTLdYwQ54VYmCvDjDYzl-H2Gn7bUTvmFDbg07mXwSrVOGa91Xutorl4YAdOdI7nJaWpJi-3Uj3W7qNESmWiTh0XCBQI0rWYECCbDvp0D17TmeK3sAClKAraMvDZlaKnj1fruJhUWYYhm8OqApksp-ZWiisQDywZ3c_-v0y8_N3buoqtWGNmcHIHLhkogUB1iwGwv1cNlOoFq2FutnpbBu5qb56lJjIMz1HyMcplezm25fmgL6ySmKEqLmyji"/>
+</div>
+<span class="font-label-caps text-[10px] uppercase">Profile</span>
+</a>
+</nav>
+</body></html>
